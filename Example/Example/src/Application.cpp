@@ -1,6 +1,8 @@
-#include "Example/Application.h"
-#include "AmberEngine/Resources/AssimpModel.h"
+#include "pch.h"
 
+#include "Application.h"
+
+#include "AmberEngine/Resources/AssimpModel.h"
 #include "AmberEngine/ImGui/imgui.h"
 
 Example::Application::Application()
