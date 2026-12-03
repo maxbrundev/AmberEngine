@@ -48,8 +48,12 @@ void AmberCore::ECS::Components::CMaterialRenderer::GenerateModelMaterials(const
 
 		for (const std::string& materialName : modelRenderer->GetModel()->GetMaterialNames())
 		{
-			if(materialName.empty())
+			// Material indices come from the model meshes, a skipped material keeps its slot.
+			if (materialName.empty())
+			{
+				materialIndex++;
 				continue;
+			}
 
 			const std::string materialPath = materialFolder + materialName + ".abmat";
 
