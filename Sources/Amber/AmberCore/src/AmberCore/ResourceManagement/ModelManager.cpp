@@ -56,7 +56,7 @@ AmberRendering::Resources::Model* AmberCore::ResourceManagement::ModelManager::C
 
 	if (model)
 	{
-		*reinterpret_cast<std::string*>(reinterpret_cast<char*>(model) + offsetof(AmberRendering::Resources::Model, Path)) = p_path; // Force the resource path to fit the given path
+		const_cast<std::string&>(model->Path) = p_path; // Force the resource path to fit the given path
 	}
 
 	return model;

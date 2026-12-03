@@ -9,7 +9,7 @@ AmberAudio::Resources::Sound* AmberCore::ResourceManagement::SoundManager::Creat
 	AmberAudio::Resources::Sound* sound = AmberAudio::Resources::Loaders::SoundLoader::Create(isRealPathRequired ? realPath : p_path);
 
 	if (sound)
-		*reinterpret_cast<std::string*>(reinterpret_cast<char*>(sound) + offsetof(AmberAudio::Resources::Sound, Path)) = p_path; // Force the resource path to fit the given path
+		const_cast<std::string&>(sound->Path) = p_path; // Force the resource path to fit the given path
 
 	return sound;
 }

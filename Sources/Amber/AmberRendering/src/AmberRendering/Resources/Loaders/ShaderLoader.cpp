@@ -45,17 +45,11 @@ void AmberRendering::Resources::Loaders::ShaderLoader::Recompile(Shader& p_shade
 
 	if (const uint32_t newProgramID = CreateShader(source.first, source.second))
 	{
-		/* Pointer to the shaderID (const data member, tricks to access it) */
-		/* Only work with the first public member of a class */
-		std::uint32_t* shaderID = reinterpret_cast<uint32_t*>(&p_shader) + offsetof(Shader, ID);
-
-		//uint32_t* shaderID = const_cast<uint32_t*>(&p_shader.id);
-
 		/* Deletes the previous program */
-		glDeleteProgram(*shaderID);
+		glDeleteProgram(p_shader.ID);
 
-		/* Store the new program in the shader */
-		*shaderID = newProgramID;
+		/* Store the new program in the shader (const data member, written by its loader only) */
+		const_cast<uint32_t&>(p_shader.ID) = newProgramID;
 
 		p_shader.QueryUniforms();
 

@@ -11,7 +11,7 @@ AmberRendering::Resources::Shader* AmberCore::ResourceManagement::ShaderManager:
 	const auto shader = AmberRendering::Resources::Loaders::ShaderLoader::Create(isRealPathRequired ? realPath : p_path);
 
 	if (shader)
-		*reinterpret_cast<std::string*>(reinterpret_cast<char*>(shader) + offsetof(AmberRendering::Resources::Shader, Path)) = p_path; // Force the resource path to fit the given path
+		const_cast<std::string&>(shader->Path) = p_path; // Force the resource path to fit the given path
 
 	return shader;
 }

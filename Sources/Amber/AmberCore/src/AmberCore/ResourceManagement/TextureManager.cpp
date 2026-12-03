@@ -25,7 +25,7 @@ AmberRendering::Resources::Texture* AmberCore::ResourceManagement::TextureManage
 	const auto texture = AmberRendering::Resources::Loaders::TextureLoader::Create(isRealPathRequired ? realPath : p_path, min, mag, AmberRendering::Resources::ETextureType::DIFFUSE_MAP, true, mipmap);
 
 	if (texture)
-		*reinterpret_cast<std::string*>(reinterpret_cast<char*>(texture) + offsetof(AmberRendering::Resources::Texture, Path)) = p_path;
+		const_cast<std::string&>(texture->Path) = p_path;
 
 	return texture;
 }
