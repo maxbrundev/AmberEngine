@@ -8,7 +8,7 @@
     </settings>
     <uniforms>
         <uniform>
-            <name>diffuseColor</name>
+            <name>u_Diffuse</name>
             <value>
                 <x>1</x>
                 <y>0.99998999</y>
@@ -17,11 +17,11 @@
             </value>
         </uniform>
         <uniform>
-            <name>diffuseTexture</name>
+            <name>u_DiffuseMap</name>
             <value>?</value>
         </uniform>
         <uniform>
-            <name>specularColor</name>
+            <name>u_Specular</name>
             <value>
                 <x>1e-06</x>
                 <y>9.9998999e-07</y>
@@ -30,11 +30,11 @@
             </value>
         </uniform>
         <uniform>
-            <name>shineness</name>
+            <name>u_Shininess</name>
             <value>64</value>
         </uniform>
         <uniform>
-            <name>specularTexture</name>
+            <name>u_SpecularMap</name>
             <value>?</value>
         </uniform>
     </uniforms>
