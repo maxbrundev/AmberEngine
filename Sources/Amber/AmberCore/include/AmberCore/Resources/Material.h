@@ -28,14 +28,17 @@ namespace AmberCore::Resources
 		}
 
 		template<typename T>
-		const T& GetUniform(const std::string p_key)
+		T GetUniform(const std::string& p_key) const
 		{
-			if(m_uniformsData.find(p_key) != m_uniformsData.end())
+			if (const auto uniform = m_uniformsData.find(p_key); uniform != m_uniformsData.end())
 			{
-				return T();
+				if (const T* value = std::any_cast<T>(&uniform->second))
+				{
+					return *value;
+				}
 			}
 
-			return std::any_cast<T>(m_uniformsData.at(p_key));
+			return T();
 		}
 
 		void SetShader(AmberRendering::Resources::Shader* p_shader);
