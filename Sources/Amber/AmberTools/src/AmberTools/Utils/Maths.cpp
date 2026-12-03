@@ -24,5 +24,5 @@ float AmberTools::Utils::Maths::ToDegree(float p_radians)
 
 float AmberTools::Utils::Maths::ToRadians(float p_degree)
 {
-	return p_degree / (glm::pi<float>() * 180.0f);
+	return p_degree * (glm::pi<float>() / 180.0f);
 }
