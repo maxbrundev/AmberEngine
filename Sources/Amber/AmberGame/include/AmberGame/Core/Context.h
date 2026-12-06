@@ -4,28 +4,22 @@
 #include "AmberRendering/Buffers/UniformBuffer.h"
 #include "AmberRendering/Context/Driver.h"
 
-#include "AmberPhysics/Core/PhysicsEngine.h"
-
 #include "AmberAudio/Core/AudioEngine.h"
 #include "AmberAudio/Core/AudioPlayer.h"
-
-#include "AmberCore/Scripting/ScriptInterpreter.h"
-
-#include "AmberWindowing/Context/Device.h"
-#include "AmberWindowing/Context/Window.h"
-#include "AmberWindowing/Inputs/InputManager.h"
-
-#include "AmberUI/Core/UIManager.h"
-
 #include "AmberCore/Rendering/ECSRenderer.h"
 #include "AmberCore/ResourceManagement/MaterialManager.h"
 #include "AmberCore/ResourceManagement/ModelManager.h"
 #include "AmberCore/ResourceManagement/ShaderManager.h"
-#include "AmberCore/ResourceManagement/TextureManager.h"
 #include "AmberCore/ResourceManagement/SoundManager.h"
+#include "AmberCore/ResourceManagement/TextureManager.h"
 #include "AmberCore/SceneSystem/SceneManager.h"
-
+#include "AmberCore/Scripting/ScriptInterpreter.h"
+#include "AmberPhysics/Core/PhysicsEngine.h"
 #include "AmberTools/FileSystem/IniFile.h"
+#include "AmberUI/Core/UIManager.h"
+#include "AmberWindowing/Context/Device.h"
+#include "AmberWindowing/Context/Window.h"
+#include "AmberWindowing/Inputs/InputManager.h"
 
 namespace AmberGame::Core
 {

@@ -5,8 +5,8 @@
 #include "AmberGame/Debug/FrameInfo.h"
 
 AmberGame::Debug::FrameInfo::FrameInfo(AmberCore::Rendering::ECSRenderer& p_renderer, AmberWindowing::Context::Window& p_window) :
-	m_renderer(p_renderer),
-	m_window(p_window)
+m_renderer(p_renderer),
+m_window(p_window)
 {
 	m_defaultHorizontalAlignment = AmberUI::EHorizontalAlignment::LEFT;
 	m_defaultVerticalAlignment = AmberUI::EVerticalAlignment::BOTTOM;
@@ -20,7 +20,7 @@ AmberGame::Debug::FrameInfo::FrameInfo(AmberCore::Rendering::ECSRenderer& p_rend
 
 void AmberGame::Debug::FrameInfo::Update(float p_deltaTime)
 {
-	auto& frameInfo = m_renderer.GetFrameInfo();
+	const AmberRendering::Core::Renderer::FrameInfo& frameInfo = m_renderer.GetFrameInfo();
 
 	m_frameInfo[0]->Content = "Triangles: " + std::to_string(frameInfo.polyCount);
 	m_frameInfo[1]->Content = "Batches: " + std::to_string(frameInfo.batchCount);

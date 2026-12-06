@@ -1,11 +1,9 @@
 #pragma once
 
-#include "AmberUI/Canvas.h"
-
 #include "AmberGame/Core/Context.h"
 #include "AmberGame/Core/GameRenderer.h"
-
 #include "AmberGame/Utils/FPSCounter.h"
+#include "AmberUI/Canvas.h"
 
 #ifdef _DEBUG
 #include "AmberGame/Debug/DriverInfo.h"

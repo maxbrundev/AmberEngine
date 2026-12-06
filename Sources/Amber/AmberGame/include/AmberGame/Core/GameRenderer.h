@@ -2,7 +2,6 @@
 
 #include "AmberCore/ECS/Components/CCamera.h"
 #include "AmberCore/SceneSystem/SceneManager.h"
-
 #include "AmberGame/Core/Context.h"
 
 namespace AmberGame::Core

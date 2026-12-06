@@ -7,15 +7,15 @@
 #include "AmberTools/Analytics/Profiling/ProfilerSpy.h"
 
 AmberGame::Core::Game::Game(Context& p_context) :
-	m_context(p_context),
-	m_gameRenderer(p_context),
-	m_fpsCounter(*p_context.window)
-	#ifdef _DEBUG
-	,
-	m_driverInfo(*p_context.driver, *p_context.window),
-	m_gameProfiler(*p_context.window, 0.25f),
-	m_frameInfo(*p_context.renderer, *p_context.window)
-	#endif
+m_context(p_context),
+m_gameRenderer(p_context),
+m_fpsCounter(*p_context.window)
+#ifdef _DEBUG
+,
+m_driverInfo(*p_context.driver, *p_context.window),
+m_gameProfiler(*p_context.window, 0.25f),
+m_frameInfo(*p_context.renderer, *p_context.window)
+#endif
 {
 	m_context.uiManager->SetCanvas(m_canvas);
 	m_canvas.AddPanel(m_fpsCounter);
@@ -50,7 +50,7 @@ void AmberGame::Core::Game::Update(float p_deltaTime)
 
 	m_context.renderer->ClearFrameInfo();
 
-	if (auto currentScene = m_context.sceneManager.GetCurrentScene())
+	if (AmberCore::SceneSystem::Scene* currentScene = m_context.sceneManager.GetCurrentScene())
 	{
 		{
 			#ifdef _DEBUG
@@ -58,7 +58,9 @@ void AmberGame::Core::Game::Update(float p_deltaTime)
 			#endif
 
 			if (m_context.physicsEngine->Update(p_deltaTime))
+			{
 				currentScene->FixedUpdate(p_deltaTime);
+			}
 		}
 
 		{
@@ -87,11 +89,15 @@ void AmberGame::Core::Game::Update(float p_deltaTime)
 	m_context.sceneManager.Update();
 
 	if (m_context.inputManager->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_F12))
+	{
 		m_showDebugInformation = !m_showDebugInformation;
+	}
 
 	#ifdef _DEBUG
 	if (m_context.inputManager->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_R))
+	{
 		AmberRendering::Resources::Loaders::ShaderLoader::Recompile(*m_context.shaderManager[":Shaders\\Standard.glsl"], "Data\\Engine\\Shaders\\Standard.glsl");
+	}
 	#endif
 
 	if (m_showDebugInformation)

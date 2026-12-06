@@ -3,9 +3,8 @@
 #ifdef _DEBUG
 
 #include "AmberRendering/Context/Driver.h"
-#include "AmberWindowing/Context/Window.h"
-
 #include "AmberUI/Panels/PanelUndecorated.h"
+#include "AmberWindowing/Context/Window.h"
 
 namespace AmberGame::Debug
 {

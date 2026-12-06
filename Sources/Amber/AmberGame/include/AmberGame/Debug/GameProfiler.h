@@ -3,11 +3,9 @@
 #ifdef _DEBUG
 
 #include "AmberTools/Analytics/Profiling/Profiler.h"
-
 #include "AmberUI/Panels/PanelUndecorated.h"
 #include "AmberUI/Widgets/Group.h"
 #include "AmberUI/Widgets/TextColored.h"
-
 #include "AmberWindowing/Context/Window.h"
 
 namespace AmberGame::Debug

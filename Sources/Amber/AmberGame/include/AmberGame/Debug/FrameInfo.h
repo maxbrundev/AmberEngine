@@ -3,10 +3,9 @@
 #ifdef _DEBUG
 
 #include "AmberCore/Rendering/ECSRenderer.h"
-#include "AmberWindowing/Context/Window.h"
-
 #include "AmberUI/Panels/PanelUndecorated.h"
 #include "AmberUI/Widgets/TextColored.h"
+#include "AmberWindowing/Context/Window.h"
 
 namespace AmberGame::Debug
 {

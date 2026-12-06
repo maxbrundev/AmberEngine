@@ -5,11 +5,11 @@
 #include "AmberTools/Global/ServiceLocator.h"
 
 AmberGame::Core::Context::Context() :
-	engineAssetsPath("Data\\Engine\\"),
-	projectAssetsPath("Data\\User\\Assets\\"),
-	projectScriptsPath("Data\\User\\Scripts\\"),
-	projectSettings("Data\\User\\Game.ini"),
-	sceneManager(projectAssetsPath)
+engineAssetsPath("Data\\Engine\\"),
+projectAssetsPath("Data\\User\\Assets\\"),
+projectScriptsPath("Data\\User\\Scripts\\"),
+projectSettings("Data\\User\\Game.ini"),
+sceneManager(projectAssetsPath)
 {
 	AmberCore::ResourceManagement::ModelManager::ProvideAssetPaths(projectAssetsPath, engineAssetsPath);
 	AmberCore::ResourceManagement::TextureManager::ProvideAssetPaths(projectAssetsPath, engineAssetsPath);
@@ -36,8 +36,8 @@ AmberGame::Core::Context::Context() :
 	device = std::make_unique<AmberWindowing::Context::Device>(deviceSettings);
 	window = std::make_unique<AmberWindowing::Context::Window>(*device, windowSettings);
 
-	auto[monWidth, monHeight] = device->GetMonitorSize();
-	auto[winWidth, winHeight] = window->GetSize();
+	auto [monWidth, monHeight] = device->GetMonitorSize();
+	auto [winWidth, winHeight] = window->GetSize();
 	window->SetPosition(monWidth / 2 - winWidth / 2, monHeight / 2 - winHeight / 2);
 
 	inputManager = std::make_unique<AmberWindowing::Inputs::InputManager>(*window);

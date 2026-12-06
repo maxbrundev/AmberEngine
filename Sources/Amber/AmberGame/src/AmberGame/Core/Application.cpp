@@ -5,7 +5,7 @@
 #include "AmberTools/Time/Clock.h"
 
 AmberGame::Core::Application::Application() :
-	m_game(m_context)
+m_game(m_context)
 {
 }
 

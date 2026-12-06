@@ -9,8 +9,8 @@
 #include "AmberUI/Widgets/Text.h"
 
 AmberGame::Debug::GameProfiler::GameProfiler(AmberWindowing::Context::Window& p_window, float p_frequency) :
-	m_frequency(p_frequency),
-	m_window(p_window)
+m_frequency(p_frequency),
+m_window(p_window)
 {
 	m_defaultHorizontalAlignment = AmberUI::EHorizontalAlignment::LEFT;
 	m_defaultPosition = { 10.0f, 10.0f };
@@ -20,7 +20,7 @@ AmberGame::Debug::GameProfiler::GameProfiler(AmberWindowing::Context::Window& p_
 	m_separator = &CreateWidget<AmberUI::Widgets::Separator>();
 	m_actionList = &CreateWidget<AmberUI::Widgets::Group>();
 
-	m_actionList->CreateWidget<AmberUI::Widgets::Text>("Action | Total duration | Frame Duration | Frame load | Total calls");
+	m_actionList->CreateWidget<AmberUI::Widgets::Text>("Action | Total duration | Frame duration | Frame load | Total calls");
 
 	AmberTools::Analytics::Profiling::Profiler::Enable();
 }
@@ -46,7 +46,7 @@ void AmberGame::Debug::GameProfiler::Update(float p_deltaTime)
 			m_elapsedFramesText->Content = "Elapsed frames: " + std::to_string(report.elapsedFrames);
 			m_elapsedTimeText->Content = "Elapsed time: " + std::to_string(report.elaspedTime);
 
-			m_actionList->CreateWidget<AmberUI::Widgets::Text>("Action | Total duration | Frame Duration | Frame load | Total calls");
+			m_actionList->CreateWidget<AmberUI::Widgets::Text>("Action | Total duration | Frame duration | Frame load | Total calls");
 
 			for (AmberTools::Analytics::Profiling::ProfilerReport::Action& action : report.actions)
 			{
@@ -62,13 +62,21 @@ void AmberGame::Debug::GameProfiler::Update(float p_deltaTime)
 AmberRendering::Data::Color AmberGame::Debug::GameProfiler::CalculateActionColor(double p_percentage) const
 {
 	if (p_percentage <= 25.0f)
+	{
 		return { 0.0f, 1.0f, 0.0f, 1.0f };
+	}
 	else if (p_percentage <= 50.0f)
+	{
 		return { 1.0f, 1.0f, 0.0f, 1.0f };
+	}
 	else if (p_percentage <= 75.0f)
+	{
 		return { 1.0f, 0.6f, 0.0f, 1.0f };
+	}
 	else
+	{
 		return { 1.0f, 0.0f, 0.0f, 1.0f };
+	}
 }
 
 std::string AmberGame::Debug::GameProfiler::GenerateActionString(AmberTools::Analytics::Profiling::ProfilerReport::Action& p_action)

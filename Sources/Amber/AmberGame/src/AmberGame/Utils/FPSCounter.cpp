@@ -2,7 +2,8 @@
 
 #include "AmberGame/Utils/FPSCounter.h"
 
-AmberGame::Utils::FPSCounter::FPSCounter(AmberWindowing::Context::Window& p_window) : m_window(p_window)
+AmberGame::Utils::FPSCounter::FPSCounter(AmberWindowing::Context::Window& p_window) :
+m_window(p_window)
 {
 	m_defaultHorizontalAlignment = AmberUI::EHorizontalAlignment::RIGHT;
 	m_defaultPosition = { static_cast<float>(m_window.GetSize().first) - 10.0f, 10.0f };
