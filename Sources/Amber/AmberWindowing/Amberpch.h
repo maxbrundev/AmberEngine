@@ -21,5 +21,4 @@
 #include <cmath>
 #include <optional>
 
-#define no_init_all
 #include <Windows.h>

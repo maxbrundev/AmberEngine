@@ -1,12 +1,10 @@
 #pragma once
 
-
+#include "AmberWindowing/Context/Window.h"
 #include "AmberWindowing/Inputs/EKey.h"
 #include "AmberWindowing/Inputs/EKeyState.h"
 #include "AmberWindowing/Inputs/EMouseButton.h"
 #include "AmberWindowing/Inputs/EMouseButtonState.h"
-
-#include "AmberWindowing/Context/Window.h"
 
 namespace AmberWindowing::Inputs
 {
@@ -20,7 +18,7 @@ namespace AmberWindowing::Inputs
 
 		EKeyState GetKey(EKey p_key) const;
 		EMouseButtonState GetMouseButton(EMouseButton p_button) const;
-		
+
 		bool IsKeyPressed(EKey p_key) const;
 		bool IsKeyReleased(EKey p_key) const;
 
@@ -38,10 +36,10 @@ namespace AmberWindowing::Inputs
 	private:
 		AmberWindowing::Context::Window& m_window;
 
-		uint64_t m_keyPressedEventListerId;
-		uint64_t m_keyReleasedEventListerId;
-		uint64_t m_mousePressedEventListerId;
-		uint64_t m_mouseReleasedEventListerId;
+		uint64_t m_keyPressedEventListenerId;
+		uint64_t m_keyReleasedEventListenerId;
+		uint64_t m_mousePressedEventListenerId;
+		uint64_t m_mouseReleasedEventListenerId;
 
 		std::unordered_map<EKey, EKeyState> m_keyEvents;
 		std::unordered_map<EMouseButton, EMouseButtonState> m_mouseEvents;

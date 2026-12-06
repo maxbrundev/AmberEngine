@@ -2,20 +2,21 @@
 
 #include "AmberWindowing/Inputs/InputManager.h"
 
-AmberWindowing::Inputs::InputManager::InputManager(AmberWindowing::Context::Window& p_window) : m_window(p_window)
+AmberWindowing::Inputs::InputManager::InputManager(AmberWindowing::Context::Window& p_window) :
+m_window(p_window)
 {
-	m_keyPressedEventListerId		= m_window.KeyPressedEvent.AddListener(std::bind(&InputManager::OnKeyPressed, this, std::placeholders::_1));
-	m_keyReleasedEventListerId		= m_window.KeyReleasedEvent.AddListener(std::bind(&InputManager::OnKeyReleased, this, std::placeholders::_1));
-	m_mousePressedEventListerId		= m_window.MouseButtonPressedEvent.AddListener(std::bind(&InputManager::OnMouseButtonPressed, this, std::placeholders::_1));
-	m_mouseReleasedEventListerId	= m_window.MouseButtonReleasedEvent.AddListener(std::bind(&InputManager::OnMouseButtonReleased, this, std::placeholders::_1));
+	m_keyPressedEventListenerId = m_window.KeyPressedEvent.AddListener(std::bind(&InputManager::OnKeyPressed, this, std::placeholders::_1));
+	m_keyReleasedEventListenerId = m_window.KeyReleasedEvent.AddListener(std::bind(&InputManager::OnKeyReleased, this, std::placeholders::_1));
+	m_mousePressedEventListenerId = m_window.MouseButtonPressedEvent.AddListener(std::bind(&InputManager::OnMouseButtonPressed, this, std::placeholders::_1));
+	m_mouseReleasedEventListenerId = m_window.MouseButtonReleasedEvent.AddListener(std::bind(&InputManager::OnMouseButtonReleased, this, std::placeholders::_1));
 }
 
 AmberWindowing::Inputs::InputManager::~InputManager()
 {
-	m_window.KeyPressedEvent.RemoveListener(m_keyPressedEventListerId);
-	m_window.KeyReleasedEvent.RemoveListener(m_keyReleasedEventListerId);
-	m_window.MouseButtonPressedEvent.RemoveListener(m_mousePressedEventListerId);
-	m_window.MouseButtonReleasedEvent.RemoveListener(m_mouseReleasedEventListerId);
+	m_window.KeyPressedEvent.RemoveListener(m_keyPressedEventListenerId);
+	m_window.KeyReleasedEvent.RemoveListener(m_keyReleasedEventListenerId);
+	m_window.MouseButtonPressedEvent.RemoveListener(m_mousePressedEventListenerId);
+	m_window.MouseButtonReleasedEvent.RemoveListener(m_mouseReleasedEventListenerId);
 }
 
 void AmberWindowing::Inputs::InputManager::clearEvents()

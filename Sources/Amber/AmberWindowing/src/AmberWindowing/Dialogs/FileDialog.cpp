@@ -3,6 +3,7 @@
 #include "AmberWindowing/Dialogs/FileDialog.h"
 
 #include <filesystem>
+
 #include <Windows.h>
 
 AmberWindowing::Dialogs::FileDialog::FileDialog(std::function<int(tagOFNA*)> p_callback, const std::string& p_dialogTitle) :
@@ -12,7 +13,7 @@ m_initialDirectory("")
 {
 }
 
-void AmberWindowing::Dialogs::FileDialog::SetInitialDirectory(const std::string & p_initialDirectory)
+void AmberWindowing::Dialogs::FileDialog::SetInitialDirectory(const std::string& p_initialDirectory)
 {
 	m_initialDirectory = p_initialDirectory;
 }
@@ -22,31 +23,39 @@ void AmberWindowing::Dialogs::FileDialog::Show(EExplorerFlags p_flags)
 	OPENFILENAME ofn;
 
 	if (!m_initialDirectory.empty())
+	{
 		m_filepath = m_initialDirectory;
+	}
 
 	m_filepath.resize(MAX_PATH);
 
 	ZeroMemory(&ofn, sizeof(ofn));
 	ofn.lStructSize = sizeof(ofn);
-	ofn.hwndOwner = NULL;  // If you have a window to center over, put its HANDLE here
+	ofn.hwndOwner = NULL; // A window handle can be set here to center the dialog over that window.
 	ofn.lpstrFilter = m_filter.c_str();
 	ofn.lpstrFile = m_filepath.data();
 	ofn.nMaxFile = MAX_PATH;
 	ofn.lpstrTitle = m_dialogTitle.c_str();
 
 	if (!m_initialDirectory.empty())
+	{
 		ofn.lpstrInitialDir = m_initialDirectory.c_str();
+	}
 
 	ofn.Flags = static_cast<DWORD>(p_flags);
 
 	m_succeeded = m_callback(&ofn);
 
 	if (!m_succeeded)
+	{
 		HandleError();
+	}
 	else
+	{
 		m_filepath = m_filepath.c_str();
+	}
 
-	/* Extract filename from filepath */
+	// Extract the file name from the file path.
 	m_filename.clear();
 
 	for (auto it = m_filepath.rbegin(); it != m_filepath.rend() && *it != '\\' && *it != '/'; ++it)
@@ -92,7 +101,7 @@ void AmberWindowing::Dialogs::FileDialog::HandleError()
 	case CDERR_LOADRESFAILURE:   m_error = "CDERR_LOADRESFAILURE";  break;
 	case CDERR_LOADSTRFAILURE:   m_error = "CDERR_LOADSTRFAILURE";  break;
 	case CDERR_LOCKRESFAILURE:   m_error = "CDERR_LOCKRESFAILURE";  break;
-	case CDERR_MEMALLOCFAILURE : m_error = "CDERR_MEMALLOCFAILURE"; break;
+	case CDERR_MEMALLOCFAILURE:  m_error = "CDERR_MEMALLOCFAILURE"; break;
 	case CDERR_MEMLOCKFAILURE:   m_error = "CDERR_MEMLOCKFAILURE";  break;
 	case CDERR_NOHINSTANCE:      m_error = "CDERR_NOHINSTANCE";     break;
 	case CDERR_NOHOOK:           m_error = "CDERR_NOHOOK";          break;

@@ -7,28 +7,27 @@ AmberTools::Eventing::Event<bool> AmberWindowing::Context::Window::CloseEvent;
 std::unordered_map<GLFWwindow*, AmberWindowing::Context::Window*> AmberWindowing::Context::Window::WINDOWS_MAP;
 
 AmberWindowing::Context::Window::Window(AmberWindowing::Context::Device& p_device, const AmberWindowing::Settings::WindowSettings& p_windowSettings) :
-	m_device(p_device),
-	m_glfwWindow(nullptr),
-	m_title(p_windowSettings.title),
-	m_size{ p_windowSettings.width, p_windowSettings.height },
-	m_fullscreen(p_windowSettings.fullScreen)
+m_glfwWindow(nullptr),
+m_device(p_device),
+m_title(p_windowSettings.title),
+m_size{ p_windowSettings.width, p_windowSettings.height },
+m_fullscreen(p_windowSettings.fullScreen)
 {
 	glfwWindowHint(GLFW_RESIZABLE, p_windowSettings.resizable);
 	glfwWindowHint(GLFW_SAMPLES, p_windowSettings.samples);
 	glfwWindowHint(GLFW_DECORATED, p_windowSettings.decorated);
 	glfwWindowHint(GLFW_MAXIMIZED, p_windowSettings.fullScreen);
-	
+
 	CreateGlfwWindow();
 
 	BindKeyCallback();
 	BindMouseCallback();
-	//BindCursorPosCallback();
 	BindResizeCallback();
 	BindFramebufferResizeCallback();
-	
+
 	MakeCurrentContext();
 
-	SetCursorMode(AmberWindowing::Context::ECursorMode::NORMAL);
+	SetCursorMode(ECursorMode::NORMAL);
 
 	m_device.SetVsync(p_windowSettings.vsync);
 
@@ -47,20 +46,22 @@ void AmberWindowing::Context::Window::CreateGlfwWindow()
 	GLFWmonitor* primaryMonitor = nullptr;
 
 	if (m_fullscreen)
+	{
 		primaryMonitor = glfwGetPrimaryMonitor();
-	
+	}
+
 	m_glfwWindow = glfwCreateWindow(static_cast<int>(m_size.first), static_cast<int>(m_size.second), m_title.c_str(), primaryMonitor, nullptr);
 
 	if (!m_glfwWindow)
 	{
 		glfwTerminate();
-		throw std::runtime_error("Failed to create GLFW Window");
+		throw std::runtime_error("Failed to create GLFW window");
 	}
 
 	WINDOWS_MAP[m_glfwWindow] = this;
 }
 
-void AmberWindowing::Context::Window::SetWindowUserPointer() 
+void AmberWindowing::Context::Window::SetWindowUserPointer()
 {
 	glfwSetWindowUserPointer(m_glfwWindow, static_cast<void*>(this));
 }
@@ -129,8 +130,8 @@ void AmberWindowing::Context::Window::SetIconFromMemory(uint8_t* p_data, uint32_
 {
 	GLFWimage images[1];
 	images[0].pixels = p_data;
-	images[0].height = p_width;
-	images[0].width  = p_height;
+	images[0].width = p_width;
+	images[0].height = p_height;
 
 	glfwSetWindowIcon(m_glfwWindow, 1, images);
 }
@@ -181,7 +182,7 @@ void AmberWindowing::Context::Window::BindKeyCallback() const
 	{
 		Window* windowInstance = FindInstance(p_window);
 
-		if(windowInstance)
+		if (windowInstance)
 		{
 			if (p_action == GLFW_PRESS)
 			{
@@ -204,7 +205,7 @@ void AmberWindowing::Context::Window::BindMouseCallback() const
 	{
 		Window* windowInstance = FindInstance(p_window);
 
-		if(windowInstance)
+		if (windowInstance)
 		{
 			if (p_action == GLFW_PRESS)
 			{
@@ -242,12 +243,12 @@ void AmberWindowing::Context::Window::BindResizeCallback() const
 	{
 		Window* windowInstance = FindInstance(p_window);
 
-		if(windowInstance)
+		if (windowInstance)
 		{
 			windowInstance->ResizeEvent.Invoke(static_cast<uint16_t>(p_width), static_cast<uint16_t>(p_height));
 		}
 	};
-	
+
 	glfwSetWindowSizeCallback(m_glfwWindow, resizeCallback);
 }
 
@@ -262,7 +263,7 @@ void AmberWindowing::Context::Window::BindFramebufferResizeCallback() const
 			windowInstance->FrameBufferResizeEvent.Invoke(static_cast<uint16_t>(p_width), static_cast<uint16_t>(p_height));
 		}
 	};
-	
+
 	glfwSetFramebufferSizeCallback(m_glfwWindow, framebufferResizeCallback);
 }
 
@@ -270,7 +271,7 @@ void AmberWindowing::Context::Window::OnResizeWindow(uint16_t p_width, uint16_t 
 {
 	int width, height;
 	glfwGetWindowSize(m_glfwWindow, &width, &height);
-	
+
 	m_size.first = width;
 	m_size.second = height;
 }

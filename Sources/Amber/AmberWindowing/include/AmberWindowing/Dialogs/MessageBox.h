@@ -2,7 +2,7 @@
 
 #include <string>
 
-/* Prevent enum and class name to be replaced by standard macros */
+// Prevents the enum values and the class name from being replaced by Windows macros.
 #undef MessageBox
 #undef ERROR
 #undef IGNORE

@@ -11,8 +11,10 @@ AmberWindowing::Context::Device::Device(const AmberWindowing::Settings::DeviceSe
 	m_isAlive = true;
 
 	if (p_deviceSettings.debugProfile)
+	{
 		BindErrorCallback();
-	
+	}
+
 	glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, p_deviceSettings.debugProfile);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, p_deviceSettings.contextVersionMajor);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, p_deviceSettings.contextVersionMinor);
@@ -21,7 +23,7 @@ AmberWindowing::Context::Device::Device(const AmberWindowing::Settings::DeviceSe
 
 AmberWindowing::Context::Device::~Device()
 {
-	if(m_isAlive)
+	if (m_isAlive)
 	{
 		glfwTerminate();
 	}
@@ -30,11 +32,11 @@ AmberWindowing::Context::Device::~Device()
 void AmberWindowing::Context::Device::InitGLFW()
 {
 	const int initializationCode = glfwInit();
-	
+
 	if (initializationCode == GLFW_FALSE)
 	{
 		glfwTerminate();
-		throw std::runtime_error("Failed to Init GLFW");
+		throw std::runtime_error("Failed to initialize GLFW");
 	}
 }
 
@@ -61,7 +63,7 @@ float AmberWindowing::Context::Device::GetElapsedTime() const
 
 std::pair<int16_t, int16_t> AmberWindowing::Context::Device::GetMonitorSize() const
 {
-	const GLFWvidmode * mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
+	const GLFWvidmode* mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
 
 	return std::pair<int16_t, int16_t>(static_cast<int16_t>(mode->width), static_cast<int16_t>(mode->height));
 }
@@ -88,6 +90,6 @@ void AmberWindowing::Context::Device::BindErrorCallback()
 	{
 		ErrorEvent.Invoke(static_cast<EDeviceError>(p_code), p_description);
 	};
-	
+
 	glfwSetErrorCallback(errorCallback);
 }

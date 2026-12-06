@@ -27,23 +27,23 @@ namespace AmberWindowing::Dialogs
 		NOREADONLYRETURN     = 0x00008000,
 		NOTESTFILECREATE     = 0x00010000,
 		NONETWORKBUTTON      = 0x00020000,
-		NOLONGNAMES          = 0x00040000,	// force no long names for 4.x modules
-		EXPLORER             = 0x00080000,	// new look commdlg
-		NODEREFERENCELINKS   = 0x00100000,	
-		LONGNAMES            = 0x00200000,	// force long names for 3.x modules
-		ENABLEINCLUDENOTIFY  = 0x00400000,	// send include message to callback
-		ENABLESIZING         = 0x00800000,	
-		DONTADDTORECENT      = 0x02000000,	
-		FORCESHOWHIDDEN      = 0x10000000	// Show All files including System and hidden files
+		NOLONGNAMES          = 0x00040000, // Forces no long names for 4.x modules.
+		EXPLORER             = 0x00080000, // New look common dialog.
+		NODEREFERENCELINKS   = 0x00100000,
+		LONGNAMES            = 0x00200000, // Forces long names for 3.x modules.
+		ENABLEINCLUDENOTIFY  = 0x00400000, // Sends include messages to the callback.
+		ENABLESIZING         = 0x00800000,
+		DONTADDTORECENT      = 0x02000000,
+		FORCESHOWHIDDEN      = 0x10000000 // Shows all files, including system and hidden files.
 	};
 
-	inline EExplorerFlags operator~ (EExplorerFlags a) { return (EExplorerFlags)~(int)a; }
-	inline EExplorerFlags operator| (EExplorerFlags a, EExplorerFlags b) { return (EExplorerFlags)((int)a | (int)b); }
-	inline EExplorerFlags operator& (EExplorerFlags a, EExplorerFlags b) { return (EExplorerFlags)((int)a & (int)b); }
-	inline EExplorerFlags operator^ (EExplorerFlags a, EExplorerFlags b) { return (EExplorerFlags)((int)a ^ (int)b); }
-	inline EExplorerFlags& operator|= (EExplorerFlags& a, EExplorerFlags b) { return (EExplorerFlags&)((int&)a |= (int)b); }
-	inline EExplorerFlags& operator&= (EExplorerFlags& a, EExplorerFlags b) { return (EExplorerFlags&)((int&)a &= (int)b); }
-	inline EExplorerFlags& operator^= (EExplorerFlags& a, EExplorerFlags b) { return (EExplorerFlags&)((int&)a ^= (int)b); }
+	inline EExplorerFlags operator~(EExplorerFlags a) { return (EExplorerFlags)~(int)a; }
+	inline EExplorerFlags operator|(EExplorerFlags a, EExplorerFlags b) { return (EExplorerFlags)((int)a | (int)b); }
+	inline EExplorerFlags operator&(EExplorerFlags a, EExplorerFlags b) { return (EExplorerFlags)((int)a & (int)b); }
+	inline EExplorerFlags operator^(EExplorerFlags a, EExplorerFlags b) { return (EExplorerFlags)((int)a ^ (int)b); }
+	inline EExplorerFlags& operator|=(EExplorerFlags& a, EExplorerFlags b) { return (EExplorerFlags&)((int&)a |= (int)b); }
+	inline EExplorerFlags& operator&=(EExplorerFlags& a, EExplorerFlags b) { return (EExplorerFlags&)((int&)a &= (int)b); }
+	inline EExplorerFlags& operator^=(EExplorerFlags& a, EExplorerFlags b) { return (EExplorerFlags&)((int&)a ^= (int)b); }
 
 	class FileDialog
 	{

@@ -14,7 +14,9 @@ void AmberWindowing::Dialogs::SaveFileDialog::Show(EExplorerFlags p_flags)
 	FileDialog::Show(p_flags);
 
 	if (m_succeeded)
+	{
 		AddExtensionToFilePathAndName();
+	}
 }
 
 void AmberWindowing::Dialogs::SaveFileDialog::DefineExtension(const std::string& p_label, const std::string& p_extension)

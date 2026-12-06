@@ -1,10 +1,8 @@
 #pragma once
 
-
-#include "AmberWindowing/Settings/WindowSettings.h"
-
 #include "AmberWindowing/Context/Device.h"
 #include "AmberWindowing/Context/ECursorMode.h"
+#include "AmberWindowing/Settings/WindowSettings.h"
 
 namespace AmberWindowing::Context
 {
@@ -21,10 +19,10 @@ namespace AmberWindowing::Context
 
 		AmberTools::Eventing::Event<uint16_t, uint16_t> ResizeEvent;
 		AmberTools::Eventing::Event<uint16_t, uint16_t> FrameBufferResizeEvent;
-		
+
 	public:
 		static Window* FindInstance(GLFWwindow* p_glfwWindow);
-		
+
 		Window(Device& p_device, const AmberWindowing::Settings::WindowSettings& p_windowSettings);
 		~Window();
 
@@ -48,7 +46,7 @@ namespace AmberWindowing::Context
 		bool ShouldClose() const;
 		bool IsActive() const;
 		bool isFullscreen() const;
-		
+
 		GLFWwindow* GetGlfwWindow() const;
 
 		std::pair<uint16_t, uint16_t> GetSize() const;
@@ -63,7 +61,7 @@ namespace AmberWindowing::Context
 		void BindCursorPosCallback() const;
 		void BindResizeCallback() const;
 		void BindFramebufferResizeCallback() const;
-		
+
 		void OnResizeWindow(uint16_t p_width, uint16_t p_height);
 		void OnResizeFramebuffer(uint16_t p_width, uint16_t p_height);
 
@@ -71,7 +69,7 @@ namespace AmberWindowing::Context
 		static std::unordered_map<GLFWwindow*, Window*> WINDOWS_MAP;
 
 		GLFWwindow* m_glfwWindow;
-		
+
 		Device& m_device;
 
 		std::string m_title;

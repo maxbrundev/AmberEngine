@@ -13,7 +13,9 @@ m_buttonLayout(p_buttonLayout),
 m_messageType(p_messageType)
 {
 	if (p_autoSpawn)
+	{
 		Spawn();
+	}
 }
 
 const AmberWindowing::Dialogs::MessageBox::EUserAction& AmberWindowing::Dialogs::MessageBox::GetUserAction() const
