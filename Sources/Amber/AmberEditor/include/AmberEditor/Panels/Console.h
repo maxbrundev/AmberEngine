@@ -1,9 +1,9 @@
 #pragma once
-#include "AmberUI/Panels/APanelWindow.h"
+
 #include "AmberDebug/ILogHandler.h"
+#include "AmberUI/Panels/APanelWindow.h"
 #include "AmberUI/Widgets/Group.h"
 #include "AmberUI/Widgets/TextColored.h"
-
 
 namespace AmberEditor::Panels
 {

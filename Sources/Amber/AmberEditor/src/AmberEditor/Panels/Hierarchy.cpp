@@ -2,11 +2,10 @@
 
 #include "AmberEditor/Panels/Hierarchy.h"
 
-#include "AmberEditor/Utils/ActorCreationMenu.h"
+#include "AmberCore/SceneSystem/Scene.h"
 #include "AmberEditor/Core/Context.h"
 #include "AmberEditor/Core/EditorAction.h"
-#include "AmberCore/SceneSystem/Scene.h"
-
+#include "AmberEditor/Utils/ActorCreationMenu.h"
 #include "AmberTools/Global/ServiceLocator.h"
 #include "AmberTools/Utils/String.h"
 #include "AmberUI/Widgets/ContextualMenuItem.h"
@@ -47,7 +46,7 @@ void AmberEditor::Panels::Hierarchy::ReorderActorNode(AmberCore::ECS::Actor& p_d
 			return;
 		}
 
-		auto& widgets = container->GetWidgets();
+		std::vector<std::unique_ptr<AmberUI::Widgets::AWidget>>& widgets = container->GetWidgets();
 
 		auto findIndex = [&widgets](AmberUI::Widgets::AWidget* p_widget)
 		{
@@ -111,7 +110,9 @@ void AmberEditor::Panels::Hierarchy::SetupActorTreeNode(AmberUI::Widgets::TreeNo
 		renameInputText.EnterPressedEvent += [p_actor](std::string p_newName)
 		{
 			if (p_newName.empty())
+			{
 				return;
+			}
 
 			p_actor->SetName(std::move(p_newName));
 		};
@@ -126,14 +127,16 @@ void AmberEditor::Panels::Hierarchy::SetupActorTreeNode(AmberUI::Widgets::TreeNo
 		{
 			p_node.Name = p_actor->GetName();
 
-			ImGuiDragDropFlags src_flags = 0;
-			src_flags |= ImGuiDragDropFlags_SourceNoDisableHover;
-			src_flags |= ImGuiDragDropFlags_SourceNoHoldToOpenOthers;
+			ImGuiDragDropFlags srcFlags = 0;
+			srcFlags |= ImGuiDragDropFlags_SourceNoDisableHover;
+			srcFlags |= ImGuiDragDropFlags_SourceNoHoldToOpenOthers;
 
-			if (ImGui::BeginDragDropSource(src_flags))
+			if (ImGui::BeginDragDropSource(srcFlags))
 			{
-				if (!(src_flags & ImGuiDragDropFlags_SourceNoPreviewTooltip))
-					ImGui::Text("Attach to..");
+				if (!(srcFlags & ImGuiDragDropFlags_SourceNoPreviewTooltip))
+				{
+					ImGui::Text("Attach to...");
+				}
 
 				std::pair<AmberCore::ECS::Actor*, AmberUI::Widgets::TreeNode*> data = std::make_pair(p_actor, &p_node);
 				ImGui::SetDragDropPayload("Actor", &data, sizeof(data));
@@ -169,14 +172,14 @@ void AmberEditor::Panels::Hierarchy::SetupActorTreeNode(AmberUI::Widgets::TreeNo
 				}
 				else
 				{
-					ImGuiDragDropFlags target_flags = 0;
+					ImGuiDragDropFlags targetFlags = 0;
 
 					if (p_actor != nullptr && p_actor->IsDescendantOf(data.first))
 					{
-						target_flags |= ImGuiDragDropFlags_AcceptNoDrawDefaultRect;
+						targetFlags |= ImGuiDragDropFlags_AcceptNoDrawDefaultRect;
 					}
 
-					if (ImGui::AcceptDragDropPayload("Actor", target_flags))
+					if (ImGui::AcceptDragDropPayload("Actor", targetFlags))
 					{
 						if (p_actor == nullptr)
 						{
@@ -224,12 +227,13 @@ AmberUI::Panels::APanelWindow(p_title, p_opened, p_panelSettings)
 	CreateWidget<AmberUI::Widgets::Separator>();
 	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().sceneManager.SceneUnloadEvent += std::bind(&Hierarchy::Clear, this);
 
-	m_sceneNameChangedEventListerId = AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().sceneManager.CurrentSceneSourcePathChangedEvent.AddListener(std::bind(&Hierarchy::OnSceneNameChanged, this, std::placeholders::_1));
-	AmberCore::SceneSystem::Scene::DirtyEvent += [&](bool cond)
+	m_sceneNameChangedListenerId = AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().sceneManager.CurrentSceneSourcePathChangedEvent.AddListener(std::bind(&Hierarchy::OnSceneNameChanged, this, std::placeholders::_1));
+	AmberCore::SceneSystem::Scene::DirtyEvent += [&](bool p_isDirty)
 	{
-
 		if (*--m_sceneNameText->Content.end() == '*')
+		{
 			return;
+		}
 
 		m_sceneNameText->Content = m_sceneNameText->Content + "*";
 	};
@@ -253,7 +257,7 @@ AmberUI::Panels::APanelWindow(p_title, p_opened, p_panelSettings)
 
 AmberEditor::Panels::Hierarchy::~Hierarchy()
 {
-	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().sceneManager.CurrentSceneSourcePathChangedEvent.RemoveListener(m_sceneNameChangedEventListerId);
+	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().sceneManager.CurrentSceneSourcePathChangedEvent.RemoveListener(m_sceneNameChangedListenerId);
 }
 
 void AmberEditor::Panels::Hierarchy::Clear()
@@ -271,9 +275,9 @@ void AmberEditor::Panels::Hierarchy::AttachActorNodeToParentNode(AmberCore::ECS:
 
 	if (actorWidget != m_widgetActorLink.end())
 	{
-		auto widget = actorWidget->second;
+		AmberUI::Widgets::TreeNode* widget = actorWidget->second;
 
-		auto parentWidget = m_widgetActorLink.at(p_actor.GetParent());
+		AmberUI::Widgets::TreeNode* parentWidget = m_widgetActorLink.at(p_actor.GetParent());
 		parentWidget->IsLeaf = false;
 
 		AmberUI::WidgetContainer::TransferWidget(*widget, *parentWidget);
@@ -292,10 +296,12 @@ void AmberEditor::Panels::Hierarchy::DetachActorNodeFromParentNode(AmberCore::EC
 			}
 		}
 
-		const auto widget = actorWidget->second;
+		AmberUI::Widgets::TreeNode* const widget = actorWidget->second;
 
-		if(widget->GetParent() != m_root)
+		if (widget->GetParent() != m_root)
+		{
 			AmberUI::WidgetContainer::TransferWidget(*widget, *m_root);
+		}
 	}
 }
 

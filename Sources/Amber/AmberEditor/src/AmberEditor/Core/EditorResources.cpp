@@ -2,20 +2,18 @@
 
 #include "AmberEditor/Core/EditorResources.h"
 
-#include "AmberRendering/Resources/RawShaders.h"
-#include "AmberRendering/Resources/RawTextures.h"
+#include "AmberCore/Helpers/GUIDrawer.h"
 #include "AmberRendering/Resources/Loaders/ModelLoader.h"
 #include "AmberRendering/Resources/Loaders/ShaderLoader.h"
 #include "AmberRendering/Resources/Loaders/TextureLoader.h"
-
+#include "AmberRendering/Resources/RawShaders.h"
+#include "AmberRendering/Resources/RawTextures.h"
 #include "AmberTools/Utils/PathParser.h"
-
-#include "AmberCore/Helpers/GUIDrawer.h"
 
 AmberEditor::Core::EditorResources::EditorResources(const std::string& p_editorAssetsPath)
 {
-	const std::string modelsFolder	= p_editorAssetsPath + "Models\\";
-	const std::string shadersFolder	= p_editorAssetsPath + "Shaders\\";
+	const std::string modelsFolder = p_editorAssetsPath + "Models\\";
+	const std::string shadersFolder = p_editorAssetsPath + "Shaders\\";
 
 	AmberRendering::Resources::Parsers::EModelParserFlags modelParserFlags = AmberRendering::Resources::Parsers::EModelParserFlags::NONE;
 
@@ -33,33 +31,33 @@ AmberEditor::Core::EditorResources::EditorResources(const std::string& p_editorA
 	modelParserFlags |= AmberRendering::Resources::Parsers::EModelParserFlags::PRE_TRANSFORM_VERTICES;
 	modelParserFlags |= AmberRendering::Resources::Parsers::EModelParserFlags::GLOBAL_SCALE;
 
-	AmberRendering::Resources::ETextureFilteringMode firstFilterEditor  = AmberRendering::Resources::ETextureFilteringMode::LINEAR;
+	AmberRendering::Resources::ETextureFilteringMode firstFilterEditor = AmberRendering::Resources::ETextureFilteringMode::LINEAR;
 	AmberRendering::Resources::ETextureFilteringMode secondFilterEditor = AmberRendering::Resources::ETextureFilteringMode::LINEAR;
 
-	m_models["Cube"]            = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Cube.fbx", modelParserFlags);
-	m_models["Cylinder"]        = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Cylinder.fbx", modelParserFlags);
-	m_models["Plane"]           = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Plane.fbx", modelParserFlags);
-	m_models["Vertical_Plane"]  = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Vertical_Plane.fbx", modelParserFlags);
-	m_models["Roll"]            = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Roll.fbx", modelParserFlags);
-	m_models["Sphere"]          = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Sphere.fbx", modelParserFlags);
+	m_models["Cube"] = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Cube.fbx", modelParserFlags);
+	m_models["Cylinder"] = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Cylinder.fbx", modelParserFlags);
+	m_models["Plane"] = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Plane.fbx", modelParserFlags);
+	m_models["Vertical_Plane"] = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Vertical_Plane.fbx", modelParserFlags);
+	m_models["Roll"] = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Roll.fbx", modelParserFlags);
+	m_models["Sphere"] = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Sphere.fbx", modelParserFlags);
 	m_models["Arrow_Translate"] = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Arrow_Translate.fbx", modelParserFlags);
-	m_models["Arrow_Rotate"]    = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Arrow_Rotate.fbx", modelParserFlags);
-	m_models["Arrow_Scale"]     = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Arrow_Scale.fbx", modelParserFlags);
-	m_models["Arrow_Picking"]   = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Arrow_Picking.fbx", modelParserFlags);
-	m_models["Camera"]          = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Camera.fbx", modelParserFlags);
+	m_models["Arrow_Rotate"] = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Arrow_Rotate.fbx", modelParserFlags);
+	m_models["Arrow_Scale"] = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Arrow_Scale.fbx", modelParserFlags);
+	m_models["Arrow_Picking"] = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Arrow_Picking.fbx", modelParserFlags);
+	m_models["Camera"] = AmberRendering::Resources::Loaders::ModelLoader::Create(modelsFolder + "Camera.fbx", modelParserFlags);
 
-	AmberRendering::Resources::ETextureFilteringMode firstFilterBillboard  = AmberRendering::Resources::ETextureFilteringMode::NEAREST;
+	AmberRendering::Resources::ETextureFilteringMode firstFilterBillboard = AmberRendering::Resources::ETextureFilteringMode::NEAREST;
 	AmberRendering::Resources::ETextureFilteringMode secondFilterBillboard = AmberRendering::Resources::ETextureFilteringMode::NEAREST;
 
-	const auto gridSource      = AmberRendering::Resources::RawShader::GetGrid();
-	const auto gizmoSource     = AmberRendering::Resources::RawShader::GetGizmo();
-	const auto normalsSource   = AmberRendering::Resources::RawShader::GetNormalVisualizer();
-	const auto billboardSource = AmberRendering::Resources::RawShader::GetBillboard();
+	const std::pair<std::string, std::string> gridSource = AmberRendering::Resources::RawShader::GetGrid();
+	const std::pair<std::string, std::string> gizmoSource = AmberRendering::Resources::RawShader::GetGizmo();
+	const std::pair<std::string, std::string> normalsSource = AmberRendering::Resources::RawShader::GetNormalVisualizer();
+	const std::pair<std::string, std::string> billboardSource = AmberRendering::Resources::RawShader::GetBillboard();
 
-	m_shaders["Grid"]          = AmberRendering::Resources::Loaders::ShaderLoader::CreateFromSource(gridSource.first, gridSource.second);
-	m_shaders["Gizmo"]         = AmberRendering::Resources::Loaders::ShaderLoader::CreateFromSource(gizmoSource.first, gizmoSource.second);
-	m_shaders["NormalsColors"] = AmberRendering::Resources::Loaders::ShaderLoader::CreateFromSource(normalsSource.first, normalsSource.second);
-	m_shaders["Billboard"]     = AmberRendering::Resources::Loaders::ShaderLoader::CreateFromSource(billboardSource.first, billboardSource.second);
+	m_shaders["Grid"] = AmberRendering::Resources::Loaders::ShaderLoader::CreateFromSource(gridSource.first, gridSource.second, "Grid");
+	m_shaders["Gizmo"] = AmberRendering::Resources::Loaders::ShaderLoader::CreateFromSource(gizmoSource.first, gizmoSource.second, "Gizmo");
+	m_shaders["NormalsColors"] = AmberRendering::Resources::Loaders::ShaderLoader::CreateFromSource(normalsSource.first, normalsSource.second, "NormalsColors");
+	m_shaders["Billboard"] = AmberRendering::Resources::Loaders::ShaderLoader::CreateFromSource(billboardSource.first, billboardSource.second, "Billboard");
 
 	std::vector<uint64_t> raw = EMPTY_TEXTURE;
 	m_textures["Empty_Texture"] = AmberRendering::Resources::Loaders::TextureLoader::CreateFromMemory(reinterpret_cast<uint8_t*>(raw.data()), 64, 64, firstFilterEditor, secondFilterEditor, false);
@@ -168,14 +166,20 @@ AmberEditor::Core::EditorResources::EditorResources(const std::string& p_editorA
 
 AmberEditor::Core::EditorResources::~EditorResources()
 {
-	for (auto[id, mesh] : m_models)
+	for (auto [id, mesh] : m_models)
+	{
 		AmberRendering::Resources::Loaders::ModelLoader::Destroy(mesh);
+	}
 
-	for (auto[id, texture] : m_textures)
+	for (auto [id, texture] : m_textures)
+	{
 		AmberRendering::Resources::Loaders::TextureLoader::Destroy(texture);
+	}
 
-	for (auto[id, shader] : m_shaders)
+	for (auto [id, shader] : m_shaders)
+	{
 		AmberRendering::Resources::Loaders::ShaderLoader::Destroy(shader);
+	}
 
 	m_models.clear();
 	m_textures.clear();
@@ -185,7 +189,9 @@ AmberEditor::Core::EditorResources::~EditorResources()
 AmberRendering::Resources::Model* AmberEditor::Core::EditorResources::GetModel(const std::string& p_id)
 {
 	if (m_models.find(p_id) != m_models.end())
+	{
 		return m_models.at(p_id);
+	}
 
 	return nullptr;
 }
@@ -193,7 +199,9 @@ AmberRendering::Resources::Model* AmberEditor::Core::EditorResources::GetModel(c
 AmberRendering::Resources::Texture* AmberEditor::Core::EditorResources::GetTexture(const std::string& p_id)
 {
 	if (m_textures.find(p_id) != m_textures.end())
+	{
 		return m_textures.at(p_id);
+	}
 
 	return nullptr;
 }
@@ -201,7 +209,9 @@ AmberRendering::Resources::Texture* AmberEditor::Core::EditorResources::GetTextu
 AmberRendering::Resources::Shader* AmberEditor::Core::EditorResources::GetShader(const std::string& p_id)
 {
 	if (m_shaders.find(p_id) != m_shaders.end())
+	{
 		return m_shaders.at(p_id);
+	}
 
 	return nullptr;
 }

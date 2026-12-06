@@ -3,15 +3,21 @@
 #include "AmberEditor/Panels/Inspector.h"
 
 #include "AmberCore/API/IInspectorItem.h"
+#include "AmberCore/ECS/Components/CAudioListener.h"
+#include "AmberCore/ECS/Components/CAudioSource.h"
+#include "AmberCore/ECS/Components/CCamera.h"
+#include "AmberCore/ECS/Components/CCharacterController.h"
 #include "AmberCore/ECS/Components/CDirectionalLight.h"
 #include "AmberCore/ECS/Components/CMaterialRenderer.h"
-#include "AmberCore/ECS/Components/CAudioSource.h"
-#include "AmberCore/ECS/Components/CAudioListener.h"
-#include "AmberCore/ECS/Components/CCharacterController.h"
 #include "AmberCore/ECS/Components/CModelRenderer.h"
+#include "AmberCore/ECS/Components/CPhysicalBox.h"
+#include "AmberCore/ECS/Components/CPhysicalCapsule.h"
+#include "AmberCore/ECS/Components/CPhysicalObject.h"
+#include "AmberCore/ECS/Components/CPhysicalSphere.h"
 #include "AmberCore/ECS/Components/CPointLight.h"
-
+#include "AmberCore/ECS/Components/CSpotLight.h"
 #include "AmberCore/Helpers/GUIDrawer.h"
+#include "AmberEditor/Core/EditorAction.h"
 #include "AmberUI/WidgetContainer.h"
 #include "AmberUI/Widgets/Button.h"
 #include "AmberUI/Widgets/Column.h"
@@ -20,16 +26,9 @@
 #include "AmberUI/Widgets/InputText.h"
 #include "AmberUI/Widgets/Separator.h"
 
-#include "AmberEditor/Core/EditorAction.h"
-#include "AmberCore/ECS/Components/CCamera.h"
-#include "AmberCore/ECS/Components/CPhysicalObject.h"
-#include "AmberCore/ECS/Components/CPhysicalBox.h"
-#include "AmberCore/ECS/Components/CPhysicalCapsule.h"
-#include "AmberCore/ECS/Components/CPhysicalSphere.h"
-#include "AmberCore/ECS/Components/CSpotLight.h"
-
 AmberEditor::Panels::Inspector::Inspector(const std::string& p_title, bool p_opened, AmberUI::Panels::PanelSettings p_panelSettings) :
-	AmberUI::Panels::APanelWindow(p_title, p_opened, p_panelSettings), m_targetActor(nullptr)
+AmberUI::Panels::APanelWindow(p_title, p_opened, p_panelSettings),
+m_targetActor(nullptr)
 {
 	m_inspectorHeader = &CreateWidget<AmberUI::Widgets::Group>();
 	m_inspectorHeader->Enabled = false;
@@ -47,17 +46,28 @@ AmberEditor::Panels::Inspector::Inspector(const std::string& p_title, bool p_ope
 	};
 	AmberCore::Helpers::GUIDrawer::DrawString(headerColumns, "Name", nameGatherer, nameProvider);
 
-	/* Tag field */
+	// Tag field.
 	auto tagGatherer = [this] { return m_targetActor ? m_targetActor->GetTag() : "%undef%"; };
-	auto tagProvider = [this](const std::string & p_newName) { if (m_targetActor) m_targetActor->SetTag(p_newName); };
+	auto tagProvider = [this](const std::string& p_newName)
+	{
+		if (m_targetActor)
+		{
+			m_targetActor->SetTag(p_newName);
+		}
+	};
 	AmberCore::Helpers::GUIDrawer::DrawString(headerColumns, "Tag", tagGatherer, tagProvider);
 
-
 	auto activeGatherer = [this] { return m_targetActor ? m_targetActor->IsSelfActive() : false; };
-	auto activeProvider = [this](bool p_active) { if (m_targetActor) m_targetActor->SetActive(p_active); };
+	auto activeProvider = [this](bool p_active)
+	{
+		if (m_targetActor)
+		{
+			m_targetActor->SetActive(p_active);
+		}
+	};
 	AmberCore::Helpers::GUIDrawer::DrawBoolean(headerColumns, "Active", activeGatherer, activeProvider);
 
-	/* Component select + button */
+	// Component selector and button.
 	{
 		auto& componentSelectorWidget = m_inspectorHeader->CreateWidget<AmberUI::Widgets::ComboBox>(0);
 		componentSelectorWidget.LineBreak = false;
@@ -141,8 +151,8 @@ AmberEditor::Panels::Inspector::Inspector(const std::string& p_title, bool p_ope
 			scriptSelectorWidget.Content = EDITOR_EXEC(GetScriptPath(p_data.first));
 		};
 
-		auto& addScriptButton = m_inspectorHeader->CreateWidget<AmberUI::Widgets::Button>("Add Script", glm::vec2 { 100.0f, 0.0f });
-		addScriptButton.IdleBackgroundColor = AmberRendering::Data::Color { 0.7f, 0.5f, 0.0f };
+		auto& addScriptButton = m_inspectorHeader->CreateWidget<AmberUI::Widgets::Button>("Add Script", glm::vec2{ 100.0f, 0.0f });
+		addScriptButton.IdleBackgroundColor = AmberRendering::Data::Color{ 0.7f, 0.5f, 0.0f };
 		addScriptButton.TextColor = AmberRendering::Data::Color::White;
 		addScriptButton.ClickedEvent += [&scriptSelectorWidget, this]
 		{
@@ -155,7 +165,9 @@ AmberEditor::Panels::Inspector::Inspector(const std::string& p_title, bool p_ope
 	AmberCore::ECS::Actor::DestroyEvent += [this](AmberCore::ECS::Actor& p_destroyed)
 	{
 		if (&p_destroyed == m_targetActor)
+		{
 			UnFocus();
+		}
 	};
 }
 
@@ -167,16 +179,18 @@ AmberEditor::Panels::Inspector::~Inspector()
 void AmberEditor::Panels::Inspector::FocusActor(AmberCore::ECS::Actor& p_actor)
 {
 	if (m_targetActor)
+	{
 		UnFocus();
+	}
 
 	m_actorInfo->RemoveAllWidgets();
 
 	m_targetActor = &p_actor;
 
-	m_componentAddedListener = m_targetActor->ComponentAddedEvent += [this](auto& useless) { EDITOR_EXEC(DelayAction([this] { Refresh(); })); };
-	m_componentRemovedListener = m_targetActor->ComponentRemovedEvent += [this](auto& useless) { EDITOR_EXEC(DelayAction([this] { Refresh(); })); };
-	m_behaviourAddedListener = m_targetActor->BehaviourAddedEvent += [this](auto& useless) { EDITOR_EXEC(DelayAction([this] { Refresh(); })); };
-	m_behaviourRemovedListener = m_targetActor->BehaviourRemovedEvent += [this](auto& useless) { EDITOR_EXEC(DelayAction([this] { Refresh(); })); };
+	m_componentAddedListener = m_targetActor->ComponentAddedEvent += [this](auto& p_unused) { EDITOR_EXEC(DelayAction([this] { Refresh(); })); };
+	m_componentRemovedListener = m_targetActor->ComponentRemovedEvent += [this](auto& p_unused) { EDITOR_EXEC(DelayAction([this] { Refresh(); })); };
+	m_behaviourAddedListener = m_targetActor->BehaviourAddedEvent += [this](auto& p_unused) { EDITOR_EXEC(DelayAction([this] { Refresh(); })); };
+	m_behaviourRemovedListener = m_targetActor->BehaviourRemovedEvent += [this](auto& p_unused) { EDITOR_EXEC(DelayAction([this] { Refresh(); })); };
 
 	m_inspectorHeader->Enabled = true;
 
@@ -189,7 +203,7 @@ void AmberEditor::Panels::Inspector::FocusActor(AmberCore::ECS::Actor& p_actor)
 
 void AmberEditor::Panels::Inspector::UnFocus()
 {
-	if(m_targetActor)
+	if (m_targetActor)
 	{
 		m_targetActor->ComponentAddedEvent -= m_componentAddedListener;
 		m_targetActor->ComponentRemovedEvent -= m_componentRemovedListener;
@@ -209,20 +223,28 @@ void AmberEditor::Panels::Inspector::CreateActorInspector(AmberCore::ECS::Actor&
 {
 	std::map<std::string, AmberCore::ECS::Components::AComponent*> components;
 
-	for (auto component : p_target.GetComponents())
+	for (std::shared_ptr<AmberCore::ECS::Components::AComponent> component : p_target.GetComponents())
 	{
 		if (component->GetName() != "Transform")
+		{
 			components[component->GetName()] = component.get();
+		}
 	}
 
 	if (auto transform = p_target.GetComponent<AmberCore::ECS::Components::CTransform>())
+	{
 		DrawComponent(*transform);
+	}
 
-	for (auto&[name, instance] : components)
+	for (auto& [name, instance] : components)
+	{
 		DrawComponent(*instance);
+	}
 
-	for (auto&[name, behaviour] : p_target.GetBehaviours())
+	for (auto& [name, behaviour] : p_target.GetBehaviours())
+	{
 		DrawBehaviour(behaviour);
+	}
 }
 
 AmberCore::ECS::Actor* AmberEditor::Panels::Inspector::GetTargetActor() const
@@ -248,7 +270,9 @@ void AmberEditor::Panels::Inspector::DrawComponent(AmberCore::ECS::Components::A
 		header.CloseEvent += [this, &header, &p_component]
 		{
 			if (p_component.Owner.RemoveComponent(p_component))
+			{
 				m_componentSelectorWidget->ValueChangedEvent.Invoke(m_componentSelectorWidget->CurrentChoice);
+			}
 		};
 		auto& columns = header.CreateWidget<AmberUI::Widgets::Columns<2>>();
 		columns.Widths[0] = 200;

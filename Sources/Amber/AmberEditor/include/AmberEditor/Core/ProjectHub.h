@@ -1,13 +1,12 @@
 #pragma once
 
-
 #include "AmberRendering/Context/Driver.h"
-#include "AmberWindowing/Context/Device.h"
-#include "AmberWindowing/Context/Window.h"
 #include "AmberRendering/Core/Renderer.h"
+#include "AmberUI/Canvas.h"
 #include "AmberUI/Core/UIManager.h"
 #include "AmberUI/Panels/APanelWindow.h"
-#include "AmberUI/Canvas.h"
+#include "AmberWindowing/Context/Device.h"
+#include "AmberWindowing/Context/Window.h"
 
 namespace AmberEditor::Core
 {

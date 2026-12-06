@@ -6,7 +6,9 @@
 #include "AmberUI/Widgets/CheckBox.h"
 #include "AmberUI/Widgets/Separator.h"
 
-AmberEditor::Panels::ProfilerPanel::ProfilerPanel(const std::string& p_title, bool p_opened, const AmberUI::Panels::PanelSettings& p_windowSettings, float p_frequency) : AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings), m_frequency(p_frequency)
+AmberEditor::Panels::ProfilerPanel::ProfilerPanel(const std::string& p_title, bool p_opened, const AmberUI::Panels::PanelSettings& p_windowSettings, float p_frequency) :
+AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings),
+m_frequency(p_frequency)
 {
 	AllowHorizontalScrollbar = true;
 
@@ -62,9 +64,9 @@ void AmberEditor::Panels::ProfilerPanel::Update(float p_deltaTime)
 				m_actionList->CreateWidget<AmberUI::Widgets::Text>("Frame load");
 				m_actionList->CreateWidget<AmberUI::Widgets::Text>("Total calls");
 
-				for (auto& action : report.actions)
+				for (AmberTools::Analytics::Profiling::ProfilerReport::Action& action : report.actions)
 				{
-					auto color = CalculateActionColor(action.percentage);
+					AmberRendering::Data::Color color = CalculateActionColor(action.percentage);
 					m_actionList->CreateWidget<AmberUI::Widgets::TextColored>(action.name, color);
 					m_actionList->CreateWidget<AmberUI::Widgets::TextColored>(std::to_string(action.duration) + "s", color);
 					m_actionList->CreateWidget<AmberUI::Widgets::TextColored>(std::to_string(action.duration / action.calls) + "s", color);
@@ -83,13 +85,17 @@ void AmberEditor::Panels::ProfilerPanel::Enable(bool p_value, bool p_disableLog)
 	if (p_value)
 	{
 		if (!p_disableLog)
+		{
 			AB_LOG_INFO("Profiling started!");
+		}
 		AmberTools::Analytics::Profiling::Profiler::Enable();
 	}
 	else
 	{
 		if (!p_disableLog)
-			AB_LOG_INFO("Profiling stoped!");
+		{
+			AB_LOG_INFO("Profiling stopped!");
+		}
 
 		AmberTools::Analytics::Profiling::Profiler::Disable();
 		m_profiler.ClearHistory();
@@ -104,10 +110,22 @@ void AmberEditor::Panels::ProfilerPanel::Enable(bool p_value, bool p_disableLog)
 
 AmberRendering::Data::Color AmberEditor::Panels::ProfilerPanel::CalculateActionColor(double p_percentage) const
 {
-	if (p_percentage <= 25.0f)		return { 0.0f, 1.0f, 0.0f, 1.0f };
-	else if (p_percentage <= 50.0f) return { 1.0f, 1.0f, 0.0f, 1.0f };
-	else if (p_percentage <= 75.0f) return { 1.0f, 0.6f, 0.0f, 1.0f };
-	else							return { 1.0f, 0.0f, 0.0f, 1.0f };
+	if (p_percentage <= 25.0f)
+	{
+		return { 0.0f, 1.0f, 0.0f, 1.0f };
+	}
+	else if (p_percentage <= 50.0f)
+	{
+		return { 1.0f, 1.0f, 0.0f, 1.0f };
+	}
+	else if (p_percentage <= 75.0f)
+	{
+		return { 1.0f, 0.6f, 0.0f, 1.0f };
+	}
+	else
+	{
+		return { 1.0f, 0.0f, 0.0f, 1.0f };
+	}
 }
 
 std::string AmberEditor::Panels::ProfilerPanel::GenerateActionString(

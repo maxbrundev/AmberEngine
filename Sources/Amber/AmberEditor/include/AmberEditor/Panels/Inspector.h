@@ -1,10 +1,9 @@
 #pragma once
 
-#include "AmberUI/Panels/APanelWindow.h"
-#include "AmberUI/Widgets/Group.h"
-
 #include "AmberCore/ECS/Actor.h"
+#include "AmberUI/Panels/APanelWindow.h"
 #include "AmberUI/Widgets/ComboBox.h"
+#include "AmberUI/Widgets/Group.h"
 
 namespace AmberEditor::Panels
 {

@@ -1,7 +1,6 @@
 #pragma once
 
 #include "AmberRendering/Core/Renderer.h"
-
 #include "AmberRendering/Resources/Shader.h"
 
 namespace AmberEditor::Core
@@ -21,7 +20,7 @@ namespace AmberEditor::Core
 	private:
 		AmberRendering::Resources::Shader* m_lineShader = nullptr;
 		AmberRendering::Resources::Shader* m_gridShader = nullptr;
-		AmberRendering::Resources::Mesh* m_lineMesh     = nullptr;
+		AmberRendering::Resources::Mesh* m_lineMesh = nullptr;
 
 		AmberRendering::Core::Renderer& m_renderer;
 	};

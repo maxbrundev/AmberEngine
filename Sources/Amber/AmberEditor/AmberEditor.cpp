@@ -3,78 +3,15 @@
 #include <filesystem>
 #include <fstream>
 
-#include <AmberTools/Utils/Defines.h>
-
 #include "AmberEditor/Core/Application.h"
 #include "AmberEditor/Core/ProjectHub.h"
+#include "AmberTools/Utils/Defines.h"
 #include "AmberTools/Utils/String.h"
 
 #undef APIENTRY
 #include "Windows.h"
 
 FORCE_DEDICATED_GPU
-
-/*#define EDITOR_CPP
-#define PROJECTS_FILE std::string(std::string(getenv("APPDATA")) + "\\AmberTech\\ABEditor\\projects.ini")
-
-void CreateProject(const std::string& p_path)
-{
-	if (!std::filesystem::exists(p_path))
-	{
-		std::filesystem::create_directory(p_path);
-		std::filesystem::create_directory(p_path + "Assets\\");
-		std::filesystem::create_directory(p_path + "Scripts\\");
-		std::ofstream projectFile(p_path + '\\' + AmberTools::Utils::PathParser::GetElementName(std::string(p_path.data(), p_path.data() + p_path.size() - 1)) + ".abproject");
-	}
-}
-
-void RegisterProject(const std::string& p_path)
-{
-	bool pathAlreadyRegistered = false;
-
-	{
-		std::string line;
-		std::ifstream myfile(PROJECTS_FILE);
-		if (myfile.is_open())
-		{
-			while (getline(myfile, line))
-			{
-				if (line == p_path)
-				{
-					pathAlreadyRegistered = true;
-					break;
-				}
-			}
-			myfile.close();
-		}
-	}
-
-	if (!pathAlreadyRegistered)
-	{
-		std::ofstream projectsFile(PROJECTS_FILE, std::ios::app);
-		projectsFile << p_path << std::endl;
-	}
-}
-
-std::tuple<bool, std::string, std::string> OpenProject(const std::string& p_path)
-{
-	bool isReady = std::filesystem::exists(p_path);
-	std::string path;
-	std::string projectName;
-	if (!isReady)
-	{
-
-		//AmberWindowing::Dialogs::MessageBox errorMessage("Project not found", "The selected project does not exists", AmberWindowing::Dialogs::MessageBox::EMessageType::ERROR, AmberWindowing::Dialogs::MessageBox::EButtonLayout::OK);
-	}
-	else
-	{
-		path = p_path;
-		projectName = AmberTools::Utils::PathParser::GetElementName(path);
-	}
-
-	return { isReady, path, projectName };
-
-}*/
 
 void UpdateWorkingDirectory(const std::string& p_executablePath)
 {
@@ -85,13 +22,12 @@ void UpdateWorkingDirectory(const std::string& p_executablePath)
 }
 
 int main(int argc, char** argv);
-static void TryRun(const std::string& projectPath, const std::string& projectName);
-
+static void TryRun(const std::string& p_projectPath, const std::string& p_projectName);
 
 #ifndef _DEBUG
 INT WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, INT nCmdShow)
 {
-	main(__argc, __argv);
+	return main(__argc, __argv);
 }
 #endif
 
@@ -104,23 +40,16 @@ int main(int argc, char** argv)
 	std::string projectName;
 
 	{
-/*#ifdef EDITOR_CPP
-
-		std::string path = "cppTest\\";
-		CreateProject(path);
-		RegisterProject(path);
-		std::tie(ready, projectPath, projectName) = OpenProject(path);
-#else*/
 		AmberEditor::Core::ProjectHub hub;
 
 		if (argc < 2)
 		{
-			// No project file given as argument ==> Open the ProjectHub
+			// No project file was given as an argument, so the project hub is opened.
 			std::tie(ready, projectPath, projectName) = hub.Run();
 		}
 		else
 		{
-			// Project file given as argument ==> Open the project
+			// A project file was given as an argument, so the project is opened directly.
 			std::string projectFile = argv[1];
 
 			if (AmberTools::Utils::PathParser::GetExtension(projectFile) == "abproject")
@@ -133,33 +62,35 @@ int main(int argc, char** argv)
 
 			hub.RegisterProject(projectPath);
 		}
-//#endif
 	}
 
 	if (ready)
+	{
 		TryRun(projectPath, projectName);
+	}
 
 	return EXIT_SUCCESS;
 }
 
-
-static void TryRun(const std::string& projectPath, const std::string& projectName)
+static void TryRun(const std::string& p_projectPath, const std::string& p_projectName)
 {
-	auto errorEvent = [](AmberWindowing::Context::EDeviceError, std::string errMsg)
+	auto errorEvent = [](AmberWindowing::Context::EDeviceError, std::string p_errorMessage)
 	{
-		errMsg = "AmberEngine requires OpenGL 4.3 or newer.\r\n" + errMsg;
-		MessageBox(0, errMsg.c_str(), "Amber", MB_OK | MB_ICONSTOP);
+		p_errorMessage = "AmberEngine requires OpenGL 4.3 or newer.\r\n" + p_errorMessage;
+		MessageBox(0, p_errorMessage.c_str(), "Amber", MB_OK | MB_ICONSTOP);
 	};
 
 	std::unique_ptr<AmberEditor::Core::Application> app;
 
 	try
 	{
-		auto listenerId = AmberWindowing::Context::Device::ErrorEvent += errorEvent;
-		app = std::make_unique<AmberEditor::Core::Application>(projectPath, projectName);
+		uint64_t listenerId = AmberWindowing::Context::Device::ErrorEvent += errorEvent;
+		app = std::make_unique<AmberEditor::Core::Application>(p_projectPath, p_projectName);
 		AmberWindowing::Context::Device::ErrorEvent -= listenerId;
 	}
-	catch (...) {}
+	catch (...)
+	{
+	}
 
 	if (app)
 	{

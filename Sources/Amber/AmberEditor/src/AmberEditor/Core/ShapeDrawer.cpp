@@ -3,10 +3,11 @@
 #include "AmberEditor/Core/ShapeDrawer.h"
 
 #include "AmberRendering/Geometry/Vertex.h"
-#include "AmberRendering/Resources/Mesh.h"
 #include "AmberRendering/Resources/Loaders/ShaderLoader.h"
+#include "AmberRendering/Resources/Mesh.h"
 
-AmberEditor::Core::ShapeDrawer::ShapeDrawer(AmberRendering::Core::Renderer& p_renderer) : m_renderer(p_renderer)
+AmberEditor::Core::ShapeDrawer::ShapeDrawer(AmberRendering::Core::Renderer& p_renderer) :
+m_renderer(p_renderer)
 {
 	std::vector<AmberRendering::Geometry::Vertex> vertices;
 	vertices.push_back
@@ -16,7 +17,7 @@ AmberEditor::Core::ShapeDrawer::ShapeDrawer(AmberRendering::Core::Renderer& p_re
 		0, 0, 0,
 		0, 0, 0,
 		0, 0, 0
-		});
+	});
 	vertices.push_back
 	({
 		0, 0, 0,
@@ -24,7 +25,7 @@ AmberEditor::Core::ShapeDrawer::ShapeDrawer(AmberRendering::Core::Renderer& p_re
 		0, 0, 0,
 		0, 0, 0,
 		0, 0, 0
-		});
+	});
 
 	m_lineMesh = new AmberRendering::Resources::Mesh(vertices, { 0, 1 }, 0);
 
@@ -56,7 +57,7 @@ void main()
 }
 )";
 
-	m_lineShader = AmberRendering::Resources::Loaders::ShaderLoader::CreateFromSource(vertexShader, fragmentShader);
+	m_lineShader = AmberRendering::Resources::Loaders::ShaderLoader::CreateFromSource(vertexShader, fragmentShader, "Line");
 
 	vertexShader = R"(
 #version 430 core
@@ -105,12 +106,15 @@ void main()
 }
 )";
 
-	m_gridShader = AmberRendering::Resources::Loaders::ShaderLoader::CreateFromSource(vertexShader, fragmentShader);
+	m_gridShader = AmberRendering::Resources::Loaders::ShaderLoader::CreateFromSource(vertexShader, fragmentShader, "Grid");
 }
 
 AmberEditor::Core::ShapeDrawer::~ShapeDrawer()
 {
 	AmberRendering::Resources::Loaders::ShaderLoader::Destroy(m_lineShader);
+	AmberRendering::Resources::Loaders::ShaderLoader::Destroy(m_gridShader);
+
+	delete m_lineMesh;
 }
 
 void AmberEditor::Core::ShapeDrawer::SetViewProjection(const glm::mat4& p_viewProjection)

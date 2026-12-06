@@ -2,18 +2,19 @@
 
 #include "AmberEditor/Panels/MaterialEditor.h"
 
-#include "AmberEditor/Core/EditorAction.h"
-#include "AmberCore/Resources/Loaders/MaterialLoader.h"
-#include "AmberTools/Global/ServiceLocator.h"
 #include "AmberCore/Helpers/GUIDrawer.h"
+#include "AmberCore/Resources/Loaders/MaterialLoader.h"
+#include "AmberEditor/Core/EditorAction.h"
 #include "AmberEditor/Panels/AssetView.h"
+#include "AmberTools/Global/ServiceLocator.h"
 #include "AmberUI/Widgets/Button.h"
 #include "AmberUI/Widgets/ColorEdit.h"
 #include "AmberUI/Widgets/DragMultipleScalars.h"
 #include "AmberUI/Widgets/GroupCollapsable.h"
 #include "AmberUI/Widgets/Separator.h"
 
-AmberEditor::Panels::MaterialEditor::MaterialEditor(const std::string& p_title, bool p_opened, const AmberUI::Panels::PanelSettings& p_windowSettings) : AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings)
+AmberEditor::Panels::MaterialEditor::MaterialEditor(const std::string& p_title, bool p_opened, const AmberUI::Panels::PanelSettings& p_windowSettings) :
+AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings)
 {
 	CreateHeaderButtons();
 	CreateWidget<AmberUI::Widgets::Separator>();
@@ -33,7 +34,9 @@ AmberEditor::Panels::MaterialEditor::MaterialEditor(const std::string& p_title, 
 void AmberEditor::Panels::MaterialEditor::Refresh()
 {
 	if (m_target)
+	{
 		SetTarget(*m_target);
+	}
 }
 
 void AmberEditor::Panels::MaterialEditor::SetTarget(AmberCore::Resources::Material& p_newTarget)
@@ -58,10 +61,12 @@ void AmberEditor::Panels::MaterialEditor::RemoveTarget()
 void AmberEditor::Panels::MaterialEditor::Preview()
 {
 	auto& assetView = EDITOR_PANEL(Panels::AssetView, "Asset View");
-	
+
 	if (m_target)
+	{
 		assetView.SetResource(m_target);
-	
+	}
+
 	assetView.Open();
 }
 
@@ -76,7 +81,8 @@ void AmberEditor::Panels::MaterialEditor::Reset()
 
 void AmberEditor::Panels::MaterialEditor::OnMaterialDropped()
 {
-	m_settings->Enabled = m_target; // Enable m_settings group if the target material is non-null
+	// Enable the settings group if the target material is not null.
+	m_settings->Enabled = m_target;
 
 	if (m_settings->Enabled)
 	{
@@ -93,15 +99,20 @@ void AmberEditor::Panels::MaterialEditor::OnMaterialDropped()
 	m_shaderSettingsColumns->RemoveAllWidgets();
 
 	if (m_target && m_target->GetShader())
+	{
 		OnShaderDropped();
+	}
 }
 
 void AmberEditor::Panels::MaterialEditor::OnShaderDropped()
 {
-	m_shaderSettings->Enabled = m_shader; // Enable m_shaderSettings group if the shader of the target material is non-null
+	// Enable the shader settings group if the shader of the target material is not null.
+	m_shaderSettings->Enabled = m_shader;
 
 	if (m_shader != m_target->GetShader())
+	{
 		m_target->SetShader(m_shader);
+	}
 
 	if (m_shaderSettings->Enabled)
 	{
@@ -120,7 +131,9 @@ void AmberEditor::Panels::MaterialEditor::CreateHeaderButtons()
 	saveButton.ClickedEvent += [this]
 	{
 		if (m_target)
+		{
 			AmberCore::Resources::Loaders::MaterialLoader::Save(*m_target, EDITOR_EXEC(GetRealPath(m_target->path)));
+		}
 	};
 
 	saveButton.LineBreak = false;
@@ -130,7 +143,9 @@ void AmberEditor::Panels::MaterialEditor::CreateHeaderButtons()
 	reloadButton.ClickedEvent += [this]
 	{
 		if (m_target)
+		{
 			AmberCore::Resources::Loaders::MaterialLoader::Reload(*m_target, EDITOR_EXEC(GetRealPath(m_target->path)));
+		}
 
 		OnMaterialDropped();
 	};
@@ -206,7 +221,9 @@ std::string UniformFormat(const std::string& p_string)
 		}
 
 		if (std::find(capsChars.begin(), capsChars.end(), c) != capsChars.end())
+		{
 			result.push_back(' ');
+		}
 
 		result.push_back(c);
 	}
@@ -222,33 +239,33 @@ void DrawHybridVec3(AmberUI::WidgetContainer& p_root, const std::string& p_name,
 
 	auto& xyzWidget = rightSide.CreateWidget<AmberUI::Widgets::DragMultipleScalars<float, 3>>(AmberCore::Helpers::GUIDrawer::GetDataType<float>(), p_min, p_max, 0.f, p_step, "", AmberCore::Helpers::GUIDrawer::GetFormat<float>());
 
-	auto RegisterGatherer([&p_data]()
+	auto gatherer([&p_data]()
 	{
 		return reinterpret_cast<const std::array<float, 3>&>(p_data);
 	});
 
-	auto RegisterProvider([&p_data](std::array<float, 3> p_value)
+	auto provider([&p_data](std::array<float, 3> p_value)
 	{
 		p_data = reinterpret_cast<glm::vec3&>(p_value);
 	});
-	\
-	xyzWidget.SetGathererAndProvider(RegisterGatherer, RegisterProvider);
-	
+
+	xyzWidget.SetGathererAndProvider(gatherer, provider);
+
 	xyzWidget.LineBreak = false;
 
 	auto& rgbWidget = rightSide.CreateWidget<AmberUI::Widgets::ColorEdit>(false, AmberRendering::Data::Color{ p_data.x, p_data.y, p_data.z });
 
-	auto RegisterGathererColor([&p_data]()
+	auto colorGatherer([&p_data]()
 	{
 		return reinterpret_cast<const AmberRendering::Data::Color&>(p_data);
 	});
 
-	auto RegisterProviderColor([&p_data](AmberRendering::Data::Color p_value)
+	auto colorProvider([&p_data](AmberRendering::Data::Color p_value)
 	{
 		p_data = reinterpret_cast<glm::vec4&>(p_value);
 	});
 
-	rgbWidget.SetGathererAndProvider(RegisterGathererColor, RegisterProviderColor);
+	rgbWidget.SetGathererAndProvider(colorGatherer, colorProvider);
 
 	rgbWidget.Enabled = false;
 	rgbWidget.LineBreak = false;
@@ -281,41 +298,40 @@ void DrawHybridVec4(AmberUI::WidgetContainer& p_root, const std::string& p_name,
 
 	auto& xyzWidget = rightSide.CreateWidget<AmberUI::Widgets::DragMultipleScalars<float, 4>>(AmberCore::Helpers::GUIDrawer::GetDataType<float>(), p_min, p_max, 0.f, p_step, "", AmberCore::Helpers::GUIDrawer::GetFormat<float>());
 
-
-	auto RegisterGatherer([&p_data]()
+	auto gatherer([&p_data]()
 	{
 		return reinterpret_cast<const std::array<float, 4>&>(p_data);
 	});
 
-	auto RegisterProvider([&p_data](std::array<float, 4> p_value)
+	auto provider([&p_data](std::array<float, 4> p_value)
 	{
 		p_data = reinterpret_cast<glm::vec4&>(p_value);
 	});
 
-	xyzWidget.SetGathererAndProvider(RegisterGatherer, RegisterProvider);
+	xyzWidget.SetGathererAndProvider(gatherer, provider);
 
 	xyzWidget.LineBreak = false;
 
 	auto& rgbaWidget = rightSide.CreateWidget<AmberUI::Widgets::ColorEdit>(true, AmberRendering::Data::Color{ p_data.x, p_data.y, p_data.z, p_data.w });
 
-	rgbaWidget.ColorChangedEvent += [ &p_data](AmberRendering::Data::Color& color)
+	rgbaWidget.ColorChangedEvent += [&p_data](AmberRendering::Data::Color& p_color)
 	{
-		auto& test = reinterpret_cast<AmberRendering::Data::Color&>(p_data);
+		auto& colorData = reinterpret_cast<AmberRendering::Data::Color&>(p_data);
 
-		test = color;
+		colorData = p_color;
 	};
 
-	auto RegisterGathererColor([&p_data]()
+	auto colorGatherer([&p_data]()
 	{
 		return reinterpret_cast<const AmberRendering::Data::Color&>(p_data);
 	});
 
-	auto RegisterProviderColor([&p_data](AmberRendering::Data::Color p_value)
+	auto colorProvider([&p_data](AmberRendering::Data::Color p_value)
 	{
 		p_data = reinterpret_cast<glm::vec4&>(p_value);
 	});
 
-	rgbaWidget.SetGathererAndProvider(RegisterGathererColor, RegisterProviderColor);
+	rgbaWidget.SetGathererAndProvider(colorGatherer, colorProvider);
 	rgbaWidget.Enabled = false;
 	rgbaWidget.LineBreak = false;
 
@@ -341,15 +357,15 @@ void DrawHybridVec4(AmberUI::WidgetContainer& p_root, const std::string& p_name,
 
 void AmberEditor::Panels::MaterialEditor::GenerateShaderSettingsContent()
 {
-	m_shaderSettingsColumns->RemoveAllWidgets(); // Ensure that the m_shaderSettingsColumns is empty
+	m_shaderSettingsColumns->RemoveAllWidgets();
 
 	std::multimap<int, std::pair<std::string, std::any*>> sortedUniformsData;
 
-	for (auto&[name, value] : m_target->GetUniformsData())
+	for (auto& [name, value] : m_target->GetUniformsData())
 	{
 		int orderID = 0;
 
-		auto uniformData = m_target->GetShader()->GetUniformInfo(name);
+		const AmberRendering::Resources::UniformInfo* uniformData = m_target->GetShader()->GetUniformInfo(name);
 
 		if (uniformData)
 		{
@@ -368,9 +384,9 @@ void AmberEditor::Panels::MaterialEditor::GenerateShaderSettingsContent()
 		}
 	}
 
-	for (auto&[order, info] : sortedUniformsData)
+	for (auto& [order, info] : sortedUniformsData)
 	{
-		auto uniformData = m_target->GetShader()->GetUniformInfo(info.first);
+		const AmberRendering::Resources::UniformInfo* uniformData = m_target->GetShader()->GetUniformInfo(info.first);
 
 		if (uniformData)
 		{
@@ -381,8 +397,8 @@ void AmberEditor::Panels::MaterialEditor::GenerateShaderSettingsContent()
 			case AmberRendering::Resources::EUniformType::UNIFORM_FLOAT:		AmberCore::Helpers::GUIDrawer::DrawScalar<float>(*m_shaderSettingsColumns, UniformFormat(info.first), reinterpret_cast<float&>(*info.second), 0.01f, AmberCore::Helpers::GUIDrawer::MIN_FLOAT, AmberCore::Helpers::GUIDrawer::MAX_FLOAT);		break;
 			case AmberRendering::Resources::EUniformType::UNIFORM_FLOAT_VEC2:	AmberCore::Helpers::GUIDrawer::DrawVec2(*m_shaderSettingsColumns, UniformFormat(info.first), reinterpret_cast<glm::vec2&>(*info.second), 0.01f, AmberCore::Helpers::GUIDrawer::MIN_FLOAT, AmberCore::Helpers::GUIDrawer::MAX_FLOAT);	break;
 			case AmberRendering::Resources::EUniformType::UNIFORM_FLOAT_VEC3:	DrawHybridVec3(*m_shaderSettingsColumns, UniformFormat(info.first), reinterpret_cast<glm::vec3&>(*info.second), 0.01f, AmberCore::Helpers::GUIDrawer::MIN_FLOAT, AmberCore::Helpers::GUIDrawer::MAX_FLOAT);			break;
-			case AmberRendering::Resources::EUniformType::UNIFORM_FLOAT_VEC4:	DrawHybridVec4(*m_shaderSettingsColumns, UniformFormat(info.first), reinterpret_cast<glm ::vec4&>(*info.second), 0.01f, AmberCore::Helpers::GUIDrawer::MIN_FLOAT, AmberCore::Helpers::GUIDrawer::MAX_FLOAT);			break;
-			case AmberRendering::Resources::EUniformType::UNIFORM_SAMPLER_2D:	AmberCore::Helpers::GUIDrawer::DrawTexture(*m_shaderSettingsColumns, UniformFormat(info.first), reinterpret_cast<AmberRendering::Resources::Texture * &>(*info.second));																break;
+			case AmberRendering::Resources::EUniformType::UNIFORM_FLOAT_VEC4:	DrawHybridVec4(*m_shaderSettingsColumns, UniformFormat(info.first), reinterpret_cast<glm::vec4&>(*info.second), 0.01f, AmberCore::Helpers::GUIDrawer::MIN_FLOAT, AmberCore::Helpers::GUIDrawer::MAX_FLOAT);			break;
+			case AmberRendering::Resources::EUniformType::UNIFORM_SAMPLER_2D:	AmberCore::Helpers::GUIDrawer::DrawTexture(*m_shaderSettingsColumns, UniformFormat(info.first), reinterpret_cast<AmberRendering::Resources::Texture*&>(*info.second));																break;
 			}
 		}
 	}
@@ -390,7 +406,7 @@ void AmberEditor::Panels::MaterialEditor::GenerateShaderSettingsContent()
 
 void AmberEditor::Panels::MaterialEditor::GenerateMaterialSettingsContent()
 {
-	m_materialSettingsColumns->RemoveAllWidgets(); // Ensure that the m_shaderSettingsColumns is empty
+	m_materialSettingsColumns->RemoveAllWidgets();
 
 	AmberCore::Helpers::GUIDrawer::DrawBoolean(*m_materialSettingsColumns, "Blendable", std::bind(&AmberCore::Resources::Material::IsBlendable, m_target), std::bind(&AmberCore::Resources::Material::SetBlendable, m_target, std::placeholders::_1));
 	AmberCore::Helpers::GUIDrawer::DrawBoolean(*m_materialSettingsColumns, "Back-face Culling", std::bind(&AmberCore::Resources::Material::HasBackFaceCulling, m_target), std::bind(&AmberCore::Resources::Material::SetBackFaceCulling, m_target, std::placeholders::_1));

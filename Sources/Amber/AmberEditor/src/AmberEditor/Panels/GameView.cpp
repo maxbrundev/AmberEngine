@@ -4,7 +4,9 @@
 
 #include "AmberEditor/Core/EditorAction.h"
 
-AmberEditor::Panels::GameView::GameView(const std::string& p_title, bool p_opened, AmberUI::Panels::PanelSettings p_panelSettings) : AView(p_title, p_opened, p_panelSettings), m_sceneManager(EDITOR_CONTEXT(sceneManager))
+AmberEditor::Panels::GameView::GameView(const std::string& p_title, bool p_opened, AmberUI::Panels::PanelSettings p_panelSettings) :
+AView(p_title, p_opened, p_panelSettings),
+m_sceneManager(EDITOR_CONTEXT(sceneManager))
 {
 }
 
@@ -12,9 +14,9 @@ void AmberEditor::Panels::GameView::Update(float p_deltaTime)
 {
 	AView::Update(p_deltaTime);
 
-	if (auto currentScene = EDITOR_CONTEXT(sceneManager).GetCurrentScene())
+	if (AmberCore::SceneSystem::Scene* currentScene = EDITOR_CONTEXT(sceneManager).GetCurrentScene())
 	{
-		if (auto cameraComponent = EDITOR_CONTEXT(renderer)->FindMainCamera(*currentScene))
+		if (AmberCore::ECS::Components::CCamera* cameraComponent = EDITOR_CONTEXT(renderer)->FindMainCamera(*currentScene))
 		{
 			m_camera = cameraComponent->GetCamera();
 			m_cameraPosition = cameraComponent->Owner.transform.GetWorldPosition();
@@ -42,8 +44,8 @@ const AmberRendering::Data::Frustum* AmberEditor::Panels::GameView::GetActiveFru
 
 void AmberEditor::Panels::GameView::RenderImplementation()
 {
-	auto& baseRenderer = *EDITOR_CONTEXT(renderer).get();
-	auto& currentScene = *m_sceneManager.GetCurrentScene();
+	AmberCore::Rendering::ECSRenderer& baseRenderer = *EDITOR_CONTEXT(renderer).get();
+	AmberCore::SceneSystem::Scene& currentScene = *m_sceneManager.GetCurrentScene();
 
 	m_frameBuffer.Bind();
 

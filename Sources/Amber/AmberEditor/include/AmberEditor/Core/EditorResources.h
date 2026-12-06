@@ -1,8 +1,8 @@
 #pragma once
 
 #include "AmberRendering/Resources/Model.h"
-#include "AmberRendering/Resources/Texture.h"
 #include "AmberRendering/Resources/Shader.h"
+#include "AmberRendering/Resources/Texture.h"
 
 namespace AmberEditor::Core
 {

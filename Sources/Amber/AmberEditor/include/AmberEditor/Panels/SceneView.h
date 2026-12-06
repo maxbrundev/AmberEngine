@@ -1,9 +1,8 @@
 #pragma once
 
-#include "AmberEditor/Panels/AView.h"
-
-#include "AmberEditor/Core/CameraController.h"
 #include "AmberCore/SceneSystem/SceneManager.h"
+#include "AmberEditor/Core/CameraController.h"
+#include "AmberEditor/Panels/AView.h"
 
 namespace AmberEditor::Panels
 {
@@ -28,6 +27,7 @@ namespace AmberEditor::Panels
 		void UpdateSelectedActorsTransform();
 
 		void RebuildSelectedActorsData();
+
 	private:
 		AmberCore::SceneSystem::SceneManager& m_sceneManager;
 		AmberEditor::Core::CameraController m_cameraController;
@@ -54,5 +54,4 @@ namespace AmberEditor::Panels
 
 		std::vector<SelectedActorData> m_selectedActorsData;
 	};
-
 }

@@ -1,12 +1,9 @@
 #pragma once
 
-
-#include "AmberUI/Panels/APanelWindow.h"
-
-#include "AmberRendering/Buffers/FrameBuffer.h"
 #include "AmberEditor/Core/EditorRenderer.h"
-
+#include "AmberRendering/Buffers/FrameBuffer.h"
 #include "AmberRendering/Entities/Camera.h"
+#include "AmberUI/Panels/APanelWindow.h"
 #include "AmberUI/Widgets/Image.h"
 
 namespace AmberEditor::Panels
@@ -46,7 +43,7 @@ namespace AmberEditor::Panels
 		glm::vec3 m_gridColor = glm::vec3{ 0.176f, 0.176f, 0.176f };
 		float m_div = 10.0f;
 		float m_bias = 0.5f;
-		float m_lwidht = 1.0f;
-		float m_mwidth = 2.0f;
+		float m_lineWidth = 1.0f;
+		float m_majorLineWidth = 2.0f;
 	};
 }

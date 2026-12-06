@@ -3,22 +3,19 @@
 #include "AmberEditor/Core/Context.h"
 
 #include "AmberEditor/Data/EditorConstants.h"
-
 #include "AmberRendering/Entities/Light.h"
-
 #include "AmberTools/Global/ServiceLocator.h"
 
 AmberEditor::Core::Context::Context(const std::string& p_projectPath, const std::string& p_projectName) :
-	projectPath(p_projectPath),
-	projectName(p_projectName),
-	projectFilePath(p_projectPath + p_projectName + ".abproject"),
-	engineAssetsPath(std::filesystem::canonical("Data\\Engine").string() + "\\"),
-	editorAssetsPath(Data::EditorConstants::EDITOR_ASSETS_PATH),
-	projectAssetsPath(p_projectPath + Data::EditorConstants::PROJECT_ASSETS_PATH),
-	projectScriptsPath(p_projectPath + Data::EditorConstants::PROJECT_SCRIPTS_PATH),
-	
-	sceneManager(projectAssetsPath),
-	projectSettings(projectFilePath)
+projectPath(p_projectPath),
+projectName(p_projectName),
+projectFilePath(p_projectPath + p_projectName + ".abproject"),
+engineAssetsPath(std::filesystem::canonical("Data\\Engine").string() + "\\"),
+editorAssetsPath(Data::EditorConstants::EDITOR_ASSETS_PATH),
+projectAssetsPath(p_projectPath + Data::EditorConstants::PROJECT_ASSETS_PATH),
+projectScriptsPath(p_projectPath + Data::EditorConstants::PROJECT_SCRIPTS_PATH),
+sceneManager(projectAssetsPath),
+projectSettings(projectFilePath)
 {
 	if (!IsProjectSettingsIntegrityVerified())
 	{
@@ -66,7 +63,7 @@ AmberEditor::Core::Context::Context(const std::string& p_projectPath, const std:
 	driverSettings.enableMultisample = true;
 	driverSettings.enableDebugCallback = true;
 
-	driver   = std::make_unique<AmberRendering::Context::Driver>(driverSettings);
+	driver = std::make_unique<AmberRendering::Context::Driver>(driverSettings);
 	renderer = std::make_unique<AmberCore::Rendering::ECSRenderer>(*driver);
 	shapeDrawer = std::make_unique<ShapeDrawer>(*renderer);
 
@@ -112,7 +109,7 @@ AmberEditor::Core::Context::Context(const std::string& p_projectPath, const std:
 
 	engineUBO = std::make_unique<AmberRendering::Buffers::UniformBuffer>
 	(
-		/* UBO Data Layout */
+		// UBO data layout.
 		sizeof(glm::mat4) +
 		sizeof(glm::mat4) +
 		sizeof(glm::mat4) +
@@ -121,14 +118,13 @@ AmberEditor::Core::Context::Context(const std::string& p_projectPath, const std:
 		sizeof(glm::mat4),
 		0, 0,
 		AmberRendering::Buffers::EAccessSpecifier::STREAM_DRAW
-		);
+	);
 
 	lightSSBO = std::make_unique<AmberRendering::Buffers::ShaderStorageBuffer>(AmberRendering::Buffers::EAccessSpecifier::STREAM_DRAW);
 	simulatedLightSSBO = std::make_unique<AmberRendering::Buffers::ShaderStorageBuffer>(AmberRendering::Buffers::EAccessSpecifier::STREAM_DRAW);
 
 	std::vector<glm::mat4> simulatedLights;
 
-	simulatedLightTransform.SetLocalRotationEuler({ 45.f, 180.f, 10.f });
 	simulatedLightTransform.SetLocalRotation(glm::quat(glm::radians(glm::vec3(45.f, 180.f, 10.f))));
 
 	AmberRendering::Entities::Light simulatedDirectionalLight(simulatedLightTransform, AmberRendering::Settings::ELightType::DIRECTIONAL);

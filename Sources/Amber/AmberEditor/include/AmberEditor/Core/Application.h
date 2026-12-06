@@ -1,7 +1,7 @@
 #pragma once
 
-#include <AmberEditor/Core/Context.h>
-#include <AmberEditor/Core/Editor.h>
+#include "AmberEditor/Core/Context.h"
+#include "AmberEditor/Core/Editor.h"
 
 namespace AmberEditor::Core
 {
@@ -19,6 +19,6 @@ namespace AmberEditor::Core
 		AmberEditor::Core::Context m_context;
 		AmberEditor::Core::Editor m_editor;
 
-		bool isRunning;
+		bool m_isRunning;
 	};
 }

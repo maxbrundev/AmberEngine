@@ -1,11 +1,9 @@
 #pragma once
 
-
 #include "AmberEditor/Core/Context.h"
+#include "AmberEditor/Core/EditorAction.h"
 #include "AmberEditor/Core/EditorRenderer.h"
 #include "AmberEditor/Core/PanelsManager.h"
-#include "AmberEditor/Core/EditorAction.h"
-
 #include "AmberUI/Canvas.h"
 
 namespace AmberEditor::Core
@@ -16,10 +14,10 @@ namespace AmberEditor::Core
 		Editor(Context& p_context);
 		~Editor();
 
-		Editor(const Editor& other)            = delete;
-		Editor(Editor&& other)                 = delete;
-		Editor& operator=(const Editor& other) = delete;
-		Editor& operator=(Editor&& other)      = delete;
+		Editor(const Editor& p_other) = delete;
+		Editor(Editor&& p_other) = delete;
+		Editor& operator=(const Editor& p_other) = delete;
+		Editor& operator=(Editor&& p_other) = delete;
 
 		void PreUpdate();
 		void Update(float p_deltaTime);
@@ -40,7 +38,7 @@ namespace AmberEditor::Core
 		Context& m_context;
 		EditorRenderer m_editorRenderer;
 		PanelsManager m_panelsManager;
-		Core::EditorAction	m_editorActions;
+		Core::EditorAction m_editorActions;
 		AmberUI::Canvas m_canvas;
 
 		uint64_t m_elapsedFrames = 0;

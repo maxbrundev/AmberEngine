@@ -1,10 +1,9 @@
 #pragma once
 
-#include "AmberUI/Panels/APanelWindow.h"
-#include "AmberUI/Widgets/TreeNode.h"
-
 #include "AmberCore/ECS/Actor.h"
+#include "AmberUI/Panels/APanelWindow.h"
 #include "AmberUI/Widgets/Text.h"
+#include "AmberUI/Widgets/TreeNode.h"
 
 namespace AmberEditor::Panels
 {
@@ -21,6 +20,7 @@ namespace AmberEditor::Panels
 		void DeleteActorByInstance(AmberCore::ECS::Actor& p_actor);
 		void SelectActor(AmberCore::ECS::Actor& p_target);
 		void OnSceneNameChanged(const std::string& p_sceneName);
+
 	public:
 		AmberTools::Eventing::Event<AmberCore::ECS::Actor&> SelectActorEvent;
 
@@ -30,7 +30,7 @@ namespace AmberEditor::Panels
 
 	private:
 		uint64_t m_destroyedListener;
-		uint64_t m_sceneNameChangedEventListerId;
+		uint64_t m_sceneNameChangedListenerId;
 
 		AmberUI::Widgets::TreeNode* m_root;
 		AmberUI::Widgets::Text* m_sceneNameText;

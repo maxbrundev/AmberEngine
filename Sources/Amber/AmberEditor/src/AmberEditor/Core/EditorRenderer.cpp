@@ -2,30 +2,30 @@
 
 #include "AmberEditor/Core/EditorRenderer.h"
 
-#include "AmberTools/Analytics/Profiling/Profiler.h"
-#include "AmberTools/Analytics/Profiling/ProfilerSpy.h"
-#include "AmberEditor/Core/EditorAction.h"
-#include "AmberEditor/Core/ShapeDrawer.h"
-#include "AmberEditor/Settings/EditorSettings.h"
 #include "AmberCore/ECS/Actor.h"
-#include "AmberCore/ECS/Components/CModelRenderer.h"
 #include "AmberCore/ECS/Components/CLight.h"
 #include "AmberCore/ECS/Components/CMaterialRenderer.h"
+#include "AmberCore/ECS/Components/CModelRenderer.h"
 #include "AmberCore/ECS/Components/CPhysicalBox.h"
 #include "AmberCore/ECS/Components/CPhysicalCapsule.h"
 #include "AmberCore/ECS/Components/CPhysicalObject.h"
 #include "AmberCore/ECS/Components/CPhysicalSphere.h"
-#include "AmberCore/SceneSystem/Scene.h"
-
 #include "AmberCore/ResourceManagement/ShaderManager.h"
+#include "AmberCore/SceneSystem/Scene.h"
+#include "AmberEditor/Core/EditorAction.h"
+#include "AmberEditor/Core/ShapeDrawer.h"
 #include "AmberEditor/Panels/GameView.h"
 #include "AmberEditor/Panels/SceneView.h"
+#include "AmberEditor/Settings/EditorSettings.h"
+#include "AmberTools/Analytics/Profiling/Profiler.h"
+#include "AmberTools/Analytics/Profiling/ProfilerSpy.h"
 
 const glm::vec3 LIGHT_VOLUME_COLOR = { 1.0f, 1.0f, 0.0f };
 const glm::vec3 FRUSTUM_COLOR = { 1.0f, 1.0f, 1.0f };
-const  glm::vec3 DEBUG_BOUNDS_COLOR = { 1.0f, 0.0f, 0.0f };
+const glm::vec3 DEBUG_BOUNDS_COLOR = { 1.0f, 0.0f, 0.0f };
 
-AmberEditor::Core::EditorRenderer::EditorRenderer(Context& p_context) : m_context(p_context)
+AmberEditor::Core::EditorRenderer::EditorRenderer(Context& p_context) :
+m_context(p_context)
 {
 	m_context.driver->SetCapability(AmberRendering::Settings::ERenderingCapability::STENCIL_TEST, true);
 	m_context.driver->SetStencilOperations(AmberRendering::Settings::EOperation::KEEP, AmberRendering::Settings::EOperation::KEEP, AmberRendering::Settings::EOperation::REPLACE);
@@ -38,13 +38,13 @@ AmberEditor::Core::EditorRenderer::EditorRenderer(Context& p_context) : m_contex
 		m_context.engineUBO->SetSubData(p_modelMatrix, 0);
 	});
 
-	m_context.renderer->RegisterUserMatrixSender([this](const glm::mat4 & p_userMatrix)
+	m_context.renderer->RegisterUserMatrixSender([this](const glm::mat4& p_userMatrix)
 	{
 		m_context.engineUBO->SetSubData
 		(
 			p_userMatrix,
 
-			// UBO layout offset
+			// UBO layout offset.
 			sizeof(glm::mat4) +
 			sizeof(glm::mat4) +
 			sizeof(glm::mat4) +
@@ -107,12 +107,10 @@ void AmberEditor::Core::EditorRenderer::InitMaterials()
 	m_gizmoArrowMaterial.SetUniform("u_IsBall", false);
 	m_gizmoArrowMaterial.SetUniform("u_IsPickable", false);
 
-	/* Gizmo Ball Material */
 	m_gizmoBallMaterial.SetShader(m_context.editorResources->GetShader("Gizmo"));
 	m_gizmoBallMaterial.SetUniform("u_IsBall", true);
 	m_gizmoBallMaterial.SetUniform("u_IsPickable", false);
 
-	/* Gizmo Pickable Material */
 	m_gizmoPickingMaterial.SetShader(m_context.editorResources->GetShader("Gizmo"));
 	m_gizmoPickingMaterial.SetGPUInstances(3);
 	m_gizmoPickingMaterial.SetUniform("u_IsBall", false);
@@ -131,25 +129,25 @@ void AmberEditor::Core::EditorRenderer::PreparePickingMaterial(AmberCore::ECS::A
 
 void AmberEditor::Core::EditorRenderer::RenderSceneForActorPicking()
 {
-	auto& scene = *m_context.sceneManager.GetCurrentScene();
+	AmberCore::SceneSystem::Scene& scene = *m_context.sceneManager.GetCurrentScene();
 
-	/* Render models */
-	for (auto modelRenderer : scene.GetFastAccessComponents().modelRenderers)
+	// Render the models.
+	for (AmberCore::ECS::Components::CModelRenderer* modelRenderer : scene.GetFastAccessComponents().modelRenderers)
 	{
-		auto& actor = modelRenderer->Owner;
+		AmberCore::ECS::Actor& actor = modelRenderer->Owner;
 
 		if (actor.IsActive())
 		{
-			if (auto model = modelRenderer->GetModel())
+			if (AmberRendering::Resources::Model* model = modelRenderer->GetModel())
 			{
 				if (auto materialRenderer = modelRenderer->Owner.GetComponent<AmberCore::ECS::Components::CMaterialRenderer>())
 				{
 					const AmberCore::ECS::Components::CMaterialRenderer::MaterialList& materials = materialRenderer->GetMaterials();
-					const auto& modelMatrix = actor.transform.GetWorldMatrix();
+					const glm::mat4& modelMatrix = actor.transform.GetWorldMatrix();
 
 					PreparePickingMaterial(actor, m_actorPickingMaterial);
 
-					for (auto mesh : model->GetMeshes())
+					for (AmberRendering::Resources::Mesh* mesh : model->GetMeshes())
 					{
 						AmberCore::Resources::Material* material = nullptr;
 
@@ -157,7 +155,9 @@ void AmberEditor::Core::EditorRenderer::RenderSceneForActorPicking()
 						{
 							material = materials.at(mesh->GetMaterialIndex());
 							if (!material || !material->GetShader())
+							{
 								material = &m_emptyMaterial;
+							}
 						}
 
 						if (material)
@@ -176,15 +176,15 @@ void AmberEditor::Core::EditorRenderer::RenderSceneForActorPicking()
 		}
 	}
 
-	for (auto camera : m_context.sceneManager.GetCurrentScene()->GetFastAccessComponents().cameras)
+	for (AmberCore::ECS::Components::CCamera* camera : m_context.sceneManager.GetCurrentScene()->GetFastAccessComponents().cameras)
 	{
-		auto& actor = camera->Owner;
+		AmberCore::ECS::Actor& actor = camera->Owner;
 
 		if (actor.IsActive())
 		{
 			PreparePickingMaterial(actor, m_actorPickingMaterial);
-			auto& model = *m_context.editorResources->GetModel("Camera");
-			auto modelMatrix = CalculateCameraModelMatrix(actor);
+			AmberRendering::Resources::Model& model = *m_context.editorResources->GetModel("Camera");
+			glm::mat4 modelMatrix = CalculateCameraModelMatrix(actor);
 
 			m_context.renderer->DrawModelWithSingleMaterial(model, m_actorPickingMaterial, &modelMatrix);
 		}
@@ -198,15 +198,15 @@ void AmberEditor::Core::EditorRenderer::RenderSceneForActorPicking()
 		m_lightMaterial.SetUniform<float>("u_Scale", Settings::EditorSettings::LightBillboardScale * 0.1f);
 		m_lightMaterial.SetUniform<AmberRendering::Resources::Texture*>("u_DiffuseMap", nullptr);
 
-		for (auto light : m_context.sceneManager.GetCurrentScene()->GetFastAccessComponents().lights)
+		for (AmberCore::ECS::Components::CLight* light : m_context.sceneManager.GetCurrentScene()->GetFastAccessComponents().lights)
 		{
-			auto& actor = light->Owner;
+			AmberCore::ECS::Actor& actor = light->Owner;
 
 			if (actor.IsActive())
 			{
 				PreparePickingMaterial(actor, m_lightMaterial);
-				auto& model = *m_context.editorResources->GetModel("Vertical_Plane");
-				auto modelMatrix = glm::translate(glm::mat4(1.0f), actor.transform.GetWorldPosition());
+				AmberRendering::Resources::Model& model = *m_context.editorResources->GetModel("Vertical_Plane");
+				glm::mat4 modelMatrix = glm::translate(glm::mat4(1.0f), actor.transform.GetWorldPosition());
 				m_context.renderer->DrawModelWithSingleMaterial(model, m_lightMaterial, &modelMatrix);
 			}
 		}
@@ -227,14 +227,14 @@ void AmberEditor::Core::EditorRenderer::RenderUI() const
 
 void AmberEditor::Core::EditorRenderer::RenderCameras()
 {
-	for (auto camera : m_context.sceneManager.GetCurrentScene()->GetFastAccessComponents().cameras)
+	for (AmberCore::ECS::Components::CCamera* camera : m_context.sceneManager.GetCurrentScene()->GetFastAccessComponents().cameras)
 	{
-		auto& actor = camera->Owner;
+		AmberCore::ECS::Actor& actor = camera->Owner;
 
 		if (actor.IsActive())
 		{
-			auto& model = *m_context.editorResources->GetModel("Camera");
-			auto modelMatrix = CalculateCameraModelMatrix(actor);
+			AmberRendering::Resources::Model& model = *m_context.editorResources->GetModel("Camera");
+			glm::mat4 modelMatrix = CalculateCameraModelMatrix(actor);
 
 			m_context.renderer->DrawModelWithSingleMaterial(model, m_cameraMaterial, &modelMatrix);
 		}
@@ -246,14 +246,14 @@ void AmberEditor::Core::EditorRenderer::RenderLights()
 	m_lightMaterial.SetDepthTest(false);
 	m_lightMaterial.SetUniform<float>("u_Scale", Settings::EditorSettings::LightBillboardScale * 0.1f);
 
-	for (auto light : m_context.sceneManager.GetCurrentScene()->GetFastAccessComponents().lights)
+	for (AmberCore::ECS::Components::CLight* light : m_context.sceneManager.GetCurrentScene()->GetFastAccessComponents().lights)
 	{
-		auto& actor = light->Owner;
+		AmberCore::ECS::Actor& actor = light->Owner;
 
 		if (actor.IsActive())
 		{
-			auto& model = *m_context.editorResources->GetModel("Vertical_Plane");
-			auto modelMatrix = glm::translate(glm::mat4(1.0f), actor.transform.GetWorldPosition());
+			AmberRendering::Resources::Model& model = *m_context.editorResources->GetModel("Vertical_Plane");
+			glm::mat4 modelMatrix = glm::translate(glm::mat4(1.0f), actor.transform.GetWorldPosition());
 
 			AmberRendering::Resources::Texture* texture = nullptr;
 
@@ -276,7 +276,7 @@ void AmberEditor::Core::EditorRenderer::RenderLights()
 				break;
 			}
 
-			const auto& lightColor = light->GetColor();
+			const AmberRendering::Data::Color& lightColor = light->GetColor();
 			m_lightMaterial.SetUniform<AmberRendering::Resources::Texture*>("u_DiffuseMap", texture);
 			m_lightMaterial.SetUniform("u_Diffuse", glm::vec4(lightColor.r, lightColor.g, lightColor.b, 0.75f));
 			m_context.renderer->DrawModelWithSingleMaterial(model, m_lightMaterial, &modelMatrix);
@@ -284,7 +284,7 @@ void AmberEditor::Core::EditorRenderer::RenderLights()
 	}
 }
 
-void AmberEditor::Core::EditorRenderer::RenderGrid(const glm::vec3& p_viewPos, const glm::vec3& p_color, float p_div, float p_bias, float p_LineWidth, float p_MajorLineWidth)
+void AmberEditor::Core::EditorRenderer::RenderGrid(const glm::vec3& p_viewPos, const glm::vec3& p_color, float p_div, float p_bias, float p_lineWidth, float p_majorLineWidth)
 {
 	constexpr float gridSize = 5000.0f;
 
@@ -292,8 +292,8 @@ void AmberEditor::Core::EditorRenderer::RenderGrid(const glm::vec3& p_viewPos, c
 	m_gridMaterial.SetUniform("u_Color", p_color);
 	m_gridMaterial.SetUniform("GridDiv", p_div);
 	m_gridMaterial.SetUniform("GridBias", p_bias);
-	m_gridMaterial.SetUniform("LineWidth", p_LineWidth);
-	m_gridMaterial.SetUniform("MajorLineWidth", p_MajorLineWidth);
+	m_gridMaterial.SetUniform("LineWidth", p_lineWidth);
+	m_gridMaterial.SetUniform("MajorLineWidth", p_majorLineWidth);
 	m_context.renderer->DrawModelWithSingleMaterial(*m_context.editorResources->GetModel("Plane"), m_gridMaterial, &model);
 }
 
@@ -301,7 +301,7 @@ void AmberEditor::Core::EditorRenderer::UpdateLights(AmberCore::SceneSystem::Sce
 {
 	PROFILER_SPY("Light SSBO Update");
 
-	auto lightMatrices = m_context.renderer->FindLightMatrices(p_scene);
+	std::vector<glm::mat4> lightMatrices = m_context.renderer->FindLightMatrices(p_scene);
 	m_context.lightSSBO->SendBlocks<glm::mat4>(lightMatrices.data(), lightMatrices.size() * sizeof(glm::mat4));
 }
 
@@ -309,54 +309,53 @@ void AmberEditor::Core::EditorRenderer::UpdateLightsInFrustum(AmberCore::SceneSy
 {
 	PROFILER_SPY("Light SSBO Update (Frustum culled)");
 
-	auto lightMatrices = m_context.renderer->FindLightMatricesInFrustum(p_scene, p_frustum);
+	std::vector<glm::mat4> lightMatrices = m_context.renderer->FindLightMatricesInFrustum(p_scene, p_frustum);
 	m_context.lightSSBO->SendBlocks<glm::mat4>(lightMatrices.data(), lightMatrices.size() * sizeof(glm::mat4));
 }
 
-void DrawFrustumLines(AmberEditor::Core::ShapeDrawer& p_drawer, const glm::vec3& pos, const glm::vec3& forward, float nearr, const float farr, const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, const glm::vec3& d, const glm::vec3& e, const glm::vec3& f, const glm::vec3& g, const glm::vec3& h)
+void DrawFrustumLines(AmberEditor::Core::ShapeDrawer& p_drawer, const glm::vec3& p_position, const glm::vec3& p_forward, float p_near, const float p_far, const glm::vec3& p_a, const glm::vec3& p_b, const glm::vec3& p_c, const glm::vec3& p_d, const glm::vec3& p_e, const glm::vec3& p_f, const glm::vec3& p_g, const glm::vec3& p_h)
 {
-	// Convenient lambda to draw a frustum line
-	auto draw = [&](const glm::vec3& p_start, const glm::vec3& p_end, const float planeDistance)
+	auto draw = [&](const glm::vec3& p_start, const glm::vec3& p_end, const float p_planeDistance)
 	{
-		auto offset = pos + forward * planeDistance;
-		auto start = offset + p_start;
-		auto end = offset + p_end;
+		glm::vec3 offset = p_position + p_forward * p_planeDistance;
+		glm::vec3 start = offset + p_start;
+		glm::vec3 end = offset + p_end;
 		p_drawer.DrawLine(start, end, FRUSTUM_COLOR);
 	};
 
-	// Draw near plane
-	draw(a, b, nearr);
-	draw(b, d, nearr);
-	draw(d, c, nearr);
-	draw(c, a, nearr);
+	// Near plane.
+	draw(p_a, p_b, p_near);
+	draw(p_b, p_d, p_near);
+	draw(p_d, p_c, p_near);
+	draw(p_c, p_a, p_near);
 
-	// Draw far plane
-	draw(e, f, farr);
-	draw(f, h, farr);
-	draw(h, g, farr);
-	draw(g, e, farr);
+	// Far plane.
+	draw(p_e, p_f, p_far);
+	draw(p_f, p_h, p_far);
+	draw(p_h, p_g, p_far);
+	draw(p_g, p_e, p_far);
 
-	// Draw lines between near and far planes
-	draw(a + forward * nearr, e + forward * farr, 0);
-	draw(b + forward * nearr, f + forward * farr, 0);
-	draw(c + forward * nearr, g + forward * farr, 0);
-	draw(d + forward * nearr, h + forward * farr, 0);
+	// Lines between the near and far planes.
+	draw(p_a + p_forward * p_near, p_e + p_forward * p_far, 0);
+	draw(p_b + p_forward * p_near, p_f + p_forward * p_far, 0);
+	draw(p_c + p_forward * p_near, p_g + p_forward * p_far, 0);
+	draw(p_d + p_forward * p_near, p_h + p_forward * p_far, 0);
 }
 
 void AmberEditor::Core::EditorRenderer::RenderCameraPerspectiveFrustum(std::pair<uint16_t, uint16_t>& p_size,
 	AmberCore::ECS::Components::CCamera& p_camera)
 {
-	const auto& owner = p_camera.Owner;
-	auto& camera = p_camera.GetCamera();
+	const AmberCore::ECS::Actor& owner = p_camera.Owner;
+	AmberRendering::Entities::Camera& camera = p_camera.GetCamera();
 
-	const auto& cameraPos = owner.transform.GetWorldPosition();
-	const auto& cameraRotation = owner.transform.GetWorldRotation();
-	const auto& cameraForward = owner.transform.GetWorldForward();
+	const glm::vec3& cameraPos = owner.transform.GetWorldPosition();
+	const glm::quat& cameraRotation = owner.transform.GetWorldRotation();
+	const glm::vec3& cameraForward = owner.transform.GetWorldForward();
 
 	camera.ComputeMatrices(p_size.first, p_size.second, cameraPos, cameraRotation);
-	const auto proj = glm::transpose(camera.GetProjectionMatrix());
-	const auto nearr = camera.GetNear();
-	const auto farr = camera.GetFar();
+	const glm::mat4 proj = glm::transpose(camera.GetProjectionMatrix());
+	const float nearr = camera.GetNear();
+	const float farr = camera.GetFar();
 
 	float nLeft = nearr * (proj[2][0] - 1.0f) / proj[0][0];
 	float nRight = nearr * (1.0f + proj[2][0]) / proj[0][0];
@@ -368,14 +367,14 @@ void AmberEditor::Core::EditorRenderer::RenderCameraPerspectiveFrustum(std::pair
 	float fTop = farr * (1.0f + proj[2][1]) / proj[1][1];
 	float fBottom = farr * (proj[2][1] - 1.0f) / proj[1][1];
 
-	auto a = cameraRotation * glm::vec3{ nLeft, nTop, 0 };
-	auto b = cameraRotation * glm::vec3{ nRight, nTop, 0 };
-	auto c = cameraRotation * glm::vec3{ nLeft, nBottom, 0 };
-	auto d = cameraRotation * glm::vec3{ nRight, nBottom, 0 };
-	auto e = cameraRotation * glm::vec3{ fLeft, fTop, 0 };
-	auto f = cameraRotation * glm::vec3{ fRight, fTop, 0 };
-	auto g = cameraRotation * glm::vec3{ fLeft, fBottom, 0 };
-	auto h = cameraRotation * glm::vec3{ fRight, fBottom, 0 };
+	glm::vec3 a = cameraRotation * glm::vec3{ nLeft, nTop, 0 };
+	glm::vec3 b = cameraRotation * glm::vec3{ nRight, nTop, 0 };
+	glm::vec3 c = cameraRotation * glm::vec3{ nLeft, nBottom, 0 };
+	glm::vec3 d = cameraRotation * glm::vec3{ nRight, nBottom, 0 };
+	glm::vec3 e = cameraRotation * glm::vec3{ fLeft, fTop, 0 };
+	glm::vec3 f = cameraRotation * glm::vec3{ fRight, fTop, 0 };
+	glm::vec3 g = cameraRotation * glm::vec3{ fLeft, fBottom, 0 };
+	glm::vec3 h = cameraRotation * glm::vec3{ fRight, fBottom, 0 };
 
 	DrawFrustumLines(*m_context.shapeDrawer, cameraPos, cameraForward, nearr, farr, a, b, c, d, e, f, g, h);
 }
@@ -383,27 +382,27 @@ void AmberEditor::Core::EditorRenderer::RenderCameraPerspectiveFrustum(std::pair
 void AmberEditor::Core::EditorRenderer::RenderCameraOrthographicFrustum(std::pair<uint16_t, uint16_t>& p_size,
 	AmberCore::ECS::Components::CCamera& p_camera)
 {
-	auto& owner = p_camera.Owner;
-	auto& camera = p_camera.GetCamera();
-	const auto ratio = p_size.first / static_cast<float>(p_size.second);
+	AmberCore::ECS::Actor& owner = p_camera.Owner;
+	AmberRendering::Entities::Camera& camera = p_camera.GetCamera();
+	const float ratio = p_size.first / static_cast<float>(p_size.second);
 
-	const auto& cameraPos = owner.transform.GetWorldPosition();
-	const auto& cameraRotation = owner.transform.GetWorldRotation();
-	const auto& cameraForward = owner.transform.GetWorldForward();
+	const glm::vec3& cameraPos = owner.transform.GetWorldPosition();
+	const glm::quat& cameraRotation = owner.transform.GetWorldRotation();
+	const glm::vec3& cameraForward = owner.transform.GetWorldForward();
 
-	const auto nearr = camera.GetNear();
-	const auto farr = camera.GetFar();
-	const auto size = p_camera.GetSize();
+	const float nearr = camera.GetNear();
+	const float farr = camera.GetFar();
+	const float size = p_camera.GetSize();
 
-	const auto right = ratio * size;
-	const auto left = -right;
-	const auto top = size;
-	const auto bottom = -top;
+	const float right = ratio * size;
+	const float left = -right;
+	const float top = size;
+	const float bottom = -top;
 
-	const auto a = cameraRotation * glm::vec3{ left, top, 0 };
-	const auto b = cameraRotation * glm::vec3{ right, top, 0 };
-	const auto c = cameraRotation * glm::vec3{ left, bottom, 0 };
-	const auto d = cameraRotation * glm::vec3{ right, bottom, 0 };
+	const glm::vec3 a = cameraRotation * glm::vec3{ left, top, 0 };
+	const glm::vec3 b = cameraRotation * glm::vec3{ right, top, 0 };
+	const glm::vec3 c = cameraRotation * glm::vec3{ left, bottom, 0 };
+	const glm::vec3 d = cameraRotation * glm::vec3{ right, bottom, 0 };
 
 	DrawFrustumLines(*m_context.shapeDrawer, cameraPos, cameraForward, nearr, farr, a, b, c, d, a, b, c, d);
 }
@@ -411,8 +410,8 @@ void AmberEditor::Core::EditorRenderer::RenderCameraOrthographicFrustum(std::pai
 void AmberEditor::Core::EditorRenderer::RenderCameraFrustum(AmberCore::ECS::Components::CCamera& p_camera)
 {
 	auto& gameView = EDITOR_PANEL(AmberEditor::Panels::GameView, "Game View");
-	auto gameViewSize = gameView.GetSafeSize();
-	
+	std::pair<uint16_t, uint16_t> gameViewSize = gameView.GetSafeSize();
+
 	if (gameViewSize.first == 0 || gameViewSize.second == 0)
 	{
 		gameViewSize = { 16, 9 };
@@ -423,7 +422,7 @@ void AmberEditor::Core::EditorRenderer::RenderCameraFrustum(AmberCore::ECS::Comp
 	case AmberRendering::Settings::EProjectionMode::ORTHOGRAPHIC:
 		RenderCameraOrthographicFrustum(gameViewSize, p_camera);
 		break;
-	
+
 	case AmberRendering::Settings::EProjectionMode::PERSPECTIVE:
 		RenderCameraPerspectiveFrustum(gameViewSize, p_camera);
 		break;
@@ -435,25 +434,25 @@ void AmberEditor::Core::EditorRenderer::RenderAmbientBoxVolume(AmberCore::ECS::C
 	bool depthTestBackup = m_context.renderer->GetDriver().GetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST);
 	m_context.renderer->GetDriver().SetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST, false);
 
-	const auto& lightData = p_ambientBoxLight.GetData();
+	const AmberRendering::Entities::Light& lightData = p_ambientBoxLight.GetData();
 
 	glm::vec3 center = p_ambientBoxLight.Owner.transform.GetWorldPosition();
-	auto rotation = p_ambientBoxLight.Owner.transform.GetWorldRotation();
+	glm::quat rotation = p_ambientBoxLight.Owner.transform.GetWorldRotation();
 	glm::vec3 size = { lightData.Constant * 2.0f, lightData.Linear * 2.0f, lightData.Quadratic * 2.0f };
 	glm::vec3 halfSize = size * 0.5f;
 
-	m_context.shapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z } *rotation, center + glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z }*rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.shapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, halfSize.y, -halfSize.z } *rotation, center + glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z }*rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.shapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z } *rotation, center + glm::vec3{ -halfSize.x, +halfSize.y, -halfSize.z }*rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.shapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z } *rotation, center + glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z }*rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.shapeDrawer->DrawLine(center + glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z } *rotation, center + glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z }*rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.shapeDrawer->DrawLine(center + glm::vec3{ +halfSize.x, halfSize.y, -halfSize.z } *rotation, center + glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z }*rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.shapeDrawer->DrawLine(center + glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z } *rotation, center + glm::vec3{ +halfSize.x, +halfSize.y, -halfSize.z }*rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.shapeDrawer->DrawLine(center + glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z } *rotation, center + glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z }*rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.shapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z } *rotation, center + glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z }*rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.shapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, +halfSize.y, -halfSize.z } *rotation, center + glm::vec3{ +halfSize.x, +halfSize.y, -halfSize.z }*rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.shapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z } *rotation, center + glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z }*rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.shapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z } *rotation, center + glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z }*rotation, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.shapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z } * rotation, center + glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.shapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, halfSize.y, -halfSize.z } * rotation, center + glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.shapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z } * rotation, center + glm::vec3{ -halfSize.x, +halfSize.y, -halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.shapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z } * rotation, center + glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.shapeDrawer->DrawLine(center + glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z } * rotation, center + glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.shapeDrawer->DrawLine(center + glm::vec3{ +halfSize.x, halfSize.y, -halfSize.z } * rotation, center + glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.shapeDrawer->DrawLine(center + glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z } * rotation, center + glm::vec3{ +halfSize.x, +halfSize.y, -halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.shapeDrawer->DrawLine(center + glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z } * rotation, center + glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.shapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z } * rotation, center + glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.shapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, +halfSize.y, -halfSize.z } * rotation, center + glm::vec3{ +halfSize.x, +halfSize.y, -halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.shapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z } * rotation, center + glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.shapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z } * rotation, center + glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
 
 	m_context.renderer->GetDriver().SetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST, depthTestBackup);
 }
@@ -464,7 +463,7 @@ void AmberEditor::Core::EditorRenderer::RenderAmbientSphereVolume(
 	bool depthTestBackup = m_context.driver->GetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST);
 	m_context.driver->SetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST, false);
 
-	auto& data = p_ambientSphereLight.GetData();
+	AmberRendering::Entities::Light& data = p_ambientSphereLight.GetData();
 
 	glm::quat rotation = p_ambientSphereLight.Owner.transform.GetWorldRotation();
 	glm::vec3 center = p_ambientSphereLight.Owner.transform.GetWorldPosition();
@@ -472,9 +471,9 @@ void AmberEditor::Core::EditorRenderer::RenderAmbientSphereVolume(
 
 	for (float i = 0; i <= 360.0f; i += 10.0f)
 	{
-		m_context.shapeDrawer->DrawLine(center + rotation * (glm::vec3{ cos(i * (3.14f / 180.0f)), sin(i * (3.14f / 180.0f)), 0.f } *radius), center + rotation * (glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), sin((i + 10.0f) * (3.14f / 180.0f)), 0.f } *radius), LIGHT_VOLUME_COLOR, 1.f);
-		m_context.shapeDrawer->DrawLine(center + rotation * (glm::vec3{ 0.f, sin(i * (3.14f / 180.0f)), cos(i * (3.14f / 180.0f)) } *radius), center + rotation * (glm::vec3{ 0.f, sin((i + 10.0f) * (3.14f / 180.0f)), cos((i + 10.0f) * (3.14f / 180.0f)) } *radius), LIGHT_VOLUME_COLOR, 1.f);
-		m_context.shapeDrawer->DrawLine(center + rotation * (glm::vec3{ cos(i * (3.14f / 180.0f)), 0.f, sin(i * (3.14f / 180.0f)) } *radius), center + rotation * (glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), 0.f, sin((i + 10.0f) * (3.14f / 180.0f)) } *radius), LIGHT_VOLUME_COLOR, 1.f);
+		m_context.shapeDrawer->DrawLine(center + rotation * (glm::vec3{ cos(i * (3.14f / 180.0f)), sin(i * (3.14f / 180.0f)), 0.f } * radius), center + rotation * (glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), sin((i + 10.0f) * (3.14f / 180.0f)), 0.f } * radius), LIGHT_VOLUME_COLOR, 1.f);
+		m_context.shapeDrawer->DrawLine(center + rotation * (glm::vec3{ 0.f, sin(i * (3.14f / 180.0f)), cos(i * (3.14f / 180.0f)) } * radius), center + rotation * (glm::vec3{ 0.f, sin((i + 10.0f) * (3.14f / 180.0f)), cos((i + 10.0f) * (3.14f / 180.0f)) } * radius), LIGHT_VOLUME_COLOR, 1.f);
+		m_context.shapeDrawer->DrawLine(center + rotation * (glm::vec3{ cos(i * (3.14f / 180.0f)), 0.f, sin(i * (3.14f / 180.0f)) } * radius), center + rotation * (glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), 0.f, sin((i + 10.0f) * (3.14f / 180.0f)) } * radius), LIGHT_VOLUME_COLOR, 1.f);
 	}
 
 	m_context.driver->SetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST, depthTestBackup);
@@ -482,21 +481,21 @@ void AmberEditor::Core::EditorRenderer::RenderAmbientSphereVolume(
 
 glm::mat4 AmberEditor::Core::EditorRenderer::CalculateCameraModelMatrix(AmberCore::ECS::Actor& p_actor)
 {
-	auto translation = glm::translate(glm::mat4(1.0f), p_actor.transform.GetWorldPosition());
-	auto rotation = glm::mat4(p_actor.transform.GetWorldRotation());
+	glm::mat4 translation = glm::translate(glm::mat4(1.0f), p_actor.transform.GetWorldPosition());
+	glm::mat4 rotation = glm::mat4(p_actor.transform.GetWorldRotation());
 
 	return translation * rotation;
 }
 
 void AmberEditor::Core::EditorRenderer::RenderModelAsset(AmberRendering::Resources::Model& p_model)
 {
-	auto model = glm::scale(glm::mat4(1.0f), { 3.f, 3.f, 3.f });
+	glm::mat4 model = glm::scale(glm::mat4(1.0f), { 3.f, 3.f, 3.f });
 	m_context.renderer->DrawModelWithSingleMaterial(p_model, m_defaultMaterial, &model);
 }
 
 void AmberEditor::Core::EditorRenderer::RenderTextureAsset(AmberRendering::Resources::Texture& p_texture)
 {
-	auto model = glm::rotate(glm::scale(glm::mat4(1.0f), { 5.f, 5.f, 5.f }), 90.f * 0.0174f, glm::vec3(1.0f, 0.0f, 0.0f));
+	glm::mat4 model = glm::rotate(glm::scale(glm::mat4(1.0f), { 5.f, 5.f, 5.f }), 90.f * 0.0174f, glm::vec3(1.0f, 0.0f, 0.0f));
 
 	m_textureMaterial.SetUniform<AmberRendering::Resources::Texture*>("u_DiffuseMap", &p_texture);
 	m_context.renderer->DrawModelWithSingleMaterial(*m_context.editorResources->GetModel("Plane"), m_textureMaterial, &model);
@@ -504,7 +503,7 @@ void AmberEditor::Core::EditorRenderer::RenderTextureAsset(AmberRendering::Resou
 
 void AmberEditor::Core::EditorRenderer::RenderMaterialAsset(AmberCore::Resources::Material& p_material)
 {
-	auto model = glm::scale(glm::mat4(1.0f) , { 3.f, 3.f, 3.f });
+	glm::mat4 model = glm::scale(glm::mat4(1.0f), { 3.f, 3.f, 3.f });
 	m_context.renderer->DrawModelWithSingleMaterial(*m_context.editorResources->GetModel("Sphere"), p_material, &model, &m_emptyMaterial);
 }
 
@@ -534,13 +533,17 @@ void AmberEditor::Core::EditorRenderer::RenderActorOutlinePass(AmberCore::ECS::A
 
 	if (p_actor.IsActive())
 	{
-		/* Render static mesh outline and bounding spheres */
+		// Render the static mesh outline and bounding spheres.
 		if (auto modelRenderer = p_actor.GetComponent<AmberCore::ECS::Components::CModelRenderer>(); modelRenderer && modelRenderer->GetModel())
 		{
 			if (p_toStencil)
+			{
 				RenderModelToStencil(p_actor.transform.GetWorldMatrix(), *modelRenderer->GetModel());
+			}
 			else
+			{
 				RenderModelOutline(p_actor.transform.GetWorldMatrix(), *modelRenderer->GetModel(), outlineWidth);
+			}
 
 			if (p_isSelected && Settings::EditorSettings::ShowGeometryBounds && !p_toStencil)
 			{
@@ -548,15 +551,19 @@ void AmberEditor::Core::EditorRenderer::RenderActorOutlinePass(AmberCore::ECS::A
 			}
 		}
 
-		/* Render camera component outline */
+		// Render the camera component outline.
 		if (auto cameraComponent = p_actor.GetComponent<AmberCore::ECS::Components::CCamera>(); cameraComponent)
 		{
-			auto model = CalculateCameraModelMatrix(p_actor);
+			glm::mat4 model = CalculateCameraModelMatrix(p_actor);
 
 			if (p_toStencil)
+			{
 				RenderModelToStencil(model, *m_context.editorResources->GetModel("Camera"));
+			}
 			else
+			{
 				RenderModelOutline(model, *m_context.editorResources->GetModel("Camera"), outlineWidth);
+			}
 
 			if (p_isSelected && !p_toStencil)
 			{
@@ -603,17 +610,21 @@ void AmberEditor::Core::EditorRenderer::RenderActorOutlinePass(const std::vector
 
 	m_outlineMaterial.SetUniform("u_Diffuse", p_isSelected ? glm::vec4(1.f, 0.7f, 0.f, 1.0f) : glm::vec4(1.f, 1.f, 0.f, 1.0f));
 
-	for (auto actor : p_actor)
+	for (AmberCore::ECS::Actor* actor : p_actor)
 	{
 		if (actor->IsActive())
 		{
-			/* Render static mesh outline and bounding spheres */
+			// Render the static mesh outline and bounding spheres.
 			if (auto modelRenderer = actor->GetComponent<AmberCore::ECS::Components::CModelRenderer>(); modelRenderer && modelRenderer->GetModel())
 			{
 				if (p_toStencil)
+				{
 					RenderModelToStencil(actor->transform.GetWorldMatrix(), *modelRenderer->GetModel());
+				}
 				else
+				{
 					RenderModelOutline(actor->transform.GetWorldMatrix(), *modelRenderer->GetModel(), outlineWidth);
+				}
 
 				if (p_isSelected && Settings::EditorSettings::ShowGeometryBounds && !p_toStencil)
 				{
@@ -621,15 +632,19 @@ void AmberEditor::Core::EditorRenderer::RenderActorOutlinePass(const std::vector
 				}
 			}
 
-			/* Render camera component outline */
+			// Render the camera component outline.
 			if (auto cameraComponent = actor->GetComponent<AmberCore::ECS::Components::CCamera>(); cameraComponent)
 			{
-				auto model = CalculateCameraModelMatrix(*actor);
+				glm::mat4 model = CalculateCameraModelMatrix(*actor);
 
 				if (p_toStencil)
+				{
 					RenderModelToStencil(model, *m_context.editorResources->GetModel("Camera"));
+				}
 				else
+				{
 					RenderModelOutline(model, *m_context.editorResources->GetModel("Camera"), outlineWidth);
+				}
 
 				if (p_isSelected && !p_toStencil)
 				{
@@ -669,7 +684,6 @@ void AmberEditor::Core::EditorRenderer::RenderActorOutlinePass(const std::vector
 			}
 		}
 	}
-	
 }
 
 void AmberEditor::Core::EditorRenderer::RenderActorCollider(AmberCore::ECS::Actor& p_actor)
@@ -677,7 +691,7 @@ void AmberEditor::Core::EditorRenderer::RenderActorCollider(AmberCore::ECS::Acto
 	bool depthTestBackup = m_context.renderer->GetDriver().GetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST);
 	m_context.renderer->GetDriver().SetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST, false);
 
-	/* Draw the box collider if any */
+	// Draw the box collider, if any.
 	if (auto boxColliderComponent = p_actor.GetComponent<AmberCore::ECS::Components::CPhysicalBox>(); boxColliderComponent)
 	{
 		glm::quat rotation = p_actor.transform.GetWorldRotation();
@@ -688,11 +702,11 @@ void AmberEditor::Core::EditorRenderer::RenderActorCollider(AmberCore::ECS::Acto
 		glm::vec3 size = halfSize * 2.f;
 
 		m_context.shapeDrawer->DrawLine(center + rotation * glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z }, center + rotation * glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
-		m_context.shapeDrawer->DrawLine(center + rotation * glm::vec3{ -halfSize.x, halfSize.y, -halfSize.z }, center + rotation *  glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.shapeDrawer->DrawLine(center + rotation * glm::vec3{ -halfSize.x, halfSize.y, -halfSize.z }, center + rotation * glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
 		m_context.shapeDrawer->DrawLine(center + rotation * glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z }, center + rotation * glm::vec3{ -halfSize.x, +halfSize.y, -halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
 		m_context.shapeDrawer->DrawLine(center + rotation * glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z }, center + rotation * glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
 		m_context.shapeDrawer->DrawLine(center + rotation * glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z }, center + rotation * glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
-		m_context.shapeDrawer->DrawLine(center + rotation * glm::vec3{ +halfSize.x, halfSize.y, -halfSize.z }, center + rotation *  glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.shapeDrawer->DrawLine(center + rotation * glm::vec3{ +halfSize.x, halfSize.y, -halfSize.z }, center + rotation * glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
 		m_context.shapeDrawer->DrawLine(center + rotation * glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z }, center + rotation * glm::vec3{ +halfSize.x, +halfSize.y, -halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
 		m_context.shapeDrawer->DrawLine(center + rotation * glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z }, center + rotation * glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
 		m_context.shapeDrawer->DrawLine(center + rotation * glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z }, center + rotation * glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
@@ -710,13 +724,13 @@ void AmberEditor::Core::EditorRenderer::RenderActorCollider(AmberCore::ECS::Acto
 
 		for (float i = 0; i <= 360.0f; i += 10.0f)
 		{
-			m_context.shapeDrawer->DrawLine(center + rotation * (glm::vec3{ cos(i * (3.14f / 180.0f)), sin(i * (3.14f / 180.0f)), 0.f } *radius), center + rotation * (glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), sin((i + 10.0f) * (3.14f / 180.0f)), 0.f } *radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
-			m_context.shapeDrawer->DrawLine(center + rotation * (glm::vec3{ 0.f, sin(i * (3.14f / 180.0f)), cos(i * (3.14f / 180.0f)) } *radius), center + rotation * (glm::vec3{ 0.f, sin((i + 10.0f) * (3.14f / 180.0f)), cos((i + 10.0f) * (3.14f / 180.0f)) } *radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
-			m_context.shapeDrawer->DrawLine(center + rotation * (glm::vec3{ cos(i * (3.14f / 180.0f)), 0.f, sin(i * (3.14f / 180.0f)) } *radius), center + rotation * (glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), 0.f, sin((i + 10.0f) * (3.14f / 180.0f)) } *radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+			m_context.shapeDrawer->DrawLine(center + rotation * (glm::vec3{ cos(i * (3.14f / 180.0f)), sin(i * (3.14f / 180.0f)), 0.f } * radius), center + rotation * (glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), sin((i + 10.0f) * (3.14f / 180.0f)), 0.f } * radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+			m_context.shapeDrawer->DrawLine(center + rotation * (glm::vec3{ 0.f, sin(i * (3.14f / 180.0f)), cos(i * (3.14f / 180.0f)) } * radius), center + rotation * (glm::vec3{ 0.f, sin((i + 10.0f) * (3.14f / 180.0f)), cos((i + 10.0f) * (3.14f / 180.0f)) } * radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+			m_context.shapeDrawer->DrawLine(center + rotation * (glm::vec3{ cos(i * (3.14f / 180.0f)), 0.f, sin(i * (3.14f / 180.0f)) } * radius), center + rotation * (glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), 0.f, sin((i + 10.0f) * (3.14f / 180.0f)) } * radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
 		}
 	}
 
-	/* Draw the capsule collider if any */
+	// Draw the capsule collider, if any.
 	if (auto capsuleColliderComponent = p_actor.GetComponent<AmberCore::ECS::Components::CPhysicalCapsule>(); capsuleColliderComponent)
 	{
 		float radius = abs(capsuleColliderComponent->GetRadius() * std::max(std::max(p_actor.transform.GetWorldScale().x, p_actor.transform.GetWorldScale().z), 0.f));
@@ -730,18 +744,18 @@ void AmberEditor::Core::EditorRenderer::RenderActorCollider(AmberCore::ECS::Acto
 		glm::vec3 hVec = { 0.0f, halfHeight, 0.0f };
 		for (float i = 0; i < 360.0f; i += 10.0f)
 		{
-			m_context.shapeDrawer->DrawLine(center + rotation * (hVec + glm::vec3{ cos(i * (3.14f / 180.0f)), 0.f, sin(i * (3.14f / 180.0f)) } *radius), center + rotation * (hVec + glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), 0.f, sin((i + 10.0f) * (3.14f / 180.0f)) } *radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
-			m_context.shapeDrawer->DrawLine(center + rotation * (-hVec + glm::vec3{ cos(i * (3.14f / 180.0f)), 0.f, sin(i * (3.14f / 180.0f)) } *radius), center + rotation * (-hVec + glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), 0.f, sin((i + 10.0f) * (3.14f / 180.0f)) } *radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+			m_context.shapeDrawer->DrawLine(center + rotation * (hVec + glm::vec3{ cos(i * (3.14f / 180.0f)), 0.f, sin(i * (3.14f / 180.0f)) } * radius), center + rotation * (hVec + glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), 0.f, sin((i + 10.0f) * (3.14f / 180.0f)) } * radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+			m_context.shapeDrawer->DrawLine(center + rotation * (-hVec + glm::vec3{ cos(i * (3.14f / 180.0f)), 0.f, sin(i * (3.14f / 180.0f)) } * radius), center + rotation * (-hVec + glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), 0.f, sin((i + 10.0f) * (3.14f / 180.0f)) } * radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
 
 			if (i < 180.f)
 			{
-				m_context.shapeDrawer->DrawLine(center + rotation * (hVec + glm::vec3{ cos(i * (3.14f / 180.0f)), sin(i * (3.14f / 180.0f)), 0.f } *radius), center + rotation * (hVec + glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), sin((i + 10.0f) * (3.14f / 180.0f)), 0.f } *radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
-				m_context.shapeDrawer->DrawLine(center + rotation * (hVec + glm::vec3{ 0.f, sin(i * (3.14f / 180.0f)), cos(i * (3.14f / 180.0f)) } *radius), center + rotation * (hVec + glm::vec3{ 0.f, sin((i + 10.0f) * (3.14f / 180.0f)), cos((i + 10.0f) * (3.14f / 180.0f)) } *radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+				m_context.shapeDrawer->DrawLine(center + rotation * (hVec + glm::vec3{ cos(i * (3.14f / 180.0f)), sin(i * (3.14f / 180.0f)), 0.f } * radius), center + rotation * (hVec + glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), sin((i + 10.0f) * (3.14f / 180.0f)), 0.f } * radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+				m_context.shapeDrawer->DrawLine(center + rotation * (hVec + glm::vec3{ 0.f, sin(i * (3.14f / 180.0f)), cos(i * (3.14f / 180.0f)) } * radius), center + rotation * (hVec + glm::vec3{ 0.f, sin((i + 10.0f) * (3.14f / 180.0f)), cos((i + 10.0f) * (3.14f / 180.0f)) } * radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
 			}
 			else
 			{
-				m_context.shapeDrawer->DrawLine(center + rotation * (-hVec + glm::vec3{ cos(i * (3.14f / 180.0f)), sin(i * (3.14f / 180.0f)), 0.f } *radius), center + rotation * (-hVec + glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), sin((i + 10.0f) * (3.14f / 180.0f)), 0.f } *radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
-				m_context.shapeDrawer->DrawLine(center + rotation * (-hVec + glm::vec3{ 0.f, sin(i * (3.14f / 180.0f)), cos(i * (3.14f / 180.0f)) } *radius), center + rotation * (-hVec + glm::vec3{ 0.f, sin((i + 10.0f) * (3.14f / 180.0f)), cos((i + 10.0f) * (3.14f / 180.0f)) } *radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+				m_context.shapeDrawer->DrawLine(center + rotation * (-hVec + glm::vec3{ cos(i * (3.14f / 180.0f)), sin(i * (3.14f / 180.0f)), 0.f } * radius), center + rotation * (-hVec + glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), sin((i + 10.0f) * (3.14f / 180.0f)), 0.f } * radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+				m_context.shapeDrawer->DrawLine(center + rotation * (-hVec + glm::vec3{ 0.f, sin(i * (3.14f / 180.0f)), cos(i * (3.14f / 180.0f)) } * radius), center + rotation * (-hVec + glm::vec3{ 0.f, sin((i + 10.0f) * (3.14f / 180.0f)), cos((i + 10.0f) * (3.14f / 180.0f)) } * radius), glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
 			}
 		}
 
@@ -760,15 +774,15 @@ void AmberEditor::Core::EditorRenderer::RenderBoundingSpheres(AmberCore::ECS::Co
 	bool depthTestBackup = m_context.renderer->GetDriver().GetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST);
 	m_context.renderer->GetDriver().SetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST, false);
 
-	if (auto model = p_modelRenderer.GetModel())
+	if (AmberRendering::Resources::Model* model = p_modelRenderer.GetModel())
 	{
-		auto& actor = p_modelRenderer.Owner;
+		AmberCore::ECS::Actor& actor = p_modelRenderer.Owner;
 
 		glm::vec3 actorScale = actor.transform.GetWorldScale();
 		glm::quat actorRotation = actor.transform.GetWorldRotation();
 		glm::vec3 actorPosition = actor.transform.GetWorldPosition();
 
-		const auto& modelBoundingSphere = model->GetBoundingSphere();
+		const AmberRendering::Geometry::BoundingSphere& modelBoundingSphere = model->GetBoundingSphere();
 
 		float radiusScale = std::max(std::max(std::max(actorScale.x, actorScale.y), actorScale.z), 0.0f);
 		float scaledRadius = modelBoundingSphere.Radius * radiusScale;
@@ -792,7 +806,7 @@ void AmberEditor::Core::EditorRenderer::RenderLightBounds(AmberCore::ECS::Compon
 	bool depthTestBackup = m_context.renderer->GetDriver().GetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST);
 	m_context.renderer->GetDriver().SetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST, false);
 
-	auto& data = p_light.GetData();
+	AmberRendering::Entities::Light& data = p_light.GetData();
 
 	glm::quat rotation = data.GetTransform().GetWorldRotation();
 	glm::vec3 center = data.GetTransform().GetWorldPosition();
@@ -802,9 +816,9 @@ void AmberEditor::Core::EditorRenderer::RenderLightBounds(AmberCore::ECS::Compon
 	{
 		for (float i = 0; i <= 360.0f; i += 10.0f)
 		{
-			m_context.shapeDrawer->DrawLine(center + rotation * ( glm::vec3{ cos(i * (3.14f / 180.0f)), sin(i * (3.14f / 180.0f)), 0.f } *radius), center + rotation * ( glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), sin((i + 10.0f) * (3.14f / 180.0f)), 0.f } *radius), DEBUG_BOUNDS_COLOR, 1.f);
-			m_context.shapeDrawer->DrawLine(center + rotation * ( glm::vec3{ 0.f, sin(i * (3.14f / 180.0f)), cos(i * (3.14f / 180.0f)) } *radius), center + rotation * ( glm::vec3{ 0.f, sin((i + 10.0f) * (3.14f / 180.0f)), cos((i + 10.0f) * (3.14f / 180.0f)) } *radius), DEBUG_BOUNDS_COLOR, 1.f);
-			m_context.shapeDrawer->DrawLine(center + rotation * ( glm::vec3{ cos(i * (3.14f / 180.0f)), 0.f, sin(i * (3.14f / 180.0f)) } *radius), center + rotation * ( glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), 0.f, sin((i + 10.0f) * (3.14f / 180.0f)) } *radius), DEBUG_BOUNDS_COLOR, 1.f);
+			m_context.shapeDrawer->DrawLine(center + rotation * (glm::vec3{ cos(i * (3.14f / 180.0f)), sin(i * (3.14f / 180.0f)), 0.f } * radius), center + rotation * (glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), sin((i + 10.0f) * (3.14f / 180.0f)), 0.f } * radius), DEBUG_BOUNDS_COLOR, 1.f);
+			m_context.shapeDrawer->DrawLine(center + rotation * (glm::vec3{ 0.f, sin(i * (3.14f / 180.0f)), cos(i * (3.14f / 180.0f)) } * radius), center + rotation * (glm::vec3{ 0.f, sin((i + 10.0f) * (3.14f / 180.0f)), cos((i + 10.0f) * (3.14f / 180.0f)) } * radius), DEBUG_BOUNDS_COLOR, 1.f);
+			m_context.shapeDrawer->DrawLine(center + rotation * (glm::vec3{ cos(i * (3.14f / 180.0f)), 0.f, sin(i * (3.14f / 180.0f)) } * radius), center + rotation * (glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), 0.f, sin((i + 10.0f) * (3.14f / 180.0f)) } * radius), DEBUG_BOUNDS_COLOR, 1.f);
 		}
 	}
 
@@ -846,4 +860,3 @@ void AmberEditor::Core::EditorRenderer::RenderGizmo(const glm::vec3& p_position,
 		m_context.renderer->DrawModelWithSingleMaterial(*arrowModel, p_pickable ? m_gizmoPickingMaterial : m_gizmoArrowMaterial, &model);
 	}
 }
-

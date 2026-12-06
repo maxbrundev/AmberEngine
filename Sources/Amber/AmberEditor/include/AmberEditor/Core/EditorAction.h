@@ -1,12 +1,11 @@
 #pragma once
 
+#include "AmberCore/ECS/Actor.h"
 #include "AmberEditor/Core/Context.h"
 #include "AmberEditor/Core/EditorRenderer.h"
 #include "AmberEditor/Core/PanelsManager.h"
-#include "AmberCore/ECS/Actor.h"
-#include "AmberTools/Utils/PathParser.h"
-
 #include "AmberTools/Global/ServiceLocator.h"
+#include "AmberTools/Utils/PathParser.h"
 
 #define EDITOR_EXEC(action) AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::EditorAction>().action
 #define EDITOR_BIND(method, ...) std::bind(&AmberEditor::Core::EditorAction::method, &AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::EditorAction>(), ##__VA_ARGS__)
@@ -60,8 +59,8 @@ namespace AmberEditor::Core
 		void SetActorSpawnAtOrigin(bool p_value);
 		glm::vec3 ComputeActorSpawnPoint(float p_distanceToCamera);
 
-		AmberCore::ECS::Actor&	CreateEmptyActor(bool p_focusOnCreation = true, AmberCore::ECS::Actor* p_parent = nullptr, const std::string& p_name = "");
-		AmberCore::ECS::Actor&	CreateActorWithModel(const std::string& p_path, bool p_focusOnCreation = true, AmberCore::ECS::Actor* p_parent = nullptr, const std::string& p_name = "");
+		AmberCore::ECS::Actor& CreateEmptyActor(bool p_focusOnCreation = true, AmberCore::ECS::Actor* p_parent = nullptr, const std::string& p_name = "");
+		AmberCore::ECS::Actor& CreateActorWithModel(const std::string& p_path, bool p_focusOnCreation = true, AmberCore::ECS::Actor* p_parent = nullptr, const std::string& p_name = "");
 		template<typename T> AmberCore::ECS::Actor& CreateMonoComponentActor(bool p_focusOnCreation = true, AmberCore::ECS::Actor* p_parent = nullptr);
 		bool DestroyActor(AmberCore::ECS::Actor& p_actor);
 		void DestroySelectedActors();
@@ -110,7 +109,6 @@ namespace AmberEditor::Core
 
 		void PropagateFolderRename(std::string p_previousName, std::string p_newName);
 
-
 		enum class EEditorMode { EDIT, PLAY, PAUSE, FRAME_BY_FRAME };
 
 		EEditorMode GetCurrentEditorMode() const;
@@ -140,7 +138,6 @@ namespace AmberEditor::Core
 		AmberTools::Eventing::Event<> ActorSelectionEvent;
 		AmberTools::Eventing::Event<EEditorMode> EditorModeChangedEvent;
 		AmberTools::Eventing::Event<> PlayEvent;
-		
 
 	private:
 		EEditorMode m_editorMode = EEditorMode::EDIT;

@@ -11,7 +11,8 @@ AmberEditor::Panels::HelpWindow::HelpWindow
 	const std::string& p_title,
 	bool p_opened,
 	AmberUI::Panels::PanelSettings p_panelSettings
-) : APanelWindow(p_title, p_opened, p_panelSettings)
+) :
+APanelWindow(p_title, p_opened, p_panelSettings)
 {
 	auto& cameraControls = CreateWidget<AmberUI::Widgets::GroupCollapsable>("Camera");
 

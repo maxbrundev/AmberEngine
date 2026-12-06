@@ -1,8 +1,9 @@
 #pragma once
+
 #include <variant>
 
-#include "AView.h"
 #include "AmberEditor/Core/CameraController.h"
+#include "AmberEditor/Panels/AView.h"
 
 namespace AmberEditor::Panels
 {

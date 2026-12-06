@@ -1,6 +1,7 @@
 #include "Amberpch.h"
 
 #include "AmberEditor/Core/GizmoBehaviour.h"
+
 #include "AmberEditor/Core/EditorAction.h"
 #include "AmberEditor/Settings/EditorSettings.h"
 
@@ -20,7 +21,7 @@ glm::vec3 SnapValue(const glm::vec3& p_value, float p_step)
 
 bool AmberEditor::Core::GizmoBehaviour::IsSnappedBehaviourEnabled() const
 {
-	const auto& inputManager = EDITOR_CONTEXT(inputManager);
+	const std::unique_ptr<AmberWindowing::Inputs::InputManager>& inputManager = EDITOR_CONTEXT(inputManager);
 	return inputManager->GetKey(AmberWindowing::Inputs::EKey::KEY_LEFT_CONTROL) == AmberWindowing::Inputs::EKeyState::KEY_DOWN || inputManager->GetKey(AmberWindowing::Inputs::EKey::KEY_RIGHT_CONTROL) == AmberWindowing::Inputs::EKeyState::KEY_DOWN;
 }
 
@@ -54,7 +55,7 @@ void AmberEditor::Core::GizmoBehaviour::StopPicking()
 
 glm::vec3 AmberEditor::Core::GizmoBehaviour::GetFakeDirection() const
 {
-	auto result = glm::vec3();
+	glm::vec3 result = glm::vec3();
 
 	switch (m_direction)
 	{
@@ -74,7 +75,7 @@ glm::vec3 AmberEditor::Core::GizmoBehaviour::GetFakeDirection() const
 
 glm::vec3 AmberEditor::Core::GizmoBehaviour::GetRealDirection(bool p_relative) const
 {
-	auto result = glm::vec3();
+	glm::vec3 result = glm::vec3();
 
 	switch (m_direction)
 	{
@@ -94,39 +95,40 @@ glm::vec3 AmberEditor::Core::GizmoBehaviour::GetRealDirection(bool p_relative) c
 
 glm::vec2 AmberEditor::Core::GizmoBehaviour::GetScreenDirection(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec2& p_viewSize) const
 {
-	auto start = m_originalTransform.GetWorldPosition();
-	auto end = m_originalTransform.GetWorldPosition() + GetRealDirection(true) * 0.01f;
+	glm::vec3 start = m_originalTransform.GetWorldPosition();
+	glm::vec3 end = m_originalTransform.GetWorldPosition() + GetRealDirection(true) * 0.01f;
 
-	auto start2D = glm::vec2();
+	glm::vec2 start2D = glm::vec2();
 	{
-		auto clipSpacePos = p_projectionMatrix * (p_viewMatrix * glm::vec4{ start.x, start.y, start.z, 1.0f });
-		auto ndcSpacePos = glm::vec3{ clipSpacePos.x, clipSpacePos.y, clipSpacePos.z } / clipSpacePos.w;
-		auto windowSpacePos = ((glm::vec2{ ndcSpacePos.x, ndcSpacePos.y } + 1.0f) / 2.0f);
+		glm::vec4 clipSpacePos = p_projectionMatrix * (p_viewMatrix * glm::vec4{ start.x, start.y, start.z, 1.0f });
+		glm::vec3 ndcSpacePos = glm::vec3{ clipSpacePos.x, clipSpacePos.y, clipSpacePos.z } / clipSpacePos.w;
+		glm::vec2 windowSpacePos = ((glm::vec2{ ndcSpacePos.x, ndcSpacePos.y } + 1.0f) / 2.0f);
 		windowSpacePos.x *= p_viewSize.x;
 		windowSpacePos.y *= p_viewSize.y;
 		start2D = windowSpacePos;
 	}
 
-	auto end2D = glm::vec2();
+	glm::vec2 end2D = glm::vec2();
 	{
-		auto clipSpacePos = p_projectionMatrix * (p_viewMatrix * glm::vec4{ end.x, end.y, end.z, 1.0f });
-		auto ndcSpacePos = glm::vec3{ clipSpacePos.x, clipSpacePos.y, clipSpacePos.z } / clipSpacePos.w;
-		auto windowSpacePos = ((glm::vec2{ ndcSpacePos.x, ndcSpacePos.y } + 1.0f) / 2.0f);
+		glm::vec4 clipSpacePos = p_projectionMatrix * (p_viewMatrix * glm::vec4{ end.x, end.y, end.z, 1.0f });
+		glm::vec3 ndcSpacePos = glm::vec3{ clipSpacePos.x, clipSpacePos.y, clipSpacePos.z } / clipSpacePos.w;
+		glm::vec2 windowSpacePos = ((glm::vec2{ ndcSpacePos.x, ndcSpacePos.y } + 1.0f) / 2.0f);
 		windowSpacePos.x *= p_viewSize.x;
 		windowSpacePos.y *= p_viewSize.y;
 		end2D = windowSpacePos;
 	}
 
-	auto result = end2D - start2D;
+	glm::vec2 result = end2D - start2D;
 
-	result.y *= -1; // Screen coordinates are reversed, so we inverse the Y
+	// Screen coordinates are reversed, so the Y axis is inverted.
+	result.y *= -1;
 
 	return glm::normalize(result);
 }
 
 void AmberEditor::Core::GizmoBehaviour::ApplyTranslation(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec3& p_cameraPosition, const glm::vec2& p_viewSize)
 {
-	auto ray = GetMouseRay(m_currentMouse, p_viewMatrix, p_projectionMatrix, p_viewSize);
+	glm::vec3 ray = GetMouseRay(m_currentMouse, p_viewMatrix, p_projectionMatrix, p_viewSize);
 
 	const glm::vec3 planeTangent = glm::cross(GetRealDirection(true), (m_target ? m_target->transform.GetWorldPosition() : m_targetTransform->GetWorldPosition()) - p_cameraPosition);
 	const glm::vec3 planeNormal = glm::cross(GetRealDirection(true), planeTangent);
@@ -138,12 +140,16 @@ void AmberEditor::Core::GizmoBehaviour::ApplyTranslation(const glm::mat4& p_view
 	const float denom = glm::dot(ray, planeNormal);
 
 	if (std::abs(denom) <= 0.001f)
+	{
 		return;
+	}
 
 	const float t = glm::dot(planePoint - p_cameraPosition, planeNormal) / denom;
 
 	if (t <= 0.001f)
+	{
 		return;
+	}
 
 	glm::vec3 point = p_cameraPosition + ray * t;
 
@@ -153,7 +159,7 @@ void AmberEditor::Core::GizmoBehaviour::ApplyTranslation(const glm::mat4& p_view
 		m_firstPick = false;
 	}
 
-	auto translationVector = point - planePoint + m_initialOffset;
+	glm::vec3 translationVector = point - planePoint + m_initialOffset;
 
 	if (IsSnappedBehaviourEnabled())
 	{
@@ -163,60 +169,73 @@ void AmberEditor::Core::GizmoBehaviour::ApplyTranslation(const glm::mat4& p_view
 	glm::vec3 projectedPoint = planePoint + direction * glm::dot(translationVector, direction);
 
 	if (m_target)
+	{
 		m_target->transform.SetWorldPosition(projectedPoint);
+	}
 	else
+	{
 		m_targetTransform->SetWorldPosition(projectedPoint);
+	}
 }
 
 void AmberEditor::Core::GizmoBehaviour::ApplyRotation(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec2& p_viewSize) const
 {
-	auto unitsPerPixel = 0.2f;
-	auto originRotation = m_originalTransform.GetWorldRotation();
+	float unitsPerPixel = 0.2f;
+	glm::quat originRotation = m_originalTransform.GetWorldRotation();
 
-	auto screenDirection = GetScreenDirection(p_viewMatrix, p_projectionMatrix, p_viewSize);
+	glm::vec2 screenDirection = GetScreenDirection(p_viewMatrix, p_projectionMatrix, p_viewSize);
 	screenDirection = glm::vec2(-screenDirection.y, screenDirection.x);
 
-	auto totalDisplacement = m_currentMouse - m_originMouse;
-	auto rotationCoefficient = glm::dot(totalDisplacement, screenDirection) * unitsPerPixel;
+	glm::vec2 totalDisplacement = m_currentMouse - m_originMouse;
+	float rotationCoefficient = glm::dot(totalDisplacement, screenDirection) * unitsPerPixel;
 
 	if (IsSnappedBehaviourEnabled())
 	{
 		rotationCoefficient = SnapValue(rotationCoefficient, Settings::EditorSettings::RotationSnapUnit);
 	}
 
-	auto rotationToApply = glm::quat(glm::vec3(GetFakeDirection() * rotationCoefficient));
+	glm::quat rotationToApply = glm::quat(glm::vec3(GetFakeDirection() * rotationCoefficient));
 
 	if (m_target)
+	{
 		m_target->transform.SetWorldRotation(originRotation * rotationToApply);
+	}
 	else
+	{
 		m_targetTransform->SetWorldRotation(originRotation * rotationToApply);
+	}
 }
 
 void AmberEditor::Core::GizmoBehaviour::ApplyScale(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec2& p_viewSize) const
 {
-	auto unitsPerPixel = 0.01f;
-	auto originScale = m_originalTransform.GetWorldScale();
+	float unitsPerPixel = 0.01f;
+	glm::vec3 originScale = m_originalTransform.GetWorldScale();
 
-	auto screenDirection = GetScreenDirection(p_viewMatrix, p_projectionMatrix, p_viewSize);
+	glm::vec2 screenDirection = GetScreenDirection(p_viewMatrix, p_projectionMatrix, p_viewSize);
 
-	auto totalDisplacement = m_currentMouse - m_originMouse;
-	auto scaleCoefficient = glm::dot(totalDisplacement, screenDirection) * unitsPerPixel;
+	glm::vec2 totalDisplacement = m_currentMouse - m_originMouse;
+	float scaleCoefficient = glm::dot(totalDisplacement, screenDirection) * unitsPerPixel;
 
 	if (IsSnappedBehaviourEnabled())
 	{
 		scaleCoefficient = SnapValue(scaleCoefficient, Settings::EditorSettings::ScalingSnapUnit);
 	}
 
-	auto newScale = originScale + GetFakeDirection() * scaleCoefficient;
+	glm::vec3 newScale = originScale + GetFakeDirection() * scaleCoefficient;
 
-	/* Prevent scale from being negative*/
+	// Prevent the scale from being negative.
 	newScale.x = std::max(newScale.x, 0.0001f);
 	newScale.y = std::max(newScale.y, 0.0001f);
 	newScale.z = std::max(newScale.z, 0.0001f);
+
 	if (m_target)
+	{
 		m_target->transform.SetWorldScale(newScale);
+	}
 	else
+	{
 		m_targetTransform->SetWorldScale(newScale);
+	}
 }
 
 void AmberEditor::Core::GizmoBehaviour::ApplyOperation(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec3& p_cameraPosition, const glm::vec2& p_viewSize)

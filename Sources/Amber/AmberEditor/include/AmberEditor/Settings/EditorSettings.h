@@ -13,7 +13,10 @@ namespace AmberEditor::Settings
 		class Property
 		{
 		public:
-			Property(T p_value) : m_value(p_value) {}
+			Property(T p_value) :
+			m_value(p_value)
+			{
+			}
 
 			AmberTools::Eventing::Event<T> ValueChangedEvent;
 

@@ -2,16 +2,17 @@
 
 #include "AmberEditor/Panels/AssetProperties.h"
 
-#include "AmberEditor/Core/EditorAction.h"
-#include "AmberTools/Utils/SizeConverter.h"
 #include "AmberCore/Helpers/GUIDrawer.h"
+#include "AmberEditor/Core/EditorAction.h"
 #include "AmberEditor/Panels/AssetView.h"
+#include "AmberTools/Utils/SizeConverter.h"
 #include "AmberUI/Widgets/ComboBox.h"
 #include "AmberUI/Widgets/GroupCollapsable.h"
 #include "AmberUI/Widgets/NewLine.h"
 #include "AmberUI/Widgets/Separator.h"
 
-AmberEditor::Panels::AssetProperties::AssetProperties(const std::string& p_title, bool p_opened, const AmberUI::Panels::PanelSettings& p_windowSettings) : AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings)
+AmberEditor::Panels::AssetProperties::AssetProperties(const std::string& p_title, bool p_opened, const AmberUI::Panels::PanelSettings& p_windowSettings) :
+AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings)
 {
 	m_targetChanged += [this]() { SetTarget(m_assetSelector->Content); };
 
@@ -68,7 +69,7 @@ void AmberEditor::Panels::AssetProperties::Refresh()
 		break;
 	}
 
-	// Enables the header separator (And the line break) if at least one button is enabled
+	// Enable the header separator (and the line break) if at least one button is enabled.
 	m_headerSeparator->Enabled = m_applyButton->Enabled || m_resetButton->Enabled || m_revertButton->Enabled || m_previewButton->Enabled;
 	m_headerLineBreak->Enabled = m_headerSeparator->Enabled;
 }
@@ -77,18 +78,18 @@ void AmberEditor::Panels::AssetProperties::Preview()
 {
 	auto& assetView = EDITOR_PANEL(AssetView, "Asset View");
 
-	const auto fileType = AmberTools::Utils::PathParser::GetFileType(m_resource);
+	const AmberTools::Utils::PathParser::EFileType fileType = AmberTools::Utils::PathParser::GetFileType(m_resource);
 
 	if (fileType == AmberTools::Utils::PathParser::EFileType::MODEL)
 	{
-		if (auto resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::ModelManager>().GetResource(m_resource))
+		if (AmberRendering::Resources::Model* resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::ModelManager>().GetResource(m_resource))
 		{
 			assetView.SetResource(resource);
 		}
 	}
 	else if (fileType == AmberTools::Utils::PathParser::EFileType::TEXTURE)
 	{
-		if (auto resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::TextureManager>().GetResource(m_resource))
+		if (AmberRendering::Resources::Texture* resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::TextureManager>().GetResource(m_resource))
 		{
 			assetView.SetResource(resource);
 		}
@@ -109,7 +110,10 @@ void AmberEditor::Panels::AssetProperties::CreateHeaderButtons()
 	m_revertButton->IdleBackgroundColor = { 0.7f, 0.5f, 0.0f };
 	m_revertButton->Enabled = false;
 	m_revertButton->LineBreak = false;
-	m_revertButton->ClickedEvent += std::bind(&AssetProperties::SetTarget, this, m_resource);
+	m_revertButton->ClickedEvent += [this]
+	{
+		SetTarget(m_resource);
+	};
 
 	m_previewButton = &CreateWidget<AmberUI::Widgets::Button>("Preview");
 	m_previewButton->IdleBackgroundColor = { 0.7f, 0.5f, 0.0f };
@@ -142,7 +146,7 @@ void AmberEditor::Panels::AssetProperties::CreateSettings()
 {
 	m_settingsColumns->RemoveAllWidgets();
 
-	const auto fileType = AmberTools::Utils::PathParser::GetFileType(m_resource);
+	const AmberTools::Utils::PathParser::EFileType fileType = AmberTools::Utils::PathParser::GetFileType(m_resource);
 
 	m_settings->Enabled = true;
 
@@ -162,7 +166,7 @@ void AmberEditor::Panels::AssetProperties::CreateSettings()
 
 void AmberEditor::Panels::AssetProperties::CreateInfo()
 {
-	const auto realPath = EDITOR_EXEC(GetRealPath(m_resource));
+	const std::string realPath = EDITOR_EXEC(GetRealPath(m_resource));
 
 	m_infoColumns->RemoveAllWidgets();
 
@@ -174,7 +178,7 @@ void AmberEditor::Panels::AssetProperties::CreateInfo()
 		m_infoColumns->CreateWidget<AmberUI::Widgets::Text>(realPath);
 
 		AmberCore::Helpers::GUIDrawer::CreateTitle(*m_infoColumns, "Size");
-		const auto[size, unit] = AmberTools::Utils::SizeConverter::ConvertToOptimalUnit(static_cast<float>(std::filesystem::file_size(realPath)), AmberTools::Utils::SizeConverter::ESizeUnit::BYTE);
+		const auto [size, unit] = AmberTools::Utils::SizeConverter::ConvertToOptimalUnit(static_cast<float>(std::filesystem::file_size(realPath)), AmberTools::Utils::SizeConverter::ESizeUnit::BYTE);
 		m_infoColumns->CreateWidget<AmberUI::Widgets::Text>(std::to_string(size) + " " + AmberTools::Utils::SizeConverter::UnitToString(unit));
 
 		AmberCore::Helpers::GUIDrawer::CreateTitle(*m_infoColumns, "Metadata");
@@ -186,8 +190,7 @@ void AmberEditor::Panels::AssetProperties::CreateInfo()
 	}
 }
 
-#define MODEL_FLAG_ENTRY(setting) AmberCore::Helpers::GUIDrawer::DrawBoolean(*m_settingsColumns, setting, [&]() { return m_metadata->Get<bool>(setting); }, [&](bool value) { m_metadata->Set<bool>(setting, value); })
-
+#define MODEL_FLAG_ENTRY(setting) AmberCore::Helpers::GUIDrawer::DrawBoolean(*m_settingsColumns, setting, [&]() { return m_metadata->Get<bool>(setting); }, [&](bool p_value) { m_metadata->Set<bool>(setting, p_value); })
 
 void AmberEditor::Panels::AssetProperties::CreateModelSettings()
 {
@@ -288,19 +291,19 @@ void AmberEditor::Panels::AssetProperties::CreateTextureSettings()
 		m_metadata->Set("MAG_FILTER", p_choice);
 	};
 
-	AmberCore::Helpers::GUIDrawer::DrawBoolean(*m_settingsColumns, "ENABLE_MIPMAPPING", [&]() { return m_metadata->Get<bool>("ENABLE_MIPMAPPING"); }, [&](bool value) { m_metadata->Set<bool>("ENABLE_MIPMAPPING", value); });
+	AmberCore::Helpers::GUIDrawer::DrawBoolean(*m_settingsColumns, "ENABLE_MIPMAPPING", [&]() { return m_metadata->Get<bool>("ENABLE_MIPMAPPING"); }, [&](bool p_value) { m_metadata->Set<bool>("ENABLE_MIPMAPPING", p_value); });
 }
 
 void AmberEditor::Panels::AssetProperties::Apply()
 {
 	m_metadata->Rewrite();
 
-	const auto resourcePath = EDITOR_EXEC(GetResourcePath(m_resource));
-	const auto fileType = AmberTools::Utils::PathParser::GetFileType(m_resource);
+	const std::string resourcePath = EDITOR_EXEC(GetResourcePath(m_resource));
+	const AmberTools::Utils::PathParser::EFileType fileType = AmberTools::Utils::PathParser::GetFileType(m_resource);
 
 	if (fileType == AmberTools::Utils::PathParser::EFileType::MODEL)
 	{
-		auto& modelManager = AmberTools::Global::ServiceLocator::Get< AmberCore::ResourceManagement::ModelManager>();
+		auto& modelManager = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::ModelManager>();
 		if (modelManager.IsResourceRegistered(resourcePath))
 		{
 			modelManager.AResourceManager::ReloadResource(resourcePath);
@@ -308,7 +311,7 @@ void AmberEditor::Panels::AssetProperties::Apply()
 	}
 	else if (fileType == AmberTools::Utils::PathParser::EFileType::TEXTURE)
 	{
-		auto& textureManager = AmberTools::Global::ServiceLocator::Get < AmberCore::ResourceManagement::TextureManager>();
+		auto& textureManager = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::TextureManager>();
 		if (textureManager.IsResourceRegistered(resourcePath))
 		{
 			textureManager.AResourceManager::ReloadResource(resourcePath);

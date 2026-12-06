@@ -4,19 +4,16 @@
 
 #include "AmberEditor/Core/Context.h"
 #include "AmberEditor/Core/EditorAction.h"
-
-#include "AmberTools/Global/ServiceLocator.h"
-#include "AmberUI/Widgets/ContextualMenuItem.h"
-#include "AmberUI/Widgets/DragSingleScalar.h"
-#include "AmberUI/Widgets/InputText.h"
-
-#include "AmberUI/Widgets/Separator.h"
-
 #include "AmberEditor/Panels/AssetView.h"
 #include "AmberEditor/Panels/SceneView.h"
 #include "AmberEditor/Settings/EditorSettings.h"
 #include "AmberEditor/Utils/ActorCreationMenu.h"
+#include "AmberTools/Global/ServiceLocator.h"
 #include "AmberUI/Widgets/ColorEdit.h"
+#include "AmberUI/Widgets/ContextualMenuItem.h"
+#include "AmberUI/Widgets/DragSingleScalar.h"
+#include "AmberUI/Widgets/InputText.h"
+#include "AmberUI/Widgets/Separator.h"
 
 AmberEditor::Panels::MenuBar::MenuBar()
 {
@@ -112,7 +109,7 @@ void AmberEditor::Panels::MenuBar::CreateSettingsMenu()
 		assetViewGridPicker.Color = { 0.176f, 0.176f, 0.176f };
 	};
 
-	auto& sceneViewBillboardScaleMenu = settingsMenu.CreateWidget<AmberUI::Widgets::MenuList>("3D Icons Scales");
+	auto& sceneViewBillboardScaleMenu = settingsMenu.CreateWidget<AmberUI::Widgets::MenuList>("3D Icon Scales");
 	auto& lightBillboardScaleDrag = sceneViewBillboardScaleMenu.CreateWidget<AmberUI::Widgets::DragSingleScalar<int>>(ImGuiDataType_S32, 0, 100, static_cast<int>(Settings::EditorSettings::LightBillboardScale * 100.0f), 1.0f, "Lights", "%d %%");
 	lightBillboardScaleDrag.ValueChangedEvent += [](int p_value) { Settings::EditorSettings::LightBillboardScale = p_value / 100.0f; };
 
@@ -123,7 +120,7 @@ void AmberEditor::Panels::MenuBar::CreateSettingsMenu()
 
 	auto& debuggingMenu = settingsMenu.CreateWidget<AmberUI::Widgets::MenuList>("Debugging");
 	debuggingMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Show geometry bounds", "", true, Settings::EditorSettings::ShowGeometryBounds).ValueChangedEvent += [](bool p_value) { Settings::EditorSettings::ShowGeometryBounds = p_value; };
-	debuggingMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Show lights bounds", "", true, Settings::EditorSettings::ShowLightBounds).ValueChangedEvent += [](bool p_value) { Settings::EditorSettings::ShowLightBounds = p_value; };
+	debuggingMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Show light bounds", "", true, Settings::EditorSettings::ShowLightBounds).ValueChangedEvent += [](bool p_value) { Settings::EditorSettings::ShowLightBounds = p_value; };
 
 	auto& frustumCullingMenu = debuggingMenu.CreateWidget<AmberUI::Widgets::MenuList>("Frustum culling visualizer...");
 	frustumCullingMenu.CreateWidget<AmberUI::Widgets::MenuItem>("For geometry", "", true, Settings::EditorSettings::ShowGeometryFrustumCullingInSceneView).ValueChangedEvent += [](bool p_value) { Settings::EditorSettings::ShowGeometryFrustumCullingInSceneView = p_value; };
@@ -133,11 +130,11 @@ void AmberEditor::Panels::MenuBar::CreateSettingsMenu()
 void AmberEditor::Panels::MenuBar::CreateWindowMenu()
 {
 	m_windowMenu = &CreateWidget<AmberUI::Widgets::MenuList>("Window");
-	m_windowMenu->CreateWidget<AmberUI::Widgets::MenuItem>("Close all").ClickedEvent += std::bind(&AmberEditor::Panels::MenuBar::OpenEveryWindows, this, false);
-	m_windowMenu->CreateWidget<AmberUI::Widgets::MenuItem>("Open all").ClickedEvent += std::bind(&AmberEditor::Panels::MenuBar::OpenEveryWindows, this, true);
+	m_windowMenu->CreateWidget<AmberUI::Widgets::MenuItem>("Close all").ClickedEvent += std::bind(&AmberEditor::Panels::MenuBar::OpenAllWindows, this, false);
+	m_windowMenu->CreateWidget<AmberUI::Widgets::MenuItem>("Open all").ClickedEvent += std::bind(&AmberEditor::Panels::MenuBar::OpenAllWindows, this, true);
 	m_windowMenu->CreateWidget<AmberUI::Widgets::Separator>();
-	
-	/* When the menu is opened, we update which window is marked as "Opened" or "Closed" */
+
+	// When the menu is opened, update which windows are marked as opened or closed.
 	m_windowMenu->ClickedEvent += std::bind(&AmberEditor::Panels::MenuBar::UpdateToggleableItems, this);
 }
 
@@ -160,7 +157,9 @@ void AmberEditor::Panels::MenuBar::CreateLayoutMenu()
 	layoutInputText.EnterPressedEvent += [&saveNewMenuList, &layoutInputText, &saveMenuItem](std::string p_input)
 	{
 		if (p_input.empty())
+		{
 			return;
+		}
 
 		EDITOR_EXEC(SaveLayout(EDITOR_CONTEXT(uiManager)->GetLayoutsPath() + p_input + ".ini"));
 
@@ -189,7 +188,7 @@ void AmberEditor::Panels::MenuBar::CreateLayoutMenu()
 
 		auto& defaultMenuItem = loadMenuList.CreateWidget<AmberUI::Widgets::MenuItem>("Default", "", true, Settings::EditorSettings::LatestLayout.Get().empty());
 		defaultMenuItem.ClickedEvent += EDITOR_BIND(SetDefaultLayout);
-		
+
 		for (const auto& entry : std::filesystem::directory_iterator(EDITOR_CONTEXT(uiManager)->GetLayoutsPath()))
 		{
 			if (entry.is_regular_file() && entry.path().extension() == ".ini")
@@ -226,7 +225,9 @@ void AmberEditor::Panels::MenuBar::CreateLayoutMenu()
 				renameInputText.EnterPressedEvent += [layoutFileName, &contextualMenu, &layoutMenuItem](std::string p_newName)
 				{
 					if (p_newName.empty())
+					{
 						return;
+					}
 
 					layoutMenuItem.Name = p_newName;
 
@@ -239,7 +240,6 @@ void AmberEditor::Panels::MenuBar::CreateLayoutMenu()
 			}
 		}
 	};
-
 
 	auto& resetMenuItem = layoutMenuList.CreateWidget<AmberUI::Widgets::MenuItem>("Reset");
 	resetMenuItem.ClickedEvent += []
@@ -257,7 +257,7 @@ void AmberEditor::Panels::MenuBar::CreateResourcesMenu()
 
 void AmberEditor::Panels::MenuBar::HandleShortcuts(float p_deltaTime)
 {
-	auto& inputManager = *EDITOR_CONTEXT(inputManager);
+	AmberWindowing::Inputs::InputManager& inputManager = *EDITOR_CONTEXT(inputManager);
 
 	if (inputManager.GetKey(AmberWindowing::Inputs::EKey::KEY_LEFT_CONTROL) == AmberWindowing::Inputs::EKeyState::KEY_DOWN)
 	{
@@ -282,20 +282,24 @@ void AmberEditor::Panels::MenuBar::HandleShortcuts(float p_deltaTime)
 
 void AmberEditor::Panels::MenuBar::UpdateToggleableItems()
 {
-	for (auto&[name, panel] : m_panels)
+	for (auto& [name, panel] : m_panels)
+	{
 		panel.second.get().Checked = panel.first.get().IsOpened();
+	}
 }
 
-void AmberEditor::Panels::MenuBar::OpenEveryWindows(bool p_state)
+void AmberEditor::Panels::MenuBar::OpenAllWindows(bool p_state)
 {
-	for (auto&[name, panel] : m_panels)
+	for (auto& [name, panel] : m_panels)
+	{
 		panel.first.get().SetOpened(p_state);
+	}
 }
 
 void AmberEditor::Panels::MenuBar::RegisterPanel(const std::string& p_name, AmberUI::Panels::APanelWindow& p_panel)
 {
 	auto& menuItem = m_windowMenu->CreateWidget<AmberUI::Widgets::MenuItem>(p_name, "", true, true);
 	menuItem.ValueChangedEvent += std::bind(&AmberUI::Panels::APanelWindow::SetOpened, &p_panel, std::placeholders::_1);
-	
+
 	m_panels.emplace(p_name, std::make_pair(std::ref(p_panel), std::ref(menuItem)));
 }

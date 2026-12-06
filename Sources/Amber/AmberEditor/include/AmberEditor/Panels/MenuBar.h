@@ -1,14 +1,12 @@
 #pragma once
 
-
 #include <map>
 
-#include "AmberUI/Panels/PanelMenuBar.h"
 #include "AmberUI/Panels/APanelWindow.h"
+#include "AmberUI/Panels/PanelMenuBar.h"
 #include "AmberUI/Widgets/Button.h"
-
-#include "AmberUI/Widgets/MenuList.h"
 #include "AmberUI/Widgets/MenuItem.h"
+#include "AmberUI/Widgets/MenuList.h"
 
 namespace AmberEditor::Panels
 {
@@ -34,7 +32,7 @@ namespace AmberEditor::Panels
 		void CreateSettingsMenu();
 
 		void UpdateToggleableItems();
-		void OpenEveryWindows(bool p_state);
+		void OpenAllWindows(bool p_state);
 
 	private:
 		PanelMap m_panels;

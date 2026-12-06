@@ -2,43 +2,46 @@
 
 #include "AmberEditor/Panels/Console.h"
 
-#include "AmberEditor/Core/EditorAction.h"
 #include "AmberDebug/Logger.h"
+#include "AmberEditor/Core/EditorAction.h"
 #include "AmberUI/Widgets/Button.h"
 #include "AmberUI/Widgets/CheckBox.h"
 #include "AmberUI/Widgets/Separator.h"
 #include "AmberUI/Widgets/Spacing.h"
 
-
 std::pair<AmberRendering::Data::Color, std::string> GetWidgetSettingsFromLogData(const AmberDebug::LogData& p_logData)
 {
 	AmberRendering::Data::Color logColor;
 	std::string logHeader;
-	std::string logDateFormated = "[";
+	std::string logDateFormatted = "[";
 	bool isSecondPart = false;
-	std::for_each(p_logData.date.begin(), p_logData.date.end(), [&logDateFormated, &isSecondPart](char c)
+	std::for_each(p_logData.date.begin(), p_logData.date.end(), [&logDateFormatted, &isSecondPart](char p_char)
 	{
 		if (isSecondPart)
-			logDateFormated.push_back(c == '-' ? ':' : c);
+		{
+			logDateFormatted.push_back(p_char == '-' ? ':' : p_char);
+		}
 
-		if (c == '_')
+		if (p_char == '_')
+		{
 			isSecondPart = true;
+		}
 	});
 
-	logDateFormated += "] ";
+	logDateFormatted += "] ";
 
 	switch (p_logData.logLevel)
 	{
 	default:
-	case AmberDebug::ELogLevel::LOG_DEFAULT:	return { { 1.f, 1.f, 1.f, 1.f }, logDateFormated };
-	case AmberDebug::ELogLevel::LOG_INFO:		return { { 0.f, 1.f, 1.f, 1.f }, logDateFormated };
-	case AmberDebug::ELogLevel::LOG_WARNING:	return { { 1.f, 1.f, 0.f, 1.f }, logDateFormated };
-	case AmberDebug::ELogLevel::LOG_ERROR:		return { { 1.f, 0.f, 0.f, 1.f }, logDateFormated };
+	case AmberDebug::ELogLevel::LOG_DEFAULT:	return { { 1.f, 1.f, 1.f, 1.f }, logDateFormatted };
+	case AmberDebug::ELogLevel::LOG_INFO:		return { { 0.f, 1.f, 1.f, 1.f }, logDateFormatted };
+	case AmberDebug::ELogLevel::LOG_WARNING:	return { { 1.f, 1.f, 0.f, 1.f }, logDateFormatted };
+	case AmberDebug::ELogLevel::LOG_ERROR:		return { { 1.f, 0.f, 0.f, 1.f }, logDateFormatted };
 	}
 }
 
-AmberEditor::Panels::Console::Console(const std::string& p_title, bool p_opened,
-	const AmberUI::Panels::PanelSettings& p_windowSettings) : AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings)
+AmberEditor::Panels::Console::Console(const std::string& p_title, bool p_opened, const AmberUI::Panels::PanelSettings& p_windowSettings) :
+AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings)
 {
 	AllowHorizontalScrollbar = true;
 
@@ -81,7 +84,7 @@ AmberEditor::Panels::Console::Console(const std::string& p_title, bool p_opened,
 
 void AmberEditor::Panels::Console::OnLogIntercepted(const AmberDebug::LogData& p_logData)
 {
-	auto[logColor, logDate] = GetWidgetSettingsFromLogData(p_logData);
+	auto [logColor, logDate] = GetWidgetSettingsFromLogData(p_logData);
 
 	auto& consoleItem1 = m_logGroup->CreateWidget<AmberUI::Widgets::TextColored>(logDate + "\t" + p_logData.message, logColor);
 
@@ -93,7 +96,9 @@ void AmberEditor::Panels::Console::OnLogIntercepted(const AmberDebug::LogData& p
 void AmberEditor::Panels::Console::ClearOnPlay()
 {
 	if (m_clearOnPlay)
+	{
 		Clear();
+	}
 }
 
 void AmberEditor::Panels::Console::Clear()
@@ -104,8 +109,10 @@ void AmberEditor::Panels::Console::Clear()
 
 void AmberEditor::Panels::Console::FilterLogs()
 {
-	for (const auto&[widget, logLevel] : m_logTextWidgets)
+	for (const auto& [widget, logLevel] : m_logTextWidgets)
+	{
 		widget->Enabled = IsAllowedByFilter(logLevel);
+	}
 }
 
 bool AmberEditor::Panels::Console::IsAllowedByFilter(AmberDebug::ELogLevel p_logLevel)

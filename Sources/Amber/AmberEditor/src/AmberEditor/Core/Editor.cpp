@@ -2,30 +2,29 @@
 
 #include "AmberEditor/Core/Editor.h"
 
-#include "AmberTools/Analytics/Profiling/Profiler.h"
-#include "AmberTools/Analytics/Profiling/ProfilerSpy.h"
 #include "AmberCore/SceneSystem/Scene.h"
 #include "AmberEditor/Data/EditorConstants.h"
-#include "AmberEditor/Panels/MenuBar.h"
-#include "AmberEditor/Panels/Hierarchy.h"
-#include "AmberEditor/Panels/SceneView.h"
-#include "AmberEditor/Panels/Inspector.h"
-#include "AmberEditor/Panels/FrameInfo.h"
-#include "AmberEditor/Panels/DriverInfoPanel.h"
-
-#include "AmberTools/Global/ServiceLocator.h"
 #include "AmberEditor/Panels/AssetBrowser.h"
 #include "AmberEditor/Panels/AssetProperties.h"
+#include "AmberEditor/Panels/AssetView.h"
 #include "AmberEditor/Panels/Console.h"
+#include "AmberEditor/Panels/DriverInfoPanel.h"
+#include "AmberEditor/Panels/FrameInfo.h"
+#include "AmberEditor/Panels/GameView.h"
 #include "AmberEditor/Panels/HardwareInfoPanel.h"
+#include "AmberEditor/Panels/HelpWindow.h"
+#include "AmberEditor/Panels/Hierarchy.h"
+#include "AmberEditor/Panels/Inspector.h"
 #include "AmberEditor/Panels/MaterialEditor.h"
+#include "AmberEditor/Panels/MenuBar.h"
 #include "AmberEditor/Panels/ProfilerPanel.h"
 #include "AmberEditor/Panels/ProjectSettings.h"
+#include "AmberEditor/Panels/SceneView.h"
 #include "AmberEditor/Panels/Toolbar.h"
-#include "AmberEditor/Panels/AssetView.h"
-#include "AmberEditor/Panels/GameView.h"
-#include "AmberEditor/Panels/HelpWindow.h"
 #include "AmberEditor/Settings/EditorSettings.h"
+#include "AmberTools/Analytics/Profiling/Profiler.h"
+#include "AmberTools/Analytics/Profiling/ProfilerSpy.h"
+#include "AmberTools/Global/ServiceLocator.h"
 
 AmberEditor::Core::Editor::Editor(Context& p_context) :
 m_context(p_context),
@@ -106,8 +105,11 @@ void AmberEditor::Core::Editor::UpdateEditorPanels(float p_deltaTime)
 
 	menuBar.HandleShortcuts(p_deltaTime);
 
-	if (m_elapsedFrames == 1) // Let the first frame happen and then make the scene view the first seen view
+	// The first frame is skipped so that the scene view is the first view to be focused.
+	if (m_elapsedFrames == 1)
+	{
 		sceneView.Focus();
+	}
 
 	if (frameInfo.IsOpened())
 	{
@@ -141,10 +143,14 @@ void AmberEditor::Core::Editor::PostUpdate()
 
 void AmberEditor::Core::Editor::UpdateCurrentEditorMode(float p_deltaTime)
 {
-	if (auto editorMode = m_editorActions.GetCurrentEditorMode(); editorMode == EditorAction::EEditorMode::PLAY || editorMode == EditorAction::EEditorMode::FRAME_BY_FRAME)
+	if (EditorAction::EEditorMode editorMode = m_editorActions.GetCurrentEditorMode(); editorMode == EditorAction::EEditorMode::PLAY || editorMode == EditorAction::EEditorMode::FRAME_BY_FRAME)
+	{
 		UpdatePlayMode(p_deltaTime);
+	}
 	else
+	{
 		UpdateEditMode(p_deltaTime);
+	}
 
 	{
 		PROFILER_SPY("Scene garbage collection");
@@ -156,7 +162,7 @@ void AmberEditor::Core::Editor::UpdateCurrentEditorMode(float p_deltaTime)
 void AmberEditor::Core::Editor::RenderViews(float p_deltaTime)
 {
 	auto& sceneView = m_panelsManager.GetPanelAs<AmberEditor::Panels::SceneView>(Data::EditorConstants::EDITOR_PANEL_SCENE_VIEW_TITLE);
-	auto& gameView  = m_panelsManager.GetPanelAs<AmberEditor::Panels::GameView>("Game View");
+	auto& gameView = m_panelsManager.GetPanelAs<AmberEditor::Panels::GameView>("Game View");
 	auto& assetView = m_panelsManager.GetPanelAs<AmberEditor::Panels::AssetView>("Asset View");
 
 	{
@@ -177,7 +183,7 @@ void AmberEditor::Core::Editor::RenderViews(float p_deltaTime)
 	}
 
 	m_context.lightSSBO->Bind(0);
-	
+
 	if (gameView.IsOpened())
 	{
 		PROFILER_SPY("Game View Rendering");
@@ -191,7 +197,7 @@ void AmberEditor::Core::Editor::RenderViews(float p_deltaTime)
 
 		sceneView.Render();
 	}
-	
+
 	m_context.lightSSBO->Unbind();
 }
 
@@ -203,8 +209,8 @@ void AmberEditor::Core::Editor::PostRenderUI() const
 void AmberEditor::Core::Editor::InitializeUI()
 {
 	AmberUI::Panels::PanelSettings settings;
-	settings.Closable    = true;
-	settings.Dockable    = true;
+	settings.Closable = true;
+	settings.Dockable = true;
 
 	m_panelsManager.CreatePanel<AmberEditor::Panels::MenuBar>(Data::EditorConstants::EDITOR_PANEL_MENU_BAR_TITLE);
 	m_panelsManager.CreatePanel<AmberEditor::Panels::AssetBrowser>("Asset Browser", true, settings, m_context.engineAssetsPath, m_context.projectAssetsPath, m_context.projectScriptsPath);
@@ -223,21 +229,22 @@ void AmberEditor::Core::Editor::InitializeUI()
 	m_panelsManager.CreatePanel<AmberEditor::Panels::Console>("Console", true, settings);
 	m_panelsManager.CreatePanel<AmberEditor::Panels::Toolbar>("Toolbar", true, settings);
 	m_panelsManager.CreatePanel<AmberEditor::Panels::ProjectSettings>("Project Settings", false, settings);
+
 	auto& hierarchy = m_panelsManager.GetPanelAs<AmberEditor::Panels::Hierarchy>(Data::EditorConstants::EDITOR_PANEL_HIERARCHY_TITLE);
 	auto& inspector = m_panelsManager.GetPanelAs<AmberEditor::Panels::Inspector>(Data::EditorConstants::EDITOR_PANEL_INSPECTOR_TITLE);
-	
-	hierarchy.SelectActorEvent += [&](AmberCore::ECS::Actor& actor)
+
+	hierarchy.SelectActorEvent += [&](AmberCore::ECS::Actor& p_actor)
 	{
 		if (EDITOR_CONTEXT(inputManager)->GetKey(AmberWindowing::Inputs::EKey::KEY_LEFT_CONTROL) == AmberWindowing::Inputs::EKeyState::KEY_DOWN)
 		{
-			EDITOR_EXEC(ToggleActorSelection(actor));
+			EDITOR_EXEC(ToggleActorSelection(p_actor));
 		}
 		else
 		{
-			EDITOR_EXEC(SelectActor(actor));
+			EDITOR_EXEC(SelectActor(p_actor));
 		}
 	};
-	
+
 	m_canvas.MakeDockspace(true);
 	m_context.uiManager->SetCanvas(m_canvas);
 
@@ -249,7 +256,7 @@ void AmberEditor::Core::Editor::InitializeUI()
 
 void AmberEditor::Core::Editor::UpdatePlayMode(float p_deltaTime)
 {
-	auto currentScene = m_context.sceneManager.GetCurrentScene();
+	AmberCore::SceneSystem::Scene* currentScene = m_context.sceneManager.GetCurrentScene();
 	bool simulationApplied = false;
 
 	{
@@ -278,20 +285,25 @@ void AmberEditor::Core::Editor::UpdatePlayMode(float p_deltaTime)
 		m_context.audioEngine->Update();
 	}
 
-
 	ImGui::GetIO().DisableMouseUpdate = m_context.window->GetCursorMode() == AmberWindowing::Context::ECursorMode::DISABLED;
 
 	if (m_editorActions.GetCurrentEditorMode() == EditorAction::EEditorMode::FRAME_BY_FRAME)
+	{
 		m_editorActions.PauseGame();
+	}
 
 	if (m_context.inputManager->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_ESCAPE))
+	{
 		m_editorActions.StopPlaying();
+	}
 }
 
 void AmberEditor::Core::Editor::UpdateEditMode(float p_deltaTime)
 {
 	if (m_context.inputManager->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_F5))
+	{
 		m_editorActions.StartPlaying();
+	}
 }
 
 AmberEditor::Core::EditorRenderer& AmberEditor::Core::Editor::GetRenderer()

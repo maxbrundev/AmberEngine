@@ -1,10 +1,10 @@
 #pragma once
 
+#include "AmberEditor/Data/EditorConstants.h"
 #include "AmberEditor/Panels/MenuBar.h"
+#include "AmberUI/Canvas.h"
 #include "AmberUI/Panels/APanel.h"
 #include "AmberUI/Panels/APanelWindow.h"
-#include "AmberUI/Canvas.h"
-#include "AmberEditor/Data/EditorConstants.h"
 
 namespace AmberEditor::Core
 {

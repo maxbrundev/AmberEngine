@@ -1,6 +1,7 @@
 #pragma once
-#include "AmberUI/Panels/APanelWindow.h"
+
 #include "AmberCore/Resources/Material.h"
+#include "AmberUI/Panels/APanelWindow.h"
 #include "AmberUI/Widgets/Column.h"
 #include "AmberUI/Widgets/Group.h"
 #include "AmberUI/Widgets/Text.h"

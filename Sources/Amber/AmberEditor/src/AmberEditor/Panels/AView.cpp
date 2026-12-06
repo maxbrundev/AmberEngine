@@ -2,12 +2,10 @@
 
 #include "AmberEditor/Panels/AView.h"
 
-#include "AmberWindowing/Context/Window.h"
-
 #include "AmberEditor/Core/Context.h"
 #include "AmberEditor/Core/Editor.h"
-
 #include "AmberTools/Global/ServiceLocator.h"
+#include "AmberWindowing/Context/Window.h"
 
 AmberEditor::Panels::AView::AView(const std::string& p_title, bool p_opened, AmberUI::Panels::PanelSettings p_panelSettings) :
 AmberUI::Panels::APanelWindow(p_title, p_opened, p_panelSettings),
@@ -28,13 +26,14 @@ AmberEditor::Panels::AView::~AView()
 
 void AmberEditor::Panels::AView::PrepareCamera()
 {
-	auto[winWidth, winHeight] = GetSafeSize();
+	auto [winWidth, winHeight] = GetSafeSize();
 	m_camera.ComputeMatrices(winWidth, winHeight, m_cameraPosition, m_cameraRotation);
 }
 
 void AmberEditor::Panels::AView::FillEngineUBO()
 {
-	size_t offset = sizeof(glm::mat4); // We skip the model matrix (Which is a special case, modified every draw calls)
+	// The model matrix is skipped, as it is a special case that is modified on every draw call.
+	size_t offset = sizeof(glm::mat4);
 	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().engineUBO->SetSubData(m_camera.GetViewMatrix(), offset);
 	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().engineUBO->SetSubData(m_camera.GetProjectionMatrix(), offset);
 	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().engineUBO->SetSubData(m_cameraPosition, offset);
@@ -47,7 +46,7 @@ void AmberEditor::Panels::AView::ResizeFrameBuffer(uint16_t p_width, uint16_t p_
 
 void AmberEditor::Panels::AView::Update(float p_deltaTime)
 {
-	auto[winWidth, winHeight] = GetSafeSize();
+	auto [winWidth, winHeight] = GetSafeSize();
 
 	if (m_viewportSize.x > 0.0f && m_viewportSize.y > 0.0f
 		&& (m_frameBuffer.GetSize().first != winWidth || m_frameBuffer.GetSize().second != winHeight))
@@ -71,7 +70,7 @@ void AmberEditor::Panels::AView::Render()
 {
 	FillEngineUBO();
 
-	auto[winWidth, winHeight] = GetSafeSize();
+	auto [winWidth, winHeight] = GetSafeSize();
 	EDITOR_CONTEXT(renderer)->SetViewport(0, 0, winWidth, winHeight);
 
 	EDITOR_CONTEXT(shapeDrawer)->SetViewProjection(m_camera.GetProjectionMatrix() * m_camera.GetViewMatrix());

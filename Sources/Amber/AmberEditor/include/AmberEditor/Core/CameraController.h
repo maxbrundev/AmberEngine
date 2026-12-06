@@ -1,13 +1,10 @@
 #pragma once
 
-
 #include <queue>
 
-#include "AmberWindowing/Context/Window.h"
-
-#include "AmberWindowing/Inputs/InputManager.h"
-
 #include "AmberRendering/Entities/Camera.h"
+#include "AmberWindowing/Context/Window.h"
+#include "AmberWindowing/Inputs/InputManager.h"
 
 namespace AmberCore::ECS
 {
@@ -35,6 +32,7 @@ namespace AmberEditor::Core
 		float GetSpeed() const;
 		const glm::vec3& GetPosition() const;
 		bool IsRightMousePressed() const;
+
 	private:
 		void HandleFocusInputs();
 		void HandleCameraDestinations(float p_deltaTime);

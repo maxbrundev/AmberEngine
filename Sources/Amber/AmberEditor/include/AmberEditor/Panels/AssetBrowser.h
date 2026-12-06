@@ -20,23 +20,22 @@ namespace AmberEditor::Panels
 		);
 		virtual ~AssetBrowser() override = default;
 
-
 		void Fill();
 
 		void Clear();
-		
+
 		void Refresh();
-		
+
 		static const std::string __FILENAMES_CHARS;
-	
+
 		void ParseFolder(AmberUI::Widgets::TreeNode& p_root, const std::filesystem::directory_entry& p_directory, bool p_isEngineItem, bool p_scriptFolder = false);
 		void ConsiderItem(AmberUI::Widgets::TreeNode* p_root, const std::filesystem::directory_entry& p_entry, bool p_isEngineItem, bool p_autoOpen = false, bool p_scriptFolder = false);
 		std::unordered_map<AmberUI::Widgets::TreeNode*, std::string> m_pathUpdate;
+
 	private:
 		std::string m_engineAssetFolder;
 		std::string m_projectAssetFolder;
 		std::string m_projectScriptFolder;
 		AmberUI::Widgets::Group* m_assetList;
-	
 	};
 }

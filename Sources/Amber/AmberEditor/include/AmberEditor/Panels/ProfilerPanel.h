@@ -1,8 +1,9 @@
 #pragma once
-#include "AmberUI/Panels/APanelWindow.h"
+
+#include "AmberRendering/Data/Color.h"
 #include "AmberTools/Analytics/Profiling/Profiler.h"
 #include "AmberTools/Analytics/Profiling/ProfilerReport.h"
-#include "AmberRendering/Data/Color.h"
+#include "AmberUI/Panels/APanelWindow.h"
 #include "AmberUI/Widgets/Button.h"
 #include "AmberUI/Widgets/Column.h"
 #include "AmberUI/Widgets/TextColored.h"

@@ -20,8 +20,7 @@ namespace AmberEditor::Core
 			Y,
 			Z
 		};
-		
-		
+
 		bool IsSnappedBehaviourEnabled() const;
 
 		void StartPicking(AmberCore::ECS::Actor& p_target, const glm::vec3& p_cameraPosition, EGizmoOperation p_operation, EDirection p_direction);
@@ -45,10 +44,9 @@ namespace AmberEditor::Core
 		glm::vec3 GetRealDirection(bool p_relative = false) const;
 
 		glm::vec2 GetScreenDirection(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec2& p_viewSize) const;
-		
+
 		void ApplyTranslation(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec3& p_cameraPosition, const glm::vec2& p_viewSize);
 
-		
 		void ApplyRotation(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec2& p_viewSize) const;
 
 		void ApplyScale(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec2& p_viewSize) const;

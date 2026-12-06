@@ -1,12 +1,11 @@
 #pragma once
 
-
-#include "AmberEditor/Core/Context.h"
-#include "AmberEditor/Core/GizmoBehaviour.h"
 #include "AmberCore/ECS/Components/CAmbientBoxLight.h"
 #include "AmberCore/ECS/Components/CAmbientSphereLight.h"
 #include "AmberCore/ECS/Components/CCamera.h"
 #include "AmberCore/ECS/Components/CModelRenderer.h"
+#include "AmberEditor/Core/Context.h"
+#include "AmberEditor/Core/GizmoBehaviour.h"
 
 namespace AmberEditor::Core
 {
@@ -21,7 +20,7 @@ namespace AmberEditor::Core
 		void RenderUI() const;
 		void RenderCameras();
 		void RenderLights();
-		void RenderGrid(const glm::vec3& p_viewPos, const glm::vec3& p_color, float p_div = 10.0f, float p_bias = 0.5f, float p_LineWidth = 1.0f, float p_MajorLineWidth = 2.0f);
+		void RenderGrid(const glm::vec3& p_viewPos, const glm::vec3& p_color, float p_div = 10.0f, float p_bias = 0.5f, float p_lineWidth = 1.0f, float p_majorLineWidth = 2.0f);
 		void UpdateLights(AmberCore::SceneSystem::Scene& p_scene) const;
 		void UpdateLightsInFrustum(AmberCore::SceneSystem::Scene& p_scene, const AmberRendering::Data::Frustum& p_frustum) const;
 
@@ -43,6 +42,7 @@ namespace AmberEditor::Core
 		void RenderLightBounds(AmberCore::ECS::Components::CLight& p_light);
 
 		void RenderGizmo(const glm::vec3& p_position, const glm::quat& p_rotation, Core::EGizmoOperation p_operation, bool p_pickable, int p_highlightedAxis = -1);
+
 	private:
 		Context& m_context;
 

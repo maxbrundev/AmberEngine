@@ -10,9 +10,9 @@
 #include "AmberUI/Widgets/Separator.h"
 #include "AmberUI/Widgets/Spacing.h"
 #include "AmberUI/Widgets/Text.h"
+#include "AmberWindowing/Dialogs/MessageBox.h"
 #include "AmberWindowing/Dialogs/OpenFileDialog.h"
 #include "AmberWindowing/Dialogs/SaveFileDialog.h"
-#include "AmberWindowing/Dialogs/MessageBox.h"
 
 #define PROJECTS_FILE std::string(std::string(getenv("APPDATA")) + "\\AmberTech\\ABEditor\\projects.ini")
 
@@ -44,7 +44,9 @@ public:
 			pathField.Content = AmberTools::Utils::PathParser::MakeWindowsStyle(p_content);
 
 			if (pathField.Content != "" && pathField.Content.back() != '\\')
+			{
 				pathField.Content += '\\';
+			}
 
 			UpdateGoButton(pathField.Content);
 		};
@@ -78,7 +80,8 @@ public:
 			if (dialog.HasSucceeded())
 			{
 				std::string result = dialog.GetSelectedFilePath();
-				pathField.Content = std::string(result.data(), result.data() + result.size() - std::string("..").size()); // remove auto extension
+				// Remove the automatically added extension.
+				pathField.Content = std::string(result.data(), result.data() + result.size() - std::string("..").size());
 				pathField.Content += "\\";
 				UpdateGoButton(pathField.Content);
 			}
@@ -96,12 +99,16 @@ public:
 		pathField.LineBreak = false;
 
 		for (uint8_t i = 0; i < 4; ++i)
+		{
 			CreateWidget<AmberUI::Widgets::Spacing>();
+		}
 
 		CreateWidget<AmberUI::Widgets::Separator>();
 
 		for (uint8_t i = 0; i < 4; ++i)
+		{
 			CreateWidget<AmberUI::Widgets::Spacing>();
+		}
 
 		auto& columns = CreateWidget<AmberUI::Widgets::Columns<2>>();
 
@@ -113,7 +120,7 @@ public:
 		{
 			while (getline(myfile, line))
 			{
-				if (std::filesystem::exists(line)) // TODO: Delete line from the file
+				if (std::filesystem::exists(line)) // TODO: Delete the line from the file.
 				{
 					auto& text = columns.CreateWidget<AmberUI::Widgets::Text>(line);
 					auto& actions = columns.CreateWidget<AmberUI::Widgets::Group>();
@@ -139,8 +146,12 @@ public:
 						std::ofstream temp("temp");
 
 						while (getline(fin, line))
+						{
 							if (line != toErase)
+							{
 								temp << line << std::endl;
+							}
+						}
 
 						temp.close();
 						fin.close();
@@ -150,7 +161,6 @@ public:
 					};
 
 					openButton.LineBreak = false;
-					deleteButton.LineBreak;
 				}
 			}
 			myfile.close();
@@ -208,8 +218,7 @@ public:
 		m_readyToGo = std::filesystem::exists(p_path);
 		if (!m_readyToGo)
 		{
-			
-			AmberWindowing::Dialogs::MessageBox errorMessage("Project not found", "The selected project does not exists", AmberWindowing::Dialogs::MessageBox::EMessageType::ERROR, AmberWindowing::Dialogs::MessageBox::EButtonLayout::OK);
+			AmberWindowing::Dialogs::MessageBox errorMessage("Project not found", "The selected project does not exist.", AmberWindowing::Dialogs::MessageBox::EMessageType::ERROR, AmberWindowing::Dialogs::MessageBox::EButtonLayout::OK);
 		}
 		else
 		{
@@ -258,7 +267,9 @@ std::tuple<bool, std::string, std::string> AmberEditor::Core::ProjectHub::Run()
 		m_window->SwapBuffers();
 
 		if (!m_mainPanel->IsOpened())
+		{
 			m_window->SetShouldClose(true);
+		}
 	}
 
 	return { m_readyToGo, m_projectPath, m_projectName };
@@ -266,7 +277,7 @@ std::tuple<bool, std::string, std::string> AmberEditor::Core::ProjectHub::Run()
 
 void AmberEditor::Core::ProjectHub::SetupContext()
 {
-	/* Settings */
+	// Settings.
 	AmberWindowing::Settings::DeviceSettings deviceSettings;
 	AmberWindowing::Settings::WindowSettings windowSettings;
 	windowSettings.title = "Amber - Project Hub";
@@ -276,16 +287,16 @@ void AmberEditor::Core::ProjectHub::SetupContext()
 	windowSettings.resizable = false;
 	windowSettings.decorated = true;
 
-	/* Window creation */
+	// Window creation.
 	m_device = std::make_unique<AmberWindowing::Context::Device>(deviceSettings);
 	m_window = std::make_unique<AmberWindowing::Context::Window>(*m_device, windowSettings);
 	m_window->MakeCurrentContext();
 
-	auto[monWidth, monHeight] = m_device->GetMonitorSize();
-	auto[winWidth, winHeight] = m_window->GetSize();
+	auto [monWidth, monHeight] = m_device->GetMonitorSize();
+	auto [winWidth, winHeight] = m_window->GetSize();
 	m_window->SetPosition(monWidth / 2 - winWidth / 2, monHeight / 2 - winHeight / 2);
 
-	/* Graphics context creation */
+	// Graphics context creation.
 	m_driver = std::make_unique<AmberRendering::Context::Driver>(AmberRendering::Settings::DriverSettings{ false });
 	m_renderer = std::make_unique<AmberRendering::Core::Renderer>(*m_driver);
 	m_driver->SetCapability(AmberRendering::Settings::ERenderingCapability::MULTISAMPLE, true);

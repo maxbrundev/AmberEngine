@@ -2,7 +2,6 @@
 
 #include "AmberEditor/Utils/ActorCreationMenu.h"
 
-#include "AmberEditor/Core/EditorAction.h"
 #include "AmberCore/ECS/Actor.h"
 #include "AmberCore/ECS/Components/CDirectionalLight.h"
 #include "AmberCore/ECS/Components/CPhysicalBox.h"
@@ -10,6 +9,7 @@
 #include "AmberCore/ECS/Components/CPhysicalSphere.h"
 #include "AmberCore/ECS/Components/CPointLight.h"
 #include "AmberCore/ECS/Components/CSpotLight.h"
+#include "AmberEditor/Core/EditorAction.h"
 #include "AmberTools/Global/ServiceLocator.h"
 #include "AmberTools/Utils/FunctionUtility.h"
 

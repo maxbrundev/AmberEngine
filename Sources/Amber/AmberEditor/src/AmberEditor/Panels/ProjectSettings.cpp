@@ -2,13 +2,15 @@
 
 #include "AmberEditor/Panels/ProjectSettings.h"
 
-#include "AmberEditor/Core/EditorAction.h"
 #include "AmberCore/Helpers/GUIDrawer.h"
+#include "AmberEditor/Core/EditorAction.h"
 #include "AmberUI/Widgets/Column.h"
-#include "AmberUI/wIDGETS/GroupCollapsable.h"
+#include "AmberUI/Widgets/GroupCollapsable.h"
 #include "AmberUI/Widgets/Separator.h"
 
-AmberEditor::Panels::ProjectSettings::ProjectSettings(const std::string& p_title, bool p_opened, const AmberUI::Panels::PanelSettings& p_windowSettings) : AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings), m_projectFile(EDITOR_CONTEXT(projectSettings))
+AmberEditor::Panels::ProjectSettings::ProjectSettings(const std::string& p_title, bool p_opened, const AmberUI::Panels::PanelSettings& p_windowSettings) :
+AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings),
+m_projectFile(EDITOR_CONTEXT(projectSettings))
 {
 	auto& saveButton = CreateWidget<AmberUI::Widgets::Button>("Apply");
 	saveButton.IdleBackgroundColor = { 0.0f, 0.5f, 0.0f };
@@ -30,7 +32,7 @@ AmberEditor::Panels::ProjectSettings::ProjectSettings(const std::string& p_title
 	CreateWidget<AmberUI::Widgets::Separator>();
 
 	{
-		/* Physics settings */
+		// Physics settings.
 		auto& root = CreateWidget<AmberUI::Widgets::GroupCollapsable>("Physics");
 		auto& columns = root.CreateWidget<AmberUI::Widgets::Columns<2>>();
 		columns.Widths[0] = 125;
@@ -39,7 +41,7 @@ AmberEditor::Panels::ProjectSettings::ProjectSettings(const std::string& p_title
 	}
 
 	{
-		/* Build settings */
+		// Build settings.
 		auto& generationRoot = CreateWidget<AmberUI::Widgets::GroupCollapsable>("Build");
 		auto& columns = generationRoot.CreateWidget<AmberUI::Widgets::Columns<2>>();
 		columns.Widths[0] = 125;
@@ -48,7 +50,7 @@ AmberEditor::Panels::ProjectSettings::ProjectSettings(const std::string& p_title
 	}
 
 	{
-		/* Windowing settings */
+		// Windowing settings.
 		auto& windowingRoot = CreateWidget<AmberUI::Widgets::GroupCollapsable>("Windowing");
 		auto& columns = windowingRoot.CreateWidget<AmberUI::Widgets::Columns<2>>();
 		columns.Widths[0] = 125;
@@ -60,7 +62,7 @@ AmberEditor::Panels::ProjectSettings::ProjectSettings(const std::string& p_title
 	}
 
 	{
-		/* Rendering settings */
+		// Rendering settings.
 		auto& renderingRoot = CreateWidget<AmberUI::Widgets::GroupCollapsable>("Rendering");
 		auto& columns = renderingRoot.CreateWidget<AmberUI::Widgets::Columns<2>>();
 		columns.Widths[0] = 125;
@@ -73,7 +75,7 @@ AmberEditor::Panels::ProjectSettings::ProjectSettings(const std::string& p_title
 	}
 
 	{
-		/* Scene Management settings */
+		// Scene management settings.
 		auto& gameRoot = CreateWidget<AmberUI::Widgets::GroupCollapsable>("Scene Management");
 		auto& columns = gameRoot.CreateWidget<AmberUI::Widgets::Columns<2>>();
 		columns.Widths[0] = 125;

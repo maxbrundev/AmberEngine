@@ -14,4 +14,3 @@ namespace AmberEditor::Panels
 		std::string m_info;
 	};
 }
-

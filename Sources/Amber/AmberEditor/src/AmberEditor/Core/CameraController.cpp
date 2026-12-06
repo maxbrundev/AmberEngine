@@ -1,30 +1,28 @@
 #include "Amberpch.h"
 
-#include "AmberCore/ECS/Actor.h"
-#include "AmberCore/ECS/Components/CModelRenderer.h"
-#include "AmberCore/ECS/Components/CPhysicalBox.h"
-#include "AmberCore/ECS/Components/CPhysicalCapsule.h"
-#include "AmberCore/ECS/Components/CPhysicalSphere.h"
-
 #include "AmberEditor/Core/CameraController.h"
 
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/compatibility.hpp>
 #include <glm/gtx/quaternion.hpp>
 
+#include "AmberCore/ECS/Actor.h"
+#include "AmberCore/ECS/Components/CModelRenderer.h"
+#include "AmberCore/ECS/Components/CPhysicalBox.h"
+#include "AmberCore/ECS/Components/CPhysicalCapsule.h"
+#include "AmberCore/ECS/Components/CPhysicalSphere.h"
+#include "AmberEditor/Core/EditorAction.h"
 #include "AmberTools/Global/ServiceLocator.h"
 
-#include "AmberEditor/Core/EditorAction.h"
-
 AmberEditor::Core::CameraController::CameraController(AmberRendering::Entities::Camera& p_camera, glm::vec3& p_position, glm::quat& p_rotation, bool p_enableFocusInputs) :
-	m_window(AmberTools::Global::ServiceLocator::Get<AmberWindowing::Context::Window>()),
-	m_inputManager(AmberTools::Global::ServiceLocator::Get<AmberWindowing::Inputs::InputManager>()),
-	m_camera(p_camera),
-	m_position(p_position),
-	m_rotation(p_rotation),
-	m_enableFocusInputs(p_enableFocusInputs),
-	m_targetPosition{},
-	m_currentMovement{}
+m_window(AmberTools::Global::ServiceLocator::Get<AmberWindowing::Context::Window>()),
+m_inputManager(AmberTools::Global::ServiceLocator::Get<AmberWindowing::Inputs::InputManager>()),
+m_camera(p_camera),
+m_position(p_position),
+m_rotation(p_rotation),
+m_enableFocusInputs(p_enableFocusInputs),
+m_targetPosition{},
+m_currentMovement{}
 {
 }
 
@@ -75,10 +73,10 @@ float GetActorFocusDist(AmberCore::ECS::Actor& p_actor)
 
 		if (auto modelRenderer = p_actor.GetComponent<AmberCore::ECS::Components::CModelRenderer>())
 		{
-			if (auto model = modelRenderer->GetModel())
+			if (AmberRendering::Resources::Model* model = modelRenderer->GetModel())
 			{
-				const auto& boundingSphere = model->GetBoundingSphere();
-				const auto& actorScale = p_actor.transform.GetWorldScale();
+				const AmberRendering::Geometry::BoundingSphere& boundingSphere = model->GetBoundingSphere();
+				const glm::vec3& actorScale = p_actor.transform.GetWorldScale();
 				const float scaleFactor = std::max(std::max(actorScale.x, actorScale.y), actorScale.z);
 
 				distance = std::max(distance, (boundingSphere.Radius + glm::length(boundingSphere.Position)) * scaleFactor * 2.0f);
@@ -89,7 +87,7 @@ float GetActorFocusDist(AmberCore::ECS::Actor& p_actor)
 			}
 		}
 
-		for (auto child : p_actor.GetChildren())
+		for (AmberCore::ECS::Actor* child : p_actor.GetChildren())
 		{
 			distance = std::max(distance, GetActorFocusDist(*child));
 		}
@@ -142,7 +140,7 @@ void AmberEditor::Core::CameraController::Update(float p_deltaTime)
 		m_window.SetCursorMode(AmberWindowing::Context::ECursorMode::NORMAL);
 	}
 
-	auto& io = ImGui::GetIO();
+	ImGuiIO& io = ImGui::GetIO();
 	io.DisableMouseUpdate = m_rightMousePressed || m_middleMousePressed;
 }
 
@@ -197,7 +195,7 @@ void AmberEditor::Core::CameraController::HandleFocusInputs()
 {
 	if (EDITOR_EXEC(IsAnyActorSelected()))
 	{
-		auto& selectedActor = EDITOR_EXEC(GetSelectedActor());
+		AmberCore::ECS::Actor& selectedActor = EDITOR_EXEC(GetSelectedActor());
 		const glm::vec3 targetPosition = selectedActor.transform.GetWorldPosition();
 		const float distance = GetActorFocusDist(selectedActor);
 
@@ -207,25 +205,39 @@ void AmberEditor::Core::CameraController::HandleFocusInputs()
 		};
 
 		if (m_inputManager.IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_F))
+		{
 			MoveToTarget(selectedActor);
+		}
 
 		if (m_inputManager.IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_UP))
+		{
 			orbit(glm::vec3(0.0f, 1.0f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f));
+		}
 
 		if (m_inputManager.IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_DOWN))
+		{
 			orbit(glm::vec3(0.0f, -1.0f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f));
+		}
 
 		if (m_inputManager.IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_LEFT))
+		{
 			orbit(glm::vec3(-1.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+		}
 
 		if (m_inputManager.IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_RIGHT))
+		{
 			orbit(glm::vec3(1.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+		}
 
 		if (m_inputManager.IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_PAGE_DOWN))
+		{
 			orbit(glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+		}
 
 		if (m_inputManager.IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_PAGE_UP))
+		{
 			orbit(glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+		}
 	}
 }
 
@@ -262,7 +274,7 @@ void AmberEditor::Core::CameraController::HandleInputs(float p_deltaTime)
 {
 	m_targetPosition = glm::vec3(0.0f, 0.0f, 0.0f);
 
-	if (m_rightMousePressed) 
+	if (m_rightMousePressed)
 	{
 		bool run = m_inputManager.GetKey(AmberWindowing::Inputs::EKey::KEY_LEFT_SHIFT) == AmberWindowing::Inputs::EKeyState::KEY_DOWN;
 
@@ -314,17 +326,23 @@ glm::vec3 RemoveRoll(const glm::vec3& p_eulerRotation)
 		result.z = 0.0f;
 	}
 
-	if (result.x > 180.0f)  result.x -= 360.0f;
-	if (result.x < -180.0f) result.x += 360.0f;
+	if (result.x > 180.0f)
+	{
+		result.x -= 360.0f;
+	}
+	if (result.x < -180.0f)
+	{
+		result.x += 360.0f;
+	}
 
 	return result;
 }
 
 void AmberEditor::Core::CameraController::HandleMouse()
 {
-	if(m_rightMousePressed || m_middleMousePressed)
+	if (m_rightMousePressed || m_middleMousePressed)
 	{
-		const auto[xPos, yPos] = m_inputManager.GetMousePosition();
+		const auto [xPos, yPos] = m_inputManager.GetMousePosition();
 
 		if (m_isFirstMouse)
 		{
@@ -357,7 +375,7 @@ void AmberEditor::Core::CameraController::HandleMouse()
 
 		if (m_rightMousePressed)
 		{
-			auto mouseDelta = mouseOffset * m_mouseSensitivity;
+			glm::vec2 mouseDelta = mouseOffset * m_mouseSensitivity;
 
 			m_eulerRotation.y -= mouseDelta.x;
 			m_eulerRotation.x -= mouseDelta.y;
@@ -368,7 +386,7 @@ void AmberEditor::Core::CameraController::HandleMouse()
 
 		if (m_middleMousePressed)
 		{
-			auto mouseDelta = mouseOffset * 0.01f;
+			glm::vec2 mouseDelta = mouseOffset * 0.01f;
 
 			const glm::vec3 right = m_rotation * glm::vec3(1.0f, 0.0f, 0.0f);
 			const glm::vec3 up = m_rotation * glm::vec3(0.0f, 1.0f, 0.0f);

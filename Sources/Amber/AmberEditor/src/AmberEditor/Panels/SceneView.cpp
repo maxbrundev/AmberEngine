@@ -2,19 +2,18 @@
 
 #include "AmberEditor/Panels/SceneView.h"
 
-#include "AmberTools/Analytics/Profiling/Profiler.h"
-#include "AmberTools/Analytics/Profiling/ProfilerSpy.h"
+#include "AmberCore/SceneSystem/Scene.h"
+#include "AmberCore/SceneSystem/SceneManager.h"
 #include "AmberEditor/Core/Editor.h"
 #include "AmberEditor/Core/EditorAction.h"
 #include "AmberEditor/Panels/GameView.h"
 #include "AmberEditor/Settings/EditorSettings.h"
-#include "AmberCore/SceneSystem/SceneManager.h"
-#include "AmberCore/SceneSystem/Scene.h"
-
+#include "AmberTools/Analytics/Profiling/Profiler.h"
+#include "AmberTools/Analytics/Profiling/ProfilerSpy.h"
 #include "AmberTools/Global/ServiceLocator.h"
 #include "AmberTools/Utils/PathParser.h"
 
-AmberEditor::Panels::SceneView::SceneView(const std::string& p_title, bool p_opened, AmberUI::Panels::PanelSettings p_panelSettings) : 
+AmberEditor::Panels::SceneView::SceneView(const std::string& p_title, bool p_opened, AmberUI::Panels::PanelSettings p_panelSettings) :
 AView(p_title, p_opened, p_panelSettings),
 m_sceneManager(AmberTools::Global::ServiceLocator::Get<AmberCore::SceneSystem::SceneManager>()),
 m_cameraController(m_camera, m_cameraPosition, m_cameraRotation, true)
@@ -47,7 +46,7 @@ void AmberEditor::Panels::SceneView::Update(float p_deltaTime)
 {
 	AView::Update(p_deltaTime);
 
-	if(IsHovered())
+	if (IsHovered())
 	{
 		m_cameraController.Update(p_deltaTime);
 	}
@@ -76,9 +75,9 @@ void AmberEditor::Panels::SceneView::Update(float p_deltaTime)
 
 void AmberEditor::Panels::SceneView::RenderSceneForActorPicking()
 {
-	auto& baseRenderer = *EDITOR_CONTEXT(renderer).get();
+	AmberCore::Rendering::ECSRenderer& baseRenderer = *EDITOR_CONTEXT(renderer).get();
 
-	auto[winWidth, winHeight] = GetSafeSize();
+	auto [winWidth, winHeight] = GetSafeSize();
 
 	m_actorPickingFramebuffer.Resize(winWidth, winHeight);
 	m_actorPickingFramebuffer.Bind();
@@ -90,7 +89,7 @@ void AmberEditor::Panels::SceneView::RenderSceneForActorPicking()
 
 	if (EDITOR_EXEC(IsAnyActorSelected()))
 	{
-		auto& selectedActors = EDITOR_EXEC(GetSelectedActors());
+		const std::vector<AmberCore::ECS::Actor*>& selectedActors = EDITOR_EXEC(GetSelectedActors());
 
 		const size_t selectedActorsCount = selectedActors.size();
 
@@ -111,7 +110,7 @@ void AmberEditor::Panels::SceneView::RenderSceneForActorPicking()
 
 bool IsResizing()
 {
-	auto cursor = ImGui::GetMouseCursor();
+	ImGuiMouseCursor cursor = ImGui::GetMouseCursor();
 
 	return cursor == ImGuiMouseCursor_ResizeEW
 		|| cursor == ImGuiMouseCursor_ResizeNS
@@ -122,7 +121,7 @@ bool IsResizing()
 
 void AmberEditor::Panels::SceneView::HandleActorPicking()
 {
-	auto& inputManager = *EDITOR_CONTEXT(inputManager);
+	AmberWindowing::Inputs::InputManager& inputManager = *EDITOR_CONTEXT(inputManager);
 
 	if (inputManager.IsMouseButtonReleased(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_LEFT))
 	{
@@ -133,7 +132,7 @@ void AmberEditor::Panels::SceneView::HandleActorPicking()
 	{
 		RenderSceneForActorPicking();
 
-		auto[mouseX, mouseY] = inputManager.GetMousePosition();
+		auto [mouseX, mouseY] = inputManager.GetMousePosition();
 		mouseX -= m_position.x;
 		mouseY -= m_position.y;
 		mouseY = GetSafeSize().second - mouseY + 25;
@@ -147,9 +146,9 @@ void AmberEditor::Panels::SceneView::HandleActorPicking()
 
 		uint32_t actorID = (0 << 24) | (pixel[2] << 16) | (pixel[1] << 8) | (pixel[0] << 0);
 
-		auto actorUnderMouse = EDITOR_CONTEXT(sceneManager).GetCurrentScene()->FindActorByID(actorID);
+		AmberCore::ECS::Actor* actorUnderMouse = EDITOR_CONTEXT(sceneManager).GetCurrentScene()->FindActorByID(actorID);
 
-		auto direction = m_gizmoOperations.IsPicking() ? m_gizmoOperations.GetDirection() : EDITOR_EXEC(IsAnyActorSelected()) && pixel[0] == 255 && pixel[1] == 255 && pixel[2] >= 252 && pixel[2] <= 254 ? static_cast<AmberEditor::Core::GizmoBehaviour::EDirection>(pixel[2] - 252) : std::optional<AmberEditor::Core::GizmoBehaviour::EDirection>{};
+		std::optional<AmberEditor::Core::GizmoBehaviour::EDirection> direction = m_gizmoOperations.IsPicking() ? m_gizmoOperations.GetDirection() : EDITOR_EXEC(IsAnyActorSelected()) && pixel[0] == 255 && pixel[1] == 255 && pixel[2] >= 252 && pixel[2] <= 254 ? static_cast<AmberEditor::Core::GizmoBehaviour::EDirection>(pixel[2] - 252) : std::optional<AmberEditor::Core::GizmoBehaviour::EDirection>{};
 
 		m_highlightedActor = {};
 		m_highlightedGizmoDirection = {};
@@ -170,7 +169,7 @@ void AmberEditor::Panels::SceneView::HandleActorPicking()
 		{
 			if (direction.has_value())
 			{
-				if(EDITOR_EXEC(IsAnyActorSelected()) && !EDITOR_EXEC(IsManyActorsSelected()))
+				if (EDITOR_EXEC(IsAnyActorSelected()) && !EDITOR_EXEC(IsManyActorsSelected()))
 				{
 					m_gizmoOperations.StartPicking(EDITOR_EXEC(GetSelectedActor()), m_cameraPosition, m_currentOperation, direction.value());
 				}
@@ -209,9 +208,9 @@ void AmberEditor::Panels::SceneView::HandleActorPicking()
 
 	if (m_gizmoOperations.IsPicking())
 	{
-		auto mousePosition = EDITOR_CONTEXT(inputManager)->GetMousePosition();
+		std::pair<double, double> mousePosition = EDITOR_CONTEXT(inputManager)->GetMousePosition();
 
-		auto[winWidth, winHeight] = GetSafeSize();
+		auto [winWidth, winHeight] = GetSafeSize();
 
 		m_gizmoOperations.SetCurrentMouse({ static_cast<float>(mousePosition.first - m_position.x), static_cast<float>(mousePosition.second - m_position.y) });
 		m_gizmoOperations.ApplyOperation(m_camera.GetViewMatrix(), m_camera.GetProjectionMatrix(), m_cameraPosition, { static_cast<float>(winWidth), static_cast<float>(winHeight) });
@@ -220,13 +219,13 @@ void AmberEditor::Panels::SceneView::HandleActorPicking()
 
 void AmberEditor::Panels::SceneView::RenderScene(uint8_t p_defaultRenderState)
 {
-	auto& baseRenderer = *EDITOR_CONTEXT(renderer).get();
-	auto& driver = *EDITOR_CONTEXT(driver).get();
+	AmberCore::Rendering::ECSRenderer& baseRenderer = *EDITOR_CONTEXT(renderer).get();
+	AmberRendering::Context::Driver& driver = *EDITOR_CONTEXT(driver).get();
 
-	auto& currentScene = *m_sceneManager.GetCurrentScene();
+	AmberCore::SceneSystem::Scene& currentScene = *m_sceneManager.GetCurrentScene();
 	auto& gameView = EDITOR_PANEL(AmberEditor::Panels::GameView, "Game View");
 
-	if (auto gameViewFrustum = gameView.GetActiveFrustum(); gameViewFrustum && gameView.GetCamera().HasFrustumLightCulling() && Settings::EditorSettings::ShowLightFrustumCullingInSceneView)
+	if (const AmberRendering::Data::Frustum* gameViewFrustum = gameView.GetActiveFrustum(); gameViewFrustum && gameView.GetCamera().HasFrustumLightCulling() && Settings::EditorSettings::ShowLightFrustumCullingInSceneView)
 	{
 		m_editorRenderer.UpdateLightsInFrustum(currentScene, *gameViewFrustum);
 	}
@@ -241,10 +240,10 @@ void AmberEditor::Panels::SceneView::RenderScene(uint8_t p_defaultRenderState)
 	baseRenderer.Clear(m_camera);
 	driver.SetStencilMask(0x00);
 
-	m_editorRenderer.RenderGrid(m_cameraPosition, m_gridColor, m_div, m_bias, m_lwidht, m_mwidth);
+	m_editorRenderer.RenderGrid(m_cameraPosition, m_gridColor, m_div, m_bias, m_lineWidth, m_majorLineWidth);
 	m_editorRenderer.RenderCameras();
 
-	if (auto gameViewFrustum = gameView.GetActiveFrustum(); gameViewFrustum && gameView.GetCamera().HasFrustumGeometryCulling() && Settings::EditorSettings::ShowGeometryFrustumCullingInSceneView)
+	if (const AmberRendering::Data::Frustum* gameViewFrustum = gameView.GetActiveFrustum(); gameViewFrustum && gameView.GetCamera().HasFrustumGeometryCulling() && Settings::EditorSettings::ShowGeometryFrustumCullingInSceneView)
 	{
 		m_camera.SetFrustumGeometryCulling(gameView.HasCamera() ? gameView.GetCamera().HasFrustumGeometryCulling() : false);
 		m_editorRenderer.RenderScene(m_cameraPosition, m_camera, gameViewFrustum);
@@ -256,10 +255,10 @@ void AmberEditor::Panels::SceneView::RenderScene(uint8_t p_defaultRenderState)
 	}
 
 	m_editorRenderer.RenderLights();
-	
+
 	if (EDITOR_EXEC(IsAnyActorSelected()))
 	{
-		auto& selectedActors = EDITOR_EXEC(GetSelectedActors());
+		const std::vector<AmberCore::ECS::Actor*>& selectedActors = EDITOR_EXEC(GetSelectedActors());
 
 		const size_t selectedActorsCount = selectedActors.size();
 
@@ -296,24 +295,24 @@ void AmberEditor::Panels::SceneView::RenderScene(uint8_t p_defaultRenderState)
 
 	if (m_isSelecting)
 	{
-		auto& shapeDrawer = *EDITOR_CONTEXT(shapeDrawer).get();
+		Core::ShapeDrawer& shapeDrawer = *EDITOR_CONTEXT(shapeDrawer).get();
 
-		auto[viewportWidth, viewportHeight] = GetSafeSize();
+		auto [viewportWidth, viewportHeight] = GetSafeSize();
 
-		glm::vec2 startPos = m_selectionStartPosition -glm::vec2(0.0f, Data::EditorConstants::EDITOR_FONT_SIZE_MEDIUM + ImGui::GetStyle().FramePadding.y * 2);
-		glm::vec2 endPos   = m_selectionEndPosition - glm::vec2(0.0f, Data::EditorConstants::EDITOR_FONT_SIZE_MEDIUM + ImGui::GetStyle().FramePadding.y * 2);
+		glm::vec2 startPos = m_selectionStartPosition - glm::vec2(0.0f, Data::EditorConstants::EDITOR_FONT_SIZE_MEDIUM + ImGui::GetStyle().FramePadding.y * 2);
+		glm::vec2 endPos = m_selectionEndPosition - glm::vec2(0.0f, Data::EditorConstants::EDITOR_FONT_SIZE_MEDIUM + ImGui::GetStyle().FramePadding.y * 2);
 
 		glm::mat4 orthoProjection = glm::ortho(0.0f, static_cast<float>(viewportWidth), static_cast<float>(viewportHeight), 0.0f, -1.0f, 1.0f);
 		shapeDrawer.SetViewProjection(orthoProjection);
-		
+
 		driver.SetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST, false);
 
-		//TODO: Move this part in the EditorRenderer
+		// TODO: Move this part into the EditorRenderer.
 		glm::vec3 color = glm::vec3(0.0f, 0.47f, 0.84f);
 
-		glm::vec2 topLeft     = { std::min(startPos.x, endPos.x), std::min(startPos.y, endPos.y) };
-		glm::vec2 topRight    = { std::max(startPos.x, endPos.x), std::min(startPos.y, endPos.y) };
-		glm::vec2 bottomLeft  = { std::min(startPos.x, endPos.x), std::max(startPos.y, endPos.y) };
+		glm::vec2 topLeft = { std::min(startPos.x, endPos.x), std::min(startPos.y, endPos.y) };
+		glm::vec2 topRight = { std::max(startPos.x, endPos.x), std::min(startPos.y, endPos.y) };
+		glm::vec2 bottomLeft = { std::min(startPos.x, endPos.x), std::max(startPos.y, endPos.y) };
 		glm::vec2 bottomRight = { std::max(startPos.x, endPos.x), std::max(startPos.y, endPos.y) };
 
 		shapeDrawer.DrawLine(glm::vec3(topLeft, 0.0f), glm::vec3(topRight, 0.0f), color);
@@ -333,7 +332,7 @@ void AmberEditor::Panels::SceneView::RenderImplementation()
 {
 	PrepareCamera();
 
-	auto& baseRenderer = *EDITOR_CONTEXT(renderer).get();
+	AmberCore::Rendering::ECSRenderer& baseRenderer = *EDITOR_CONTEXT(renderer).get();
 
 	uint8_t glState = baseRenderer.FetchGLState();
 	baseRenderer.ApplyStateMask(glState);
@@ -355,7 +354,7 @@ void AmberEditor::Panels::SceneView::HandleRectangleSelectInputs()
 
 	if (EDITOR_CONTEXT(inputManager)->GetKey(AmberWindowing::Inputs::EKey::KEY_LEFT_CONTROL) == AmberWindowing::Inputs::EKeyState::KEY_DOWN && EDITOR_CONTEXT(inputManager)->IsMouseButtonPressed(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_LEFT) && !m_cameraController.IsRightMousePressed() && !m_highlightedGizmoDirection.has_value() && IsHovered())
 	{
-		auto[mouseX, mouseY] = EDITOR_CONTEXT(inputManager)->GetMousePosition();
+		auto [mouseX, mouseY] = EDITOR_CONTEXT(inputManager)->GetMousePosition();
 		mouseX -= m_position.x;
 		mouseY -= m_position.y;
 
@@ -367,14 +366,16 @@ void AmberEditor::Panels::SceneView::HandleRectangleSelectInputs()
 
 	if (EDITOR_CONTEXT(inputManager)->GetKey(AmberWindowing::Inputs::EKey::KEY_LEFT_CONTROL) == AmberWindowing::Inputs::EKeyState::KEY_DOWN && EDITOR_CONTEXT(inputManager)->GetMouseButton(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_LEFT) == AmberWindowing::Inputs::EMouseButtonState::MOUSE_DOWN && m_isSelecting)
 	{
-		auto[mouseX, mouseY] = EDITOR_CONTEXT(inputManager)->GetMousePosition();
+		auto [mouseX, mouseY] = EDITOR_CONTEXT(inputManager)->GetMousePosition();
 		mouseX -= m_position.x;
 		mouseY -= m_position.y;
 
 		m_selectionEndPosition = glm::vec2(mouseX, mouseY);
 
 		if (m_selectionEndPosition != m_selectionStartPosition)
+		{
 			HandleRectangleSelect();
+		}
 	}
 
 	if (EDITOR_CONTEXT(inputManager)->IsMouseButtonReleased(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_LEFT) && m_isSelecting)
@@ -387,7 +388,7 @@ void AmberEditor::Panels::SceneView::HandleRectangleSelect()
 {
 	PROFILER_SPY("HandleRectangleSelect");
 
-	auto& actors = m_sceneManager.GetCurrentScene()->GetActors();
+	std::vector<AmberCore::ECS::Actor*>& actors = m_sceneManager.GetCurrentScene()->GetActors();
 
 	float minX = std::min(m_selectionStartPosition.x, m_selectionEndPosition.x);
 	float maxX = std::max(m_selectionStartPosition.x, m_selectionEndPosition.x);
@@ -398,12 +399,14 @@ void AmberEditor::Panels::SceneView::HandleRectangleSelect()
 
 	std::vector<AmberCore::ECS::Actor*> selectedActors;
 
-	for (auto actor : actors)
+	for (AmberCore::ECS::Actor* actor : actors)
 	{
 		glm::vec4 clipSpacePosition = m_camera.GetProjectionMatrix() * m_camera.GetViewMatrix() * glm::vec4(actor->transform.GetWorldPosition(), 1.0f);
 
 		if (clipSpacePosition.w <= 0.0f)
+		{
 			continue;
+		}
 
 		glm::vec3 ndcSpacePosition = glm::vec3(clipSpacePosition) / clipSpacePosition.w;
 
@@ -430,7 +433,9 @@ void AmberEditor::Panels::SceneView::HandleRectangleSelect()
 void AmberEditor::Panels::SceneView::UpdateSelectedActorsTransform()
 {
 	if (m_selectedActorsData.size() <= 1)
+	{
 		return;
+	}
 
 	if (!m_gizmoOperations.IsPicking())
 	{
@@ -442,7 +447,7 @@ void AmberEditor::Panels::SceneView::UpdateSelectedActorsTransform()
 	const glm::vec3& selectionActorScale = m_selectionTransform.GetWorldScale();
 	const glm::quat& selectionActorRotation = m_selectionTransform.GetWorldRotation();
 
-	for (auto& data : m_selectedActorsData)
+	for (SelectedActorData& data : m_selectedActorsData)
 	{
 		data.Actor->transform.SetWorldPosition(selectionActorPosition + selectionActorRotation * (data.OffsetPosition * selectionActorScale));
 		data.Actor->transform.SetWorldScale(selectionActorScale * data.OffsetScale);
@@ -452,7 +457,7 @@ void AmberEditor::Panels::SceneView::UpdateSelectedActorsTransform()
 
 void AmberEditor::Panels::SceneView::RebuildSelectedActorsData()
 {
-	auto& selectedActors = EDITOR_EXEC(GetSelectedActors());
+	const std::vector<AmberCore::ECS::Actor*>& selectedActors = EDITOR_EXEC(GetSelectedActors());
 
 	const size_t selectedActorsCount = selectedActors.size();
 
@@ -462,7 +467,7 @@ void AmberEditor::Panels::SceneView::RebuildSelectedActorsData()
 	{
 		glm::vec3 center(0.0f);
 
-		for (auto actor : selectedActors)
+		for (AmberCore::ECS::Actor* actor : selectedActors)
 		{
 			center += actor->transform.GetWorldPosition();
 		}
@@ -473,7 +478,7 @@ void AmberEditor::Panels::SceneView::RebuildSelectedActorsData()
 		m_selectionTransform.SetWorldScale({ 1.0f, 1.0f, 1.0f });
 		m_selectionTransform.SetWorldRotation(glm::quat());
 
-		for (auto actor : selectedActors)
+		for (AmberCore::ECS::Actor* actor : selectedActors)
 		{
 			SelectedActorData selectedActorData;
 

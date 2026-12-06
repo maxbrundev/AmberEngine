@@ -1,7 +1,7 @@
 #pragma once
 
-#include "AmberUI/Panels/APanelWindow.h"
 #include "AmberTools/Analytics/Hardware/HardwareInfo.h"
+#include "AmberUI/Panels/APanelWindow.h"
 #include "AmberUI/Widgets/APlot.h"
 
 namespace AmberEditor::Panels
@@ -23,7 +23,7 @@ namespace AmberEditor::Panels
 		void Update(float p_deltaTime);
 
 	private:
-		float p_updateTimer = 0.f;
+		float m_updateTimer = 0.f;
 		float m_logFrequency;
 		size_t m_maxElements;
 		AmberUI::Widgets::APlot* m_cpuUsage;
