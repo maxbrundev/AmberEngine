@@ -1,7 +1,7 @@
 #pragma once
 
-#include "AmberRendering/Resources/Mesh.h"
 #include "AmberRendering/Resources/ETextureType.h"
+#include "AmberRendering/Resources/Mesh.h"
 
 namespace AmberRendering::Resources::Loaders
 {

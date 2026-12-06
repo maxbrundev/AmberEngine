@@ -1,6 +1,5 @@
 #pragma once
 
-
 #include "AmberRendering/Resources/Shader.h"
 
 namespace AmberRendering::Resources::Loaders
@@ -11,8 +10,8 @@ namespace AmberRendering::Resources::Loaders
 		ShaderLoader() = delete;
 
 		static Shader* Create(std::string p_filePath);
-		static Shader* CreateFromSource(const std::string& p_vertexShader, const std::string& p_fragmentShader);
-		static void	Recompile(Shader& p_shader, const std::string& p_filePath);
+		static Shader* CreateFromSource(const std::string& p_vertexShader, const std::string& p_fragmentShader, const std::string& p_name = "");
+		static void Recompile(Shader& p_shader, const std::string& p_filePath);
 		static bool Destroy(Shader*& p_shaderInstance);
 		static bool Delete(Shader* p_shaderInstance);
 

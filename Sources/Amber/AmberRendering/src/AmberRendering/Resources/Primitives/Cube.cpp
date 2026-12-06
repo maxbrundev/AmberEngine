@@ -71,12 +71,11 @@ void AmberRendering::Resources::Primitives::Cube::InitCubeVertices()
 	CreateTriangle(3, 2, 6, 3, 1, 0, 1);
 }
 
-void AmberRendering::Resources::Primitives::Cube::CreateTriangle(uint8_t pos1, uint8_t pos2, uint8_t pos3, uint8_t text1,
-	uint8_t text2, uint8_t text3, uint8_t p_normals)
+void AmberRendering::Resources::Primitives::Cube::CreateTriangle(uint8_t p_pos1, uint8_t p_pos2, uint8_t p_pos3, uint8_t p_text1, uint8_t p_text2, uint8_t p_text3, uint8_t p_normals)
 {
-	m_vertices.emplace_back(m_positions[pos1], m_textureCoordinates[text1], m_normals[p_normals]);
-	m_vertices.emplace_back(m_positions[pos2], m_textureCoordinates[text2], m_normals[p_normals]);
-	m_vertices.emplace_back(m_positions[pos3], m_textureCoordinates[text3], m_normals[p_normals]);
+	m_vertices.emplace_back(m_positions[p_pos1], m_textureCoordinates[p_text1], m_normals[p_normals]);
+	m_vertices.emplace_back(m_positions[p_pos2], m_textureCoordinates[p_text2], m_normals[p_normals]);
+	m_vertices.emplace_back(m_positions[p_pos3], m_textureCoordinates[p_text3], m_normals[p_normals]);
 }
 
 std::vector<AmberRendering::Resources::Primitives::Vertex>& AmberRendering::Resources::Primitives::Cube::GetVertices()

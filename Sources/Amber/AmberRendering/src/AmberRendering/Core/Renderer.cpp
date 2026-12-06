@@ -18,7 +18,7 @@ void AmberRendering::Core::Renderer::SetClearColor(float p_red, float p_green, f
 
 void AmberRendering::Core::Renderer::Clear(bool p_colorBuffer, bool p_depthBuffer, bool p_stencilBuffer) const
 {
-	//TODO: Clean
+	// TODO: Clean this up.
 	m_driver.SetStencilMask(0xFF);
 
 	glClear
@@ -31,16 +31,16 @@ void AmberRendering::Core::Renderer::Clear(bool p_colorBuffer, bool p_depthBuffe
 
 void AmberRendering::Core::Renderer::Clear(AmberRendering::Entities::Camera& p_camera, bool p_colorBuffer, bool p_depthBuffer, bool p_stencilBuffer) const
 {
-	/* Backup the previous OpenGL clear color */
+	// Back up the previous OpenGL clear color.
 	GLfloat previousClearColor[4];
 	glGetFloatv(GL_COLOR_CLEAR_VALUE, previousClearColor);
 
-	/* Clear the screen using the camera clear color */
+	// Clear the screen using the camera clear color.
 	const glm::vec3& cameraClearColor = p_camera.GetClearColor();
 	SetClearColor(cameraClearColor.x, cameraClearColor.y, cameraClearColor.z, 1.0f);
 	Clear(p_colorBuffer, p_depthBuffer, p_stencilBuffer);
 
-	/* Reset the OpenGL clear color to the previous clear color (Backuped one) */
+	// Restore the previous (backed up) OpenGL clear color.
 	SetClearColor(previousClearColor[0], previousClearColor[1], previousClearColor[2], previousClearColor[3]);
 }
 
@@ -51,13 +51,32 @@ uint8_t AmberRendering::Core::Renderer::FetchGLState() const
 	GLboolean cMask[4];
 	glGetBooleanv(GL_COLOR_WRITEMASK, cMask);
 
-	if (m_driver.GetBool(GL_DEPTH_WRITEMASK))                     result |= 0b0000'0001;
-	if (cMask[0])                                                           result |= 0b0000'0010;
-	if (m_driver.GetCapability(Settings::ERenderingCapability::BLEND))      result |= 0b0000'0100;
-	if (m_driver.GetCapability(Settings::ERenderingCapability::CULL_FACE))  result |= 0b0000'1000;
-	if (m_driver.GetCapability(Settings::ERenderingCapability::DEPTH_TEST)) result |= 0b0001'0000;
+	if (m_driver.GetBool(GL_DEPTH_WRITEMASK))
+	{
+		result |= 0b0000'0001;
+	}
 
-	switch (static_cast<Settings::ECullFace>(m_driver.GetInt(GL_CULL_FACE)))
+	if (cMask[0])
+	{
+		result |= 0b0000'0010;
+	}
+
+	if (m_driver.GetCapability(Settings::ERenderingCapability::BLEND))
+	{
+		result |= 0b0000'0100;
+	}
+
+	if (m_driver.GetCapability(Settings::ERenderingCapability::CULL_FACE))
+	{
+		result |= 0b0000'1000;
+	}
+
+	if (m_driver.GetCapability(Settings::ERenderingCapability::DEPTH_TEST))
+	{
+		result |= 0b0001'0000;
+	}
+
+	switch (static_cast<Settings::ECullFace>(m_driver.GetInt(GL_CULL_FACE_MODE)))
 	{
 	case Settings::ECullFace::BACK:           result |= 0b0010'0000; break;
 	case Settings::ECullFace::FRONT:          result |= 0b0100'0000; break;
@@ -73,11 +92,30 @@ void AmberRendering::Core::Renderer::ApplyStateMask(uint8_t p_mask)
 	{
 		using namespace AmberRendering::Settings;
 
-		if ((p_mask & 0x01) != (m_state & 0x01)) m_driver.SetDepthWriting(p_mask & 0x01);
-		if ((p_mask & 0x02) != (m_state & 0x02)) m_driver.SetColorWriting(p_mask & 0x02);
-		if ((p_mask & 0x04) != (m_state & 0x04)) m_driver.SetCapability(ERenderingCapability::BLEND, p_mask & 0x04);
-		if ((p_mask & 0x08) != (m_state & 0x08)) m_driver.SetCapability(ERenderingCapability::CULL_FACE, p_mask & 0x8);
-		if ((p_mask & 0x10) != (m_state & 0x10)) m_driver.SetCapability(ERenderingCapability::DEPTH_TEST, p_mask & 0x10);
+		if ((p_mask & 0x01) != (m_state & 0x01))
+		{
+			m_driver.SetDepthWriting(p_mask & 0x01);
+		}
+
+		if ((p_mask & 0x02) != (m_state & 0x02))
+		{
+			m_driver.SetColorWriting(p_mask & 0x02);
+		}
+
+		if ((p_mask & 0x04) != (m_state & 0x04))
+		{
+			m_driver.SetCapability(ERenderingCapability::BLEND, p_mask & 0x04);
+		}
+
+		if ((p_mask & 0x08) != (m_state & 0x08))
+		{
+			m_driver.SetCapability(ERenderingCapability::CULL_FACE, p_mask & 0x8);
+		}
+
+		if ((p_mask & 0x10) != (m_state & 0x10))
+		{
+			m_driver.SetCapability(ERenderingCapability::DEPTH_TEST, p_mask & 0x10);
+		}
 
 		if ((p_mask & 0x08) && ((p_mask & 0x20) != (m_state & 0x20) || (p_mask & 0x40) != (m_state & 0x40)))
 		{
@@ -117,9 +155,9 @@ std::vector<AmberRendering::Resources::Mesh*> AmberRendering::Core::Renderer::Ge
 
 		const bool frustumPerMesh = AmberRendering::Settings::IsFlagSet(Settings::ECullingOptions::FRUSTUM_PER_MESH, p_cullingOptions);
 
-		const auto& meshes = p_model.GetMeshes();
+		const std::vector<Resources::Mesh*>& meshes = p_model.GetMeshes();
 
-		for (auto mesh : meshes)
+		for (Resources::Mesh* mesh : meshes)
 		{
 			if (meshes.size() == 1 || !frustumPerMesh || p_frustum.BoundingSphereInFrustum(mesh->GetBoundingSphere(), p_modelTransform))
 			{
@@ -160,16 +198,24 @@ void AmberRendering::Core::Renderer::Draw(AmberRendering::Resources::IMesh& p_me
 		if (p_mesh.GetIndexCount() > 0)
 		{
 			if (p_instances == 1)
+			{
 				glDrawElements(static_cast<GLenum>(p_primitiveMode), p_mesh.GetIndexCount(), GL_UNSIGNED_INT, nullptr);
+			}
 			else
+			{
 				glDrawElementsInstanced(static_cast<GLenum>(p_primitiveMode), p_mesh.GetIndexCount(), GL_UNSIGNED_INT, nullptr, p_instances);
+			}
 		}
 		else
 		{
 			if (p_instances == 1)
+			{
 				glDrawArrays(static_cast<GLenum>(p_primitiveMode), 0, p_mesh.GetVertexCount());
+			}
 			else
+			{
 				glDrawArraysInstanced(static_cast<GLenum>(p_primitiveMode), 0, p_mesh.GetVertexCount(), p_instances);
+			}
 		}
 
 		p_mesh.Unbind();

@@ -1,6 +1,5 @@
 #pragma once
 
-
 #include "AmberRendering/Data/Frustum.h"
 #include "AmberRendering/Settings/EProjectionMode.h"
 
@@ -43,7 +42,7 @@ namespace AmberRendering::Entities
 
 		glm::mat4& GetViewMatrix();
 		glm::mat4& GetProjectionMatrix();
-		
+
 	private:
 		void ComputeViewMatrix(const glm::vec3& p_position, const glm::quat& p_rotation);
 		void ComputeProjectionMatrix(uint16_t p_windowWidth, uint16_t p_windowHeight);

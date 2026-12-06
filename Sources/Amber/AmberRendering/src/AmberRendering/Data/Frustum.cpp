@@ -115,21 +115,44 @@ bool AmberRendering::Data::Frustum::CubeInFrustum(float p_x, float p_y, float p_
 	for (int i = 0; i < 6; i++)
 	{
 		if (m_frustum[i][A] * (p_x - p_size) + m_frustum[i][B] * (p_y - p_size) + m_frustum[i][C] * (p_z - p_size) + m_frustum[i][D] > 0)
+		{
 			continue;
+		}
+
 		if (m_frustum[i][A] * (p_x + p_size) + m_frustum[i][B] * (p_y - p_size) + m_frustum[i][C] * (p_z - p_size) + m_frustum[i][D] > 0)
+		{
 			continue;
+		}
+
 		if (m_frustum[i][A] * (p_x - p_size) + m_frustum[i][B] * (p_y + p_size) + m_frustum[i][C] * (p_z - p_size) + m_frustum[i][D] > 0)
+		{
 			continue;
+		}
+
 		if (m_frustum[i][A] * (p_x + p_size) + m_frustum[i][B] * (p_y + p_size) + m_frustum[i][C] * (p_z - p_size) + m_frustum[i][D] > 0)
+		{
 			continue;
+		}
+
 		if (m_frustum[i][A] * (p_x - p_size) + m_frustum[i][B] * (p_y - p_size) + m_frustum[i][C] * (p_z + p_size) + m_frustum[i][D] > 0)
+		{
 			continue;
+		}
+
 		if (m_frustum[i][A] * (p_x + p_size) + m_frustum[i][B] * (p_y - p_size) + m_frustum[i][C] * (p_z + p_size) + m_frustum[i][D] > 0)
+		{
 			continue;
+		}
+
 		if (m_frustum[i][A] * (p_x - p_size) + m_frustum[i][B] * (p_y + p_size) + m_frustum[i][C] * (p_z + p_size) + m_frustum[i][D] > 0)
+		{
 			continue;
+		}
+
 		if (m_frustum[i][A] * (p_x + p_size) + m_frustum[i][B] * (p_y + p_size) + m_frustum[i][C] * (p_z + p_size) + m_frustum[i][D] > 0)
+		{
 			continue;
+		}
 
 		return false;
 	}

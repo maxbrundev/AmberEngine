@@ -1,6 +1,5 @@
 #pragma once
 
-
 namespace AmberRendering::Resources
 {
 	enum class ETextureType : uint8_t

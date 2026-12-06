@@ -8,7 +8,7 @@ AmberRendering::Context::Driver::Driver(const AmberRendering::Settings::DriverSe
 {
 	InitGlew();
 
-	isActive = true;
+	m_isActive = true;
 
 	if (p_driverSettings.enableDebugCallback)
 	{
@@ -22,9 +22,11 @@ AmberRendering::Context::Driver::Driver(const AmberRendering::Settings::DriverSe
 			glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, GL_TRUE);
 		}
 	}
-	
+
 	if (p_driverSettings.enableDepthTest)
+	{
 		glEnable(GL_DEPTH_TEST);
+	}
 
 	if (p_driverSettings.enableBackFaceCulling)
 	{
@@ -38,8 +40,10 @@ AmberRendering::Context::Driver::Driver(const AmberRendering::Settings::DriverSe
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	}
 
-	if(p_driverSettings.enableMultisample)
+	if (p_driverSettings.enableMultisample)
+	{
 		glEnable(GL_MULTISAMPLE);
+	}
 }
 
 void AmberRendering::Context::Driver::SetRasterizationLinesWidth(float p_width)
@@ -102,9 +106,9 @@ void AmberRendering::Context::Driver::SetColorWriting(bool p_enable)
 	glColorMask(p_enable, p_enable, p_enable, p_enable);
 }
 
-void AmberRendering::Context::Driver::ReadPixels(uint32_t x, uint32_t y, uint32_t width, uint32_t height, AmberRendering::Settings::EPixelDataFormat format, AmberRendering::Settings::EPixelDataType type, void* data)
+void AmberRendering::Context::Driver::ReadPixels(uint32_t p_x, uint32_t p_y, uint32_t p_width, uint32_t p_height, AmberRendering::Settings::EPixelDataFormat p_format, AmberRendering::Settings::EPixelDataType p_type, void* p_data)
 {
-	glReadPixels(x, y, width, height, static_cast<GLenum>(format), static_cast<GLenum>(type), data);
+	glReadPixels(p_x, p_y, p_width, p_height, static_cast<GLenum>(p_format), static_cast<GLenum>(p_type), p_data);
 }
 
 bool AmberRendering::Context::Driver::GetBool(GLenum p_parameter)
@@ -195,24 +199,27 @@ void AmberRendering::Context::Driver::InitGlew()
 
 	if (error != GLEW_OK)
 	{
-		std::string message = "Error Init GLEW: ";
+		std::string message = "Failed to initialize GLEW: ";
 		std::string glewError = reinterpret_cast<const char*>(glewGetErrorString(error));
 
-		AB_LOG_INFO(message + glewError);
+		AB_LOG_ERROR(message + glewError);
 	}
 }
 
-void AmberRendering::Context::Driver::GLDebugMessageCallback(uint32_t source, uint32_t type, uint32_t id, uint32_t severity, int32_t length, const char* message, const void* userParam)
+void AmberRendering::Context::Driver::GLDebugMessageCallback(uint32_t p_source, uint32_t p_type, uint32_t p_id, uint32_t p_severity, int32_t p_length, const char* p_message, const void* p_userParam)
 {
-	// ignore non-significant error/warning codes
-	if (id == 131169 || id == 131185 || id == 131218 || id == 131204) return;
+	// Ignore non-significant error/warning codes.
+	if (p_id == 131169 || p_id == 131185 || p_id == 131218 || p_id == 131204)
+	{
+		return;
+	}
 
 	std::string output;
 
 	output += "OpenGL Debug Message:\n";
-	output += "Debug message (" + std::to_string(id) + "): " + message + "\n";
+	output += "Debug message (" + std::to_string(p_id) + "): " + p_message + "\n";
 
-	switch (source)
+	switch (p_source)
 	{
 	case GL_DEBUG_SOURCE_API:				output += "Source: API";				break;
 	case GL_DEBUG_SOURCE_WINDOW_SYSTEM:		output += "Source: Window System";		break;
@@ -224,7 +231,7 @@ void AmberRendering::Context::Driver::GLDebugMessageCallback(uint32_t source, ui
 
 	output += "\n";
 
-	switch (type)
+	switch (p_type)
 	{
 	case GL_DEBUG_TYPE_ERROR:               output += "Type: Error";				break;
 	case GL_DEBUG_TYPE_DEPRECATED_BEHAVIOR: output += "Type: Deprecated Behaviour"; break;
@@ -239,7 +246,7 @@ void AmberRendering::Context::Driver::GLDebugMessageCallback(uint32_t source, ui
 
 	output += "\n";
 
-	switch (severity)
+	switch (p_severity)
 	{
 	case GL_DEBUG_SEVERITY_HIGH:			output += "Severity: High";				break;
 	case GL_DEBUG_SEVERITY_MEDIUM:			output += "Severity: Medium";			break;
@@ -247,11 +254,11 @@ void AmberRendering::Context::Driver::GLDebugMessageCallback(uint32_t source, ui
 	case GL_DEBUG_SEVERITY_NOTIFICATION:	output += "Severity: Notification";		break;
 	}
 
-	switch (severity)
+	switch (p_severity)
 	{
 	case GL_DEBUG_SEVERITY_HIGH:			AB_LOG_ERROR(output);	break;
 	case GL_DEBUG_SEVERITY_MEDIUM:			AB_LOG_WARNING(output);	break;
-	case GL_DEBUG_SEVERITY_LOW:				AB_LOG_INFO(output);		break;
-	case GL_DEBUG_SEVERITY_NOTIFICATION:	AB_LOG_INFO(output);			break;
+	case GL_DEBUG_SEVERITY_LOW:				AB_LOG_INFO(output);	break;
+	case GL_DEBUG_SEVERITY_NOTIFICATION:	AB_LOG_INFO(output);	break;
 	}
 }

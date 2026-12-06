@@ -1,9 +1,7 @@
 #pragma once
 
-
-#include "AmberRendering/Context/Driver.h"
-
 #include "AmberRendering/Buffers/EAccessSpecifier.h"
+#include "AmberRendering/Context/Driver.h"
 
 namespace AmberRendering::Resources
 {

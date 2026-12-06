@@ -1,8 +1,7 @@
 #pragma once
 
-
-#include "AmberRendering/Context/Driver.h"
 #include "AmberRendering/Buffers/VertexBuffer.h"
+#include "AmberRendering/Context/Driver.h"
 
 namespace AmberRendering::Buffers
 {
@@ -21,6 +20,6 @@ namespace AmberRendering::Buffers
 
 	private:
 		GLuint m_bufferID;
-		uint32_t index;
+		uint32_t m_index;
 	};
 }

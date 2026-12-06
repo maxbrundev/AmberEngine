@@ -1,9 +1,9 @@
 #include "Amberpch.h"
 
+#include "AmberRendering/Resources/Loaders/TextureLoader.h"
+
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
-
-#include "AmberRendering/Resources/Loaders/TextureLoader.h"
 
 #include "AmberTools/Utils/String.h"
 
@@ -28,7 +28,7 @@ AmberRendering::Resources::Texture* AmberRendering::Resources::Loaders::TextureL
 
 		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, textureWidth, textureHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, dataBuffer);
 
-		if(p_generateMipmap)
+		if (p_generateMipmap)
 		{
 			glGenerateMipmap(GL_TEXTURE_2D);
 		}
@@ -99,7 +99,7 @@ AmberRendering::Resources::Texture* AmberRendering::Resources::Loaders::TextureL
 
 	glBindTexture(GL_TEXTURE_2D, 0);
 
-	return new Texture("", "", textureID, 1, 1, 32, p_firstFilter, p_secondFilter, ETextureType::DIFFUSE_MAP, p_generateMipmap);
+	return new Texture("", "", textureID, p_width, p_height, 32, p_firstFilter, p_secondFilter, ETextureType::DIFFUSE_MAP, p_generateMipmap);
 }
 
 void AmberRendering::Resources::Loaders::TextureLoader::Reload(Texture& p_texture, const std::string& p_filePath, ETextureFilteringMode p_firstFilter, ETextureFilteringMode p_secondFilter, ETextureType p_textureType, bool p_flipVertically, bool p_generateMipmap)

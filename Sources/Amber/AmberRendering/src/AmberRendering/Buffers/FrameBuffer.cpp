@@ -22,7 +22,7 @@ AmberRendering::Buffers::FrameBuffer::FrameBuffer(uint16_t p_width, uint16_t p_h
 
 AmberRendering::Buffers::FrameBuffer::~FrameBuffer()
 {
-	glDeleteBuffers(1, &m_bufferID);
+	glDeleteFramebuffers(1, &m_bufferID);
 	glDeleteTextures(1, &m_renderTexture);
 	glDeleteRenderbuffers(1, &m_depthStencilBuffer);
 }

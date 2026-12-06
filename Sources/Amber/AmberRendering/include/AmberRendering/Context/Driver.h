@@ -2,7 +2,6 @@
 
 #include <GL/glew.h>
 
-
 #include "AmberRendering/Settings/DriverSettings.h"
 #include "AmberRendering/Settings/EComparisonAlgorithm.h"
 #include "AmberRendering/Settings/ECullFace.h"
@@ -32,7 +31,7 @@ namespace AmberRendering::Context
 		void SetDepthWriting(bool p_enable);
 		void SetColorWriting(bool p_enableRed, bool p_enableGreen, bool p_enableBlue, bool p_enableAlpha);
 		void SetColorWriting(bool p_enable);
-		void ReadPixels(uint32_t x, uint32_t y, uint32_t width, uint32_t height, AmberRendering::Settings::EPixelDataFormat format, AmberRendering::Settings::EPixelDataType type, void* data);
+		void ReadPixels(uint32_t p_x, uint32_t p_y, uint32_t p_width, uint32_t p_height, AmberRendering::Settings::EPixelDataFormat p_format, AmberRendering::Settings::EPixelDataType p_type, void* p_data);
 
 		bool GetBool(GLenum p_parameter);
 		bool GetBool(GLenum p_parameter, uint32_t p_index);
@@ -46,12 +45,12 @@ namespace AmberRendering::Context
 		int64_t GetInt64(GLenum p_parameter, uint32_t p_index);
 		std::string GetString(GLenum p_parameter);
 		std::string GetString(GLenum p_parameter, uint32_t p_index);
-		
-	private:
-		void InitGlew();
-		static void __stdcall GLDebugMessageCallback(uint32_t source, uint32_t type, uint32_t id, uint32_t severity, int32_t length, const char* message, const void* userParam);
 
 	private:
-		bool isActive;
+		void InitGlew();
+		static void __stdcall GLDebugMessageCallback(uint32_t p_source, uint32_t p_type, uint32_t p_id, uint32_t p_severity, int32_t p_length, const char* p_message, const void* p_userParam);
+
+	private:
+		bool m_isActive;
 	};
 }

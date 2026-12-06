@@ -1,6 +1,5 @@
 #pragma once
 
-
 namespace AmberRendering::Data
 {
 	struct Color
@@ -40,4 +39,4 @@ namespace AmberRendering::Data
 
 		static Color Mix(const Color& p_color1, const Color& p_color2, float p_alpha);
 	};
-} 
+}

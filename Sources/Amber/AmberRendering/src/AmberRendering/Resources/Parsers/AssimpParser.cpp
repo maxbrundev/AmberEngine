@@ -2,9 +2,8 @@
 
 #include "AmberRendering/Resources/Parsers/AssimpParser.h"
 
-#include "AmberRendering/Resources/Mesh.h"
 #include "AmberRendering/Resources/Loaders/TextureLoader.h"
-
+#include "AmberRendering/Resources/Mesh.h"
 
 bool AmberRendering::Resources::Parsers::AssimpParser::LoadModel(const std::string& p_filePath, std::vector<Mesh*>& p_meshes, std::vector<std::string>& p_materials, EModelParserFlags p_parserFlags)
 {
@@ -81,7 +80,7 @@ void AmberRendering::Resources::Parsers::AssimpParser::ProcessMesh(const aiMatri
 
 	for (uint32_t faceID = 0; faceID < p_mesh->mNumFaces; faceID++)
 	{
-		const auto& face = p_mesh->mFaces[faceID];
+		const aiFace& face = p_mesh->mFaces[faceID];
 
 		p_outIndices.insert(p_outIndices.end(), { face.mIndices[0], face.mIndices[1], face.mIndices[2] });
 	}

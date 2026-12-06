@@ -5,6 +5,7 @@
 AmberRendering::Entities::Camera::Camera() :
 m_clearColor(0.1f, 0.1f, 0.1f),
 m_fov(60.0f),
+m_size(5.0f),
 m_near(0.1f),
 m_far(100.0f),
 m_projectionMode(Settings::EProjectionMode::PERSPECTIVE),
@@ -122,14 +123,14 @@ const glm::vec3& AmberRendering::Entities::Camera::GetClearColor() const
 
 void AmberRendering::Entities::Camera::ComputeViewMatrix(const glm::vec3& p_position, const glm::quat& p_rotation)
 {
-	const auto& up = p_rotation * glm::vec3(0.0f, 1.0f, 0.0f);
-	const auto& forward = p_rotation * glm::vec3(0.0f, 0.0f, 1.0f);
+	const glm::vec3 up = p_rotation * glm::vec3(0.0f, 1.0f, 0.0f);
+	const glm::vec3 forward = p_rotation * glm::vec3(0.0f, 0.0f, 1.0f);
 	m_viewMatrix = glm::lookAt(p_position, p_position + forward, up);
 }
 
 void AmberRendering::Entities::Camera::ComputeProjectionMatrix(uint16_t p_windowWidth, uint16_t p_windowHeight)
 {
-	const auto ratio = p_windowWidth / static_cast<float>(p_windowHeight);
+	const float ratio = p_windowWidth / static_cast<float>(p_windowHeight);
 
 	switch (m_projectionMode)
 	{
@@ -138,11 +139,11 @@ void AmberRendering::Entities::Camera::ComputeProjectionMatrix(uint16_t p_window
 		break;
 	case Settings::EProjectionMode::ORTHOGRAPHIC:
 		{
-			const auto right = m_size * ratio;
-			const auto left = -right;
+			const float right = m_size * ratio;
+			const float left = -right;
 
-			const auto top = m_size;
-			const auto bottom = -top;
+			const float top = m_size;
+			const float bottom = -top;
 			m_projectionMatrix = glm::ortho(left, right, bottom, top, m_near, m_far);
 		}
 		break;

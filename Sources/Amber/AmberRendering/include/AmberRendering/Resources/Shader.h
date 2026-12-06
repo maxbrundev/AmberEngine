@@ -1,9 +1,12 @@
 #pragma once
 
+#include <functional>
+#include <map>
+#include <string>
+#include <string_view>
+#include <vector>
 
 #include <glm/glm.hpp>
-#include <vector>
-#include <unordered_map>
 
 #include "AmberRendering/Resources/UniformInfo.h"
 
@@ -55,6 +58,6 @@ namespace AmberRendering::Resources
 		std::vector<UniformInfo> Uniforms;
 
 	private:
-		std::unordered_map<std::string_view, uint32_t> m_uniformLocationCache;
+		std::map<std::string, uint32_t, std::less<>> m_uniformLocationCache;
 	};
 }

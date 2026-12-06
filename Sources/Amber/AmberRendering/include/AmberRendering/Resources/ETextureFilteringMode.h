@@ -1,6 +1,5 @@
 #pragma once
 
-
 namespace AmberRendering::Resources
 {
 	enum class ETextureFilteringMode : uint16_t

@@ -4,13 +4,14 @@
 
 #include "AmberTools/Eventing/Event.h"
 
-AmberRendering::Resources::Model::Model(const std::string& p_filePath) : Path(p_filePath)
+AmberRendering::Resources::Model::Model(const std::string& p_filePath) :
+Path(p_filePath)
 {
 }
 
 AmberRendering::Resources::Model::~Model()
 {
-	for (auto& mesh : m_meshes)
+	for (Mesh*& mesh : m_meshes)
 	{
 		delete mesh;
 		mesh = nullptr;
@@ -53,9 +54,9 @@ void AmberRendering::Resources::Model::ComputeBoundingSphere()
 			float maxY = std::numeric_limits<float>::lowest();
 			float maxZ = std::numeric_limits<float>::lowest();
 
-			for (const auto& mesh : m_meshes)
+			for (const Mesh* mesh : m_meshes)
 			{
-				const auto& boundingSphere = mesh->GetBoundingSphere();
+				const Geometry::BoundingSphere& boundingSphere = mesh->GetBoundingSphere();
 				minX = std::min(minX, boundingSphere.Position.x - boundingSphere.Radius);
 				minY = std::min(minY, boundingSphere.Position.y - boundingSphere.Radius);
 				minZ = std::min(minZ, boundingSphere.Position.z - boundingSphere.Radius);

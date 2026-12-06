@@ -1,6 +1,5 @@
 #pragma once
 
-
 #include "AmberRendering/Resources/Model.h"
 #include "AmberRendering/Resources/Parsers/AssimpParser.h"
 

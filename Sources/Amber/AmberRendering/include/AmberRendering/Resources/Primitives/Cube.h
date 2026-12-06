@@ -1,6 +1,5 @@
 #pragma once
 
-
 namespace AmberRendering::Resources::Primitives
 {
 	struct Vertex
@@ -33,7 +32,7 @@ namespace AmberRendering::Resources::Primitives
 		static void InitCubeTextureCoordinates();
 		static void InitCubeNormals();
 		static void InitCubeVertices();
-		static void CreateTriangle(uint8_t pos1, uint8_t pos2, uint8_t pos3, uint8_t text1, uint8_t text2, uint8_t text3, uint8_t p_normals);
+		static void CreateTriangle(uint8_t p_pos1, uint8_t p_pos2, uint8_t p_pos3, uint8_t p_text1, uint8_t p_text2, uint8_t p_text3, uint8_t p_normals);
 
 		static std::vector<Vertex>& GetVertices();
 	};

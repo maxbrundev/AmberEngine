@@ -5,7 +5,6 @@
 #include <glm/glm.hpp>
 
 #include "AmberMaths/Transform.h"
-
 #include "AmberRendering/Geometry/BoundingSphere.h"
 
 namespace AmberRendering::Data

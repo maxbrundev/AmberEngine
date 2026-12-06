@@ -61,7 +61,7 @@ void AmberRendering::Resources::Mesh::ComputeBoundingSphere(const std::vector<Am
 		float maxY = std::numeric_limits<float>::lowest();
 		float maxZ = std::numeric_limits<float>::lowest();
 
-		for (const auto& vertex : p_vertices)
+		for (const Geometry::Vertex& vertex : p_vertices)
 		{
 			minX = std::min(minX, vertex.Position[0]);
 			minY = std::min(minY, vertex.Position[1]);
@@ -74,7 +74,7 @@ void AmberRendering::Resources::Mesh::ComputeBoundingSphere(const std::vector<Am
 
 		m_boundingSphere.Position = glm::vec3{ minX + maxX, minY + maxY, minZ + maxZ } / 2.0f;
 
-		for (const auto& vertex : p_vertices)
+		for (const Geometry::Vertex& vertex : p_vertices)
 		{
 			const glm::vec3 position{ vertex.Position[0], vertex.Position[1], vertex.Position[2] };
 			m_boundingSphere.Radius = std::max(m_boundingSphere.Radius, glm::distance(m_boundingSphere.Position, position));
@@ -86,7 +86,7 @@ void AmberRendering::Resources::Mesh::InitBuffers(const std::vector<AmberRenderi
 {
 	std::vector<float> vertexData;
 
-	for (const auto& vertex : p_vertices)
+	for (const Geometry::Vertex& vertex : p_vertices)
 	{
 		vertexData.push_back(vertex.Position[0]);
 		vertexData.push_back(vertex.Position[1]);
@@ -109,10 +109,10 @@ void AmberRendering::Resources::Mesh::InitBuffers(const std::vector<AmberRenderi
 	}
 
 	constexpr uint64_t vertexSize = sizeof(AmberRendering::Geometry::Vertex);
-	
+
 	m_vertexBuffer = std::make_unique<AmberRendering::Buffers::VertexBuffer>(vertexData.data(), vertexData.size());
 	m_indexBuffer = std::make_unique<AmberRendering::Buffers::IndexBuffer>(p_indices.data(), p_indices.size());
-	
+
 	m_vertexArray.BindAttribPointer(3, GL_FLOAT, GL_FALSE, vertexSize, nullptr);
 	m_vertexArray.BindAttribPointer(2, GL_FLOAT, GL_FALSE, vertexSize, reinterpret_cast<GLvoid*>(sizeof(float) * 3));
 	m_vertexArray.BindAttribPointer(3, GL_FLOAT, GL_FALSE, vertexSize, reinterpret_cast<GLvoid*>(sizeof(float) * 5));

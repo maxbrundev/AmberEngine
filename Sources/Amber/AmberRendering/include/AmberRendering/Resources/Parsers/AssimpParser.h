@@ -1,13 +1,11 @@
 #pragma once
 
-
 #include <assimp/scene.h>
 
-#include "EModelParserFlags.h"
 #include "AmberRendering/Geometry/Vertex.h"
-
 #include "AmberRendering/Resources/Model.h"
 #include "AmberRendering/Resources/Texture.h"
+#include "EModelParserFlags.h"
 
 namespace AmberRendering::Resources::Parsers
 {

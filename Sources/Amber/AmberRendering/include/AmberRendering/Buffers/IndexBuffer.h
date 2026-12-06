@@ -1,6 +1,5 @@
 #pragma once
 
-
 #include "AmberRendering/Context/Driver.h"
 
 namespace AmberRendering::Buffers

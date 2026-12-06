@@ -1,12 +1,10 @@
 #pragma once
 
-
-#include "AmberRendering/Geometry/BoundingSphere.h"
-#include "AmberRendering/Geometry/Vertex.h"
-
+#include "AmberRendering/Buffers/IndexBuffer.h"
 #include "AmberRendering/Buffers/VertexArray.h"
 #include "AmberRendering/Buffers/VertexBuffer.h"
-#include "AmberRendering/Buffers/IndexBuffer.h"
+#include "AmberRendering/Geometry/BoundingSphere.h"
+#include "AmberRendering/Geometry/Vertex.h"
 #include "AmberRendering/Resources/IMesh.h"
 
 namespace AmberRendering::Resources

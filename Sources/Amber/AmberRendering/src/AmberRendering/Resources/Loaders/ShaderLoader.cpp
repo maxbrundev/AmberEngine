@@ -22,9 +22,9 @@ AmberRendering::Resources::Shader* AmberRendering::Resources::Loaders::ShaderLoa
 	return shader;
 }
 
-AmberRendering::Resources::Shader* AmberRendering::Resources::Loaders::ShaderLoader::CreateFromSource(const std::string& p_vertexShader, const std::string& p_fragmentShader)
+AmberRendering::Resources::Shader* AmberRendering::Resources::Loaders::ShaderLoader::CreateFromSource(const std::string& p_vertexShader, const std::string& p_fragmentShader, const std::string& p_name)
 {
-	__FILE_TRACE = AmberTools::Utils::String::ExtractDirectoryFromPath(p_vertexShader) + "/" + AmberTools::Utils::String::ExtractDirectoryFromPath(p_fragmentShader);
+	__FILE_TRACE = p_name;
 
 	const uint32_t programID = CreateShader(p_vertexShader, p_fragmentShader);
 
@@ -41,14 +41,11 @@ void AmberRendering::Resources::Loaders::ShaderLoader::Recompile(Shader& p_shade
 
 	const std::pair<std::string, std::string> source = ParseShader(p_filePath);
 
-	/* Create the new program */
-
 	if (const uint32_t newProgramID = CreateShader(source.first, source.second))
 	{
-		/* Deletes the previous program */
 		glDeleteProgram(p_shader.ID);
 
-		/* Store the new program in the shader (const data member, written by its loader only) */
+		// The ID is a const data member, only written by its loader.
 		const_cast<uint32_t&>(p_shader.ID) = newProgramID;
 
 		p_shader.QueryUniforms();
@@ -57,7 +54,7 @@ void AmberRendering::Resources::Loaders::ShaderLoader::Recompile(Shader& p_shade
 	}
 	else
 	{
-		AB_LOG_ERROR("[COMPILE] \"" + __FILE_TRACE + "\": Failed! Previous shader version keept");
+		AB_LOG_ERROR("[COMPILE] \"" + __FILE_TRACE + "\": Failed! Previous shader version kept");
 	}
 }
 
@@ -115,14 +112,14 @@ std::pair<std::string, std::string> AmberRendering::Resources::Loaders::ShaderLo
 				shaderType = ShaderType::FRAGMENT;
 			}
 		}
-		else
+		else if (shaderType != ShaderType::NONE)
 		{
 			stringStream[static_cast<int>(shaderType)] << currentLine << '\n';
 		}
 	}
 
-	return 
-	{ 
+	return
+	{
 		stringStream[static_cast<int>(ShaderType::VERTEX)].str(),
 		stringStream[static_cast<int>(ShaderType::FRAGMENT)].str()
 	};
@@ -142,7 +139,7 @@ std::string AmberRendering::Resources::Loaders::ShaderLoader::Parse(const std::s
 	return stringstream.str();
 }
 
-uint32_t AmberRendering::Resources::Loaders::ShaderLoader::CreateShader(const std::string &p_vertexSources, const std::string& p_fragmentSources)
+uint32_t AmberRendering::Resources::Loaders::ShaderLoader::CreateShader(const std::string& p_vertexSources, const std::string& p_fragmentSources)
 {
 	const uint32_t program = glCreateProgram();
 
@@ -167,13 +164,13 @@ uint32_t AmberRendering::Resources::Loaders::ShaderLoader::CreateShader(const st
 
 		std::cout << "[LINK] \"" + __FILE_TRACE + "\":\n" + errorLog << std::endl;
 
-		glDeleteProgram(program);
-
 		glDetachShader(program, vs);
 		glDetachShader(program, fs);
 
 		glDeleteShader(vs);
 		glDeleteShader(fs);
+
+		glDeleteProgram(program);
 
 		return 0;
 	}

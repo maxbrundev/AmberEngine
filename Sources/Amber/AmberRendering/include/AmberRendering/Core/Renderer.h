@@ -1,8 +1,6 @@
 #pragma once
 
-
 #include "AmberRendering/Context/Driver.h"
-
 #include "AmberRendering/Data/Frustum.h"
 #include "AmberRendering/Resources/IMesh.h"
 #include "AmberRendering/Settings/ECullingOptions.h"
@@ -37,10 +35,10 @@ namespace AmberRendering::Core
 		Renderer(AmberRendering::Context::Driver& p_driver);
 		~Renderer() = default;
 
-		Renderer(const Renderer& other)            = delete;
-		Renderer(Renderer&& other)                 = delete;
-		Renderer& operator=(const Renderer& other) = delete;
-		Renderer& operator=(Renderer&& other)      = delete;
+		Renderer(const Renderer& p_other)            = delete;
+		Renderer(Renderer&& p_other)                 = delete;
+		Renderer& operator=(const Renderer& p_other) = delete;
+		Renderer& operator=(Renderer&& p_other)      = delete;
 
 		void SetClearColor(float p_red, float p_green, float p_blue, float p_alpha = 1.0f) const;
 		void Clear(bool p_colorBuffer = true, bool p_depthBuffer = true, bool p_stencilBuffer = true) const;

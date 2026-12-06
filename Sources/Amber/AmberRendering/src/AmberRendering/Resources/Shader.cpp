@@ -7,7 +7,9 @@
 #include "AmberRendering/Resources/EUniformType.h"
 #include "AmberRendering/Resources/Texture.h"
 
-AmberRendering::Resources::Shader::Shader(std::string p_filePath, uint32_t p_id) : ID(p_id), Path(std::move(p_filePath))
+AmberRendering::Resources::Shader::Shader(std::string p_filePath, uint32_t p_id) :
+ID(p_id),
+Path(std::move(p_filePath))
 {
 	QueryUniforms();
 }
@@ -60,7 +62,7 @@ void AmberRendering::Resources::Shader::QueryUniforms()
 					uniformName,
 					GetUniformLocation(nameData.data()),
 					defaultValue
-					});
+				});
 			}
 		}
 	}
@@ -168,7 +170,9 @@ const AmberRendering::Resources::UniformInfo* AmberRendering::Resources::Shader:
 	const auto result = std::find_if(Uniforms.begin(), Uniforms.end(), predicate);
 
 	if (result != Uniforms.end())
+	{
 		return &*result;
+	}
 
 	return nullptr;
 }
@@ -180,14 +184,19 @@ bool AmberRendering::Resources::Shader::IsEngineUBOUniform(const std::string& p_
 
 uint32_t AmberRendering::Resources::Shader::GetUniformLocation(const std::string_view p_name)
 {
-	if (m_uniformLocationCache.find(p_name) != m_uniformLocationCache.end())
-		return m_uniformLocationCache[p_name];
+	if (const auto found = m_uniformLocationCache.find(p_name); found != m_uniformLocationCache.end())
+	{
+		return found->second;
+	}
 
-	const int32_t location = glGetUniformLocation(ID, static_cast<std::string>(p_name).c_str());
+	const std::string name(p_name);
+	const int32_t location = glGetUniformLocation(ID, name.c_str());
 	if (location == -1)
-		std::cout << "warning uniform doesn't exist" << std::endl;
+	{
+		std::cout << "Warning: uniform doesn't exist" << std::endl;
+	}
 
-	m_uniformLocationCache[p_name] = location;
+	m_uniformLocationCache.emplace(name, location);
 
 	return location;
 }
