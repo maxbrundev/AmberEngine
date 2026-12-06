@@ -3,7 +3,7 @@
 #include "AmberEditor/Panels/HelpWindow.h"
 
 #include "AmberUI/Widgets/Column.h"
-#include "AmberUI/Widgets/GroupCollapsable.h"
+#include "AmberUI/Widgets/GroupCollapsible.h"
 #include "AmberUI/Widgets/Text.h"
 
 AmberEditor::Panels::HelpWindow::HelpWindow
@@ -14,7 +14,7 @@ AmberEditor::Panels::HelpWindow::HelpWindow
 ) :
 APanelWindow(p_title, p_opened, p_panelSettings)
 {
-	auto& cameraControls = CreateWidget<AmberUI::Widgets::GroupCollapsable>("Camera");
+	auto& cameraControls = CreateWidget<AmberUI::Widgets::GroupCollapsible>("Camera");
 
 	auto& cameraColumns = cameraControls.CreateWidget<AmberUI::Widgets::Columns<2>>();
 	cameraColumns.Widths[0] = 75;
@@ -49,7 +49,7 @@ APanelWindow(p_title, p_opened, p_panelSettings)
 	cameraColumns.CreateWidget<AmberUI::Widgets::Text>("Orbit:");
 	cameraColumns.CreateWidget<AmberUI::Widgets::Text>("[ARROWS] / [PAGE_UP] / [PAGE_DOWN]");
 
-	auto& gizmoControls = CreateWidget<AmberUI::Widgets::GroupCollapsable>("Gizmo");
+	auto& gizmoControls = CreateWidget<AmberUI::Widgets::GroupCollapsible>("Gizmo");
 
 	auto& gizmoColumns = gizmoControls.CreateWidget<AmberUI::Widgets::Columns<2>>();
 	gizmoColumns.Widths[0] = 75;

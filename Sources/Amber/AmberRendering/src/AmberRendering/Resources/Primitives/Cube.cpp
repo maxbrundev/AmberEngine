@@ -2,17 +2,17 @@
 
 #include "AmberRendering/Resources/Primitives/Cube.h"
 
-std::vector<AmberRendering::Resources::Primitives::Vertex> AmberRendering::Resources::Primitives::Cube::m_vertices;
-glm::vec3 AmberRendering::Resources::Primitives::Cube::m_positions[8];
-glm::vec3 AmberRendering::Resources::Primitives::Cube::m_normals[6];
-glm::vec2 AmberRendering::Resources::Primitives::Cube::m_textureCoordinates[4];
-bool AmberRendering::Resources::Primitives::Cube::m_initialized = false;
+std::vector<AmberRendering::Resources::Primitives::Vertex> AmberRendering::Resources::Primitives::Cube::VERTICES;
+glm::vec3 AmberRendering::Resources::Primitives::Cube::POSITIONS[8];
+glm::vec3 AmberRendering::Resources::Primitives::Cube::NORMALS[6];
+glm::vec2 AmberRendering::Resources::Primitives::Cube::TEXTURE_COORDINATES[4];
+bool AmberRendering::Resources::Primitives::Cube::INITIALIZED = false;
 
 void AmberRendering::Resources::Primitives::Cube::Setup()
 {
-	if (!m_initialized)
+	if (!INITIALIZED)
 	{
-		m_initialized = true;
+		INITIALIZED = true;
 		InitCubePositions();
 		InitCubeNormals();
 		InitCubeTextureCoordinates();
@@ -22,32 +22,32 @@ void AmberRendering::Resources::Primitives::Cube::Setup()
 
 void AmberRendering::Resources::Primitives::Cube::InitCubePositions()
 {
-	m_positions[0] = glm::vec3(-0.5, +0.5, -0.5);
-	m_positions[1] = glm::vec3(-0.5, +0.5, +0.5);
-	m_positions[2] = glm::vec3(+0.5, +0.5, +0.5);
-	m_positions[3] = glm::vec3(+0.5, +0.5, -0.5);
-	m_positions[4] = glm::vec3(-0.5, -0.5, -0.5);
-	m_positions[5] = glm::vec3(-0.5, -0.5, +0.5);
-	m_positions[6] = glm::vec3(+0.5, -0.5, +0.5);
-	m_positions[7] = glm::vec3(+0.5, -0.5, -0.5);
+	POSITIONS[0] = glm::vec3(-0.5, +0.5, -0.5);
+	POSITIONS[1] = glm::vec3(-0.5, +0.5, +0.5);
+	POSITIONS[2] = glm::vec3(+0.5, +0.5, +0.5);
+	POSITIONS[3] = glm::vec3(+0.5, +0.5, -0.5);
+	POSITIONS[4] = glm::vec3(-0.5, -0.5, -0.5);
+	POSITIONS[5] = glm::vec3(-0.5, -0.5, +0.5);
+	POSITIONS[6] = glm::vec3(+0.5, -0.5, +0.5);
+	POSITIONS[7] = glm::vec3(+0.5, -0.5, -0.5);
 }
 
 void AmberRendering::Resources::Primitives::Cube::InitCubeTextureCoordinates()
 {
-	m_textureCoordinates[0] = glm::vec2(0, 0);
-	m_textureCoordinates[1] = glm::vec2(0, 1);
-	m_textureCoordinates[2] = glm::vec2(1, 0);
-	m_textureCoordinates[3] = glm::vec2(1, 1);
+	TEXTURE_COORDINATES[0] = glm::vec2(0, 0);
+	TEXTURE_COORDINATES[1] = glm::vec2(0, 1);
+	TEXTURE_COORDINATES[2] = glm::vec2(1, 0);
+	TEXTURE_COORDINATES[3] = glm::vec2(1, 1);
 }
 
 void AmberRendering::Resources::Primitives::Cube::InitCubeNormals()
 {
-	m_normals[0] = glm::vec3(-1, 0, 0);
-	m_normals[1] = glm::vec3(1, 0, 0);
-	m_normals[2] = glm::vec3(0, -1, 0);
-	m_normals[3] = glm::vec3(0, 1, 0);
-	m_normals[4] = glm::vec3(0, 0, -1);
-	m_normals[5] = glm::vec3(0, 0, 1);
+	NORMALS[0] = glm::vec3(-1, 0, 0);
+	NORMALS[1] = glm::vec3(1, 0, 0);
+	NORMALS[2] = glm::vec3(0, -1, 0);
+	NORMALS[3] = glm::vec3(0, 1, 0);
+	NORMALS[4] = glm::vec3(0, 0, -1);
+	NORMALS[5] = glm::vec3(0, 0, 1);
 }
 
 void AmberRendering::Resources::Primitives::Cube::InitCubeVertices()
@@ -73,12 +73,12 @@ void AmberRendering::Resources::Primitives::Cube::InitCubeVertices()
 
 void AmberRendering::Resources::Primitives::Cube::CreateTriangle(uint8_t p_pos1, uint8_t p_pos2, uint8_t p_pos3, uint8_t p_text1, uint8_t p_text2, uint8_t p_text3, uint8_t p_normals)
 {
-	m_vertices.emplace_back(m_positions[p_pos1], m_textureCoordinates[p_text1], m_normals[p_normals]);
-	m_vertices.emplace_back(m_positions[p_pos2], m_textureCoordinates[p_text2], m_normals[p_normals]);
-	m_vertices.emplace_back(m_positions[p_pos3], m_textureCoordinates[p_text3], m_normals[p_normals]);
+	VERTICES.emplace_back(POSITIONS[p_pos1], TEXTURE_COORDINATES[p_text1], NORMALS[p_normals]);
+	VERTICES.emplace_back(POSITIONS[p_pos2], TEXTURE_COORDINATES[p_text2], NORMALS[p_normals]);
+	VERTICES.emplace_back(POSITIONS[p_pos3], TEXTURE_COORDINATES[p_text3], NORMALS[p_normals]);
 }
 
 std::vector<AmberRendering::Resources::Primitives::Vertex>& AmberRendering::Resources::Primitives::Cube::GetVertices()
 {
-	return m_vertices;
+	return VERTICES;
 }

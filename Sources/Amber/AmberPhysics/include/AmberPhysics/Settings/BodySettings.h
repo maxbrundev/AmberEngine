@@ -6,13 +6,13 @@ namespace AmberPhysics::Settings
 {
 	struct BodySettings
 	{
-		btVector3 linearVelocity = { 0.0f, 0.0f, 0.0f };
-		btVector3 angularVelocity = { 0.0f, 0.0f, 0.0f };
-		btVector3 linearFactor = { 1, 1, 1 };
-		btVector3 angularFactor = { 1, 1, 1 };
-		float restitution = 0.0f;
-		float friction = 0.5f;
-		bool isTrigger = false;
-		bool isKinematic = false;
+		btVector3 LinearVelocity = { 0.0f, 0.0f, 0.0f };
+		btVector3 AngularVelocity = { 0.0f, 0.0f, 0.0f };
+		btVector3 LinearFactor = { 1, 1, 1 };
+		btVector3 AngularFactor = { 1, 1, 1 };
+		float Restitution = 0.0f;
+		float Friction = 0.5f;
+		bool IsTrigger = false;
+		bool IsKinematic = false;
 	};
 }

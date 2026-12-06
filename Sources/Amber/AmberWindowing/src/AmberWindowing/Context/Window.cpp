@@ -2,21 +2,21 @@
 
 #include "AmberWindowing/Context/Window.h"
 
-AmberTools::Eventing::Event<bool> AmberWindowing::Context::Window::CloseEvent;
+AmberTools::Eventing::Event<bool> AmberWindowing::Context::Window::CLOSE_EVENT;
 
 std::unordered_map<GLFWwindow*, AmberWindowing::Context::Window*> AmberWindowing::Context::Window::WINDOWS_MAP;
 
 AmberWindowing::Context::Window::Window(AmberWindowing::Context::Device& p_device, const AmberWindowing::Settings::WindowSettings& p_windowSettings) :
 m_glfwWindow(nullptr),
 m_device(p_device),
-m_title(p_windowSettings.title),
-m_size{ p_windowSettings.width, p_windowSettings.height },
-m_fullscreen(p_windowSettings.fullScreen)
+m_title(p_windowSettings.Title),
+m_size{ p_windowSettings.Width, p_windowSettings.Height },
+m_fullscreen(p_windowSettings.FullScreen)
 {
-	glfwWindowHint(GLFW_RESIZABLE, p_windowSettings.resizable);
-	glfwWindowHint(GLFW_SAMPLES, p_windowSettings.samples);
-	glfwWindowHint(GLFW_DECORATED, p_windowSettings.decorated);
-	glfwWindowHint(GLFW_MAXIMIZED, p_windowSettings.fullScreen);
+	glfwWindowHint(GLFW_RESIZABLE, p_windowSettings.Resizable);
+	glfwWindowHint(GLFW_SAMPLES, p_windowSettings.Samples);
+	glfwWindowHint(GLFW_DECORATED, p_windowSettings.Decorated);
+	glfwWindowHint(GLFW_MAXIMIZED, p_windowSettings.FullScreen);
 
 	CreateGlfwWindow();
 
@@ -29,9 +29,9 @@ m_fullscreen(p_windowSettings.fullScreen)
 
 	SetCursorMode(ECursorMode::NORMAL);
 
-	m_device.SetVsync(p_windowSettings.vsync);
+	m_device.SetVsync(p_windowSettings.Vsync);
 
-	CloseEvent.AddListener(std::bind(&Window::SetShouldClose, this, std::placeholders::_1));
+	CLOSE_EVENT.AddListener(std::bind(&Window::SetShouldClose, this, std::placeholders::_1));
 	ResizeEvent.AddListener(std::bind(&Window::OnResizeWindow, this, std::placeholders::_1, std::placeholders::_2));
 	FrameBufferResizeEvent.AddListener(std::bind(&Window::OnResizeFramebuffer, this, std::placeholders::_1, std::placeholders::_2));
 }
@@ -151,7 +151,7 @@ bool AmberWindowing::Context::Window::IsActive() const
 	return !glfwWindowShouldClose(m_glfwWindow);
 }
 
-bool AmberWindowing::Context::Window::isFullscreen() const
+bool AmberWindowing::Context::Window::IsFullscreen() const
 {
 	return m_fullscreen;
 }

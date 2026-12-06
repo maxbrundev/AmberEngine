@@ -43,7 +43,7 @@ void AmberCore::Helpers::GUIDrawer::CreateSectionTitle(AmberUI::WidgetContainer&
 {
 	p_root.CreateWidget<AmberUI::Widgets::Separator>();
 	p_root.CreateWidget<AmberUI::Widgets::Separator>();
-	p_root.CreateWidget<AmberUI::Widgets::TextColored>(p_title, AmberRendering::Data::Color::White);
+	p_root.CreateWidget<AmberUI::Widgets::TextColored>(p_title, AmberRendering::Data::Color::WHITE);
 	p_root.CreateWidget<AmberUI::Widgets::Text>("");
 }
 
@@ -185,7 +185,7 @@ AmberUI::Widgets::Image& AmberCore::Helpers::GUIDrawer::DrawTexture(AmberUI::Wid
 			{
 				p_data = resource;
 
-				image.TextureID.id = resource->ID;
+				image.TextureID.ID = resource->ID;
 
 				if (p_updateNotifier)
 				{
@@ -203,7 +203,7 @@ AmberUI::Widgets::Image& AmberCore::Helpers::GUIDrawer::DrawTexture(AmberUI::Wid
 	{
 		p_data = nullptr;
 
-		image.TextureID.id = (S_EMPTY_TEXTURE ? S_EMPTY_TEXTURE->ID : 0);
+		image.TextureID.ID = (S_EMPTY_TEXTURE ? S_EMPTY_TEXTURE->ID : 0);
 
 		if (p_updateNotifier)
 		{
@@ -264,7 +264,7 @@ AmberUI::Widgets::Text& AmberCore::Helpers::GUIDrawer::DrawMaterial(AmberUI::Wid
 {
 	CreateTitle(p_root, p_name);
 
-	std::string displayedText = (p_data ? p_data->path : std::string("Empty"));
+	std::string displayedText = (p_data ? p_data->Path : std::string("Empty"));
 	auto& group = p_root.CreateWidget<AmberUI::Widgets::Group>();
 
 	auto& pathText = group.CreateWidget<AmberUI::Widgets::Text>(displayedText);

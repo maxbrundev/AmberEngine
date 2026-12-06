@@ -8,7 +8,7 @@ m_window(p_window)
 	m_defaultHorizontalAlignment = AmberUI::EHorizontalAlignment::RIGHT;
 	m_defaultPosition = { static_cast<float>(m_window.GetSize().first) - 10.0f, 10.0f };
 
-	m_text = &CreateWidget<AmberUI::Widgets::TextColored>("999 FPS", AmberRendering::Data::Color::Yellow);
+	m_text = &CreateWidget<AmberUI::Widgets::TextColored>("999 FPS", AmberRendering::Data::Color::YELLOW);
 }
 
 void AmberGame::Utils::FPSCounter::Update(float p_deltaTime)

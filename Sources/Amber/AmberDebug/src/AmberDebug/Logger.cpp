@@ -4,7 +4,7 @@
 
 #include "AmberTools/Time/Date.h"
 
-AmberTools::Eventing::Event<const AmberDebug::LogData&> AmberDebug::Logger::LogEvent;
+AmberTools::Eventing::Event<const AmberDebug::LogData&> AmberDebug::Logger::LOG_EVENT;
 
 std::map<std::string, AmberDebug::ConsoleHandler> AmberDebug::Logger::CONSOLE_HANDLER_MAP;
 std::map<std::string, AmberDebug::FileHandler> AmberDebug::Logger::FILE_HANDLER_MAP;
@@ -34,7 +34,7 @@ void AmberDebug::Logger::Log(const std::string& p_message, ELogLevel p_logLevel,
 		break;
 	}
 
-	LogEvent.Invoke(logData);
+	LOG_EVENT.Invoke(logData);
 }
 
 AmberDebug::ConsoleHandler& AmberDebug::Logger::CreateConsoleHandler(std::string p_id)

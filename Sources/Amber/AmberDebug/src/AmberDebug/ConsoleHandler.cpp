@@ -9,7 +9,7 @@
 
 void AmberDebug::ConsoleHandler::Log(const LogData& p_logData)
 {
-	switch (p_logData.logLevel)
+	switch (p_logData.LogLevel)
 	{
 	case ELogLevel::LOG_DEFAULT:
 		std::cout << COLOR_WHITE;
@@ -25,9 +25,9 @@ void AmberDebug::ConsoleHandler::Log(const LogData& p_logData)
 		break;
 	}
 
-	std::ostream& output = p_logData.logLevel == ELogLevel::LOG_ERROR ? std::cerr : std::cout;
+	std::ostream& output = p_logData.LogLevel == ELogLevel::LOG_ERROR ? std::cerr : std::cout;
 
-	output << GetLogHeader(p_logData.logLevel) << p_logData.date << " " << p_logData.message << std::endl;
+	output << GetLogHeader(p_logData.LogLevel) << p_logData.Date << " " << p_logData.Message << std::endl;
 
 	std::cout << COLOR_DEFAULT;
 }

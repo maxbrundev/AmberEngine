@@ -26,7 +26,7 @@ void AmberDebug::FileHandler::Log(const LogData& p_logData)
 
 	if (OUTPUT_FILE.is_open())
 	{
-		OUTPUT_FILE << GetLogHeader(p_logData.logLevel) << p_logData.date << " " << p_logData.message << std::endl;
+		OUTPUT_FILE << GetLogHeader(p_logData.LogLevel) << p_logData.Date << " " << p_logData.Message << std::endl;
 	}
 	else
 	{

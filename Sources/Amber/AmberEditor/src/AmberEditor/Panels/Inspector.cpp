@@ -22,7 +22,7 @@
 #include "AmberUI/Widgets/Button.h"
 #include "AmberUI/Widgets/Column.h"
 #include "AmberUI/Widgets/ComboBox.h"
-#include "AmberUI/Widgets/GroupCollapsable.h"
+#include "AmberUI/Widgets/GroupCollapsible.h"
 #include "AmberUI/Widgets/InputText.h"
 #include "AmberUI/Widgets/Separator.h"
 
@@ -88,7 +88,7 @@ m_targetActor(nullptr)
 
 		auto& addComponentButton = m_inspectorHeader->CreateWidget<AmberUI::Widgets::Button>("Add Component", glm::vec2{ 100.f, 0 });
 		addComponentButton.IdleBackgroundColor = AmberRendering::Data::Color{ 0.7f, 0.5f, 0.f };
-		addComponentButton.TextColor = AmberRendering::Data::Color::White;
+		addComponentButton.TextColor = AmberRendering::Data::Color::WHITE;
 		addComponentButton.ClickedEvent += [&componentSelectorWidget, this]
 		{
 			switch (componentSelectorWidget.CurrentChoice)
@@ -153,7 +153,7 @@ m_targetActor(nullptr)
 
 		auto& addScriptButton = m_inspectorHeader->CreateWidget<AmberUI::Widgets::Button>("Add Script", glm::vec2{ 100.0f, 0.0f });
 		addScriptButton.IdleBackgroundColor = AmberRendering::Data::Color{ 0.7f, 0.5f, 0.0f };
-		addScriptButton.TextColor = AmberRendering::Data::Color::White;
+		addScriptButton.TextColor = AmberRendering::Data::Color::WHITE;
 		addScriptButton.ClickedEvent += [&scriptSelectorWidget, this]
 		{
 			GetTargetActor()->AddBehaviour(scriptSelectorWidget.Content);
@@ -162,25 +162,25 @@ m_targetActor(nullptr)
 
 	m_inspectorHeader->CreateWidget<AmberUI::Widgets::Separator>();
 
-	AmberCore::ECS::Actor::DestroyEvent += [this](AmberCore::ECS::Actor& p_destroyed)
+	AmberCore::ECS::Actor::DESTROY_EVENT += [this](AmberCore::ECS::Actor& p_destroyed)
 	{
 		if (&p_destroyed == m_targetActor)
 		{
-			UnFocus();
+			Unfocus();
 		}
 	};
 }
 
 AmberEditor::Panels::Inspector::~Inspector()
 {
-	UnFocus();
+	Unfocus();
 }
 
 void AmberEditor::Panels::Inspector::FocusActor(AmberCore::ECS::Actor& p_actor)
 {
 	if (m_targetActor)
 	{
-		UnFocus();
+		Unfocus();
 	}
 
 	m_actorInfo->RemoveAllWidgets();
@@ -201,7 +201,7 @@ void AmberEditor::Panels::Inspector::FocusActor(AmberCore::ECS::Actor& p_actor)
 	EDITOR_EVENT(ActorSelectedEvent).Invoke(*m_targetActor);
 }
 
-void AmberEditor::Panels::Inspector::UnFocus()
+void AmberEditor::Panels::Inspector::Unfocus()
 {
 	if (m_targetActor)
 	{
@@ -265,7 +265,7 @@ void AmberEditor::Panels::Inspector::DrawComponent(AmberCore::ECS::Components::A
 {
 	if (auto inspectorItem = dynamic_cast<AmberCore::API::IInspectorItem*>(&p_component); inspectorItem != nullptr)
 	{
-		auto& header = m_actorInfo->CreateWidget<AmberUI::Widgets::GroupCollapsable>(p_component.GetName());
+		auto& header = m_actorInfo->CreateWidget<AmberUI::Widgets::GroupCollapsible>(p_component.GetName());
 		header.Closable = !dynamic_cast<AmberCore::ECS::Components::CTransform*>(&p_component);
 		header.CloseEvent += [this, &header, &p_component]
 		{
@@ -284,7 +284,7 @@ void AmberEditor::Panels::Inspector::DrawBehaviour(AmberCore::ECS::Components::B
 {
 	if (auto inspectorItem = dynamic_cast<AmberCore::API::IInspectorItem*>(&p_behaviour); inspectorItem != nullptr)
 	{
-		auto& header = m_actorInfo->CreateWidget<AmberUI::Widgets::GroupCollapsable>(p_behaviour.Name);
+		auto& header = m_actorInfo->CreateWidget<AmberUI::Widgets::GroupCollapsible>(p_behaviour.Name);
 		header.Closable = true;
 		header.CloseEvent += [this, &header, &p_behaviour]
 		{

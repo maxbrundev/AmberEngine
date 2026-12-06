@@ -12,7 +12,7 @@ namespace AmberWindowing::Context
 	class Device
 	{
 	public:
-		static AmberTools::Eventing::Event<EDeviceError, std::string> ErrorEvent;
+		static AmberTools::Eventing::Event<EDeviceError, std::string> ERROR_EVENT;
 
 		Device(const AmberWindowing::Settings::DeviceSettings& p_deviceSettings);
 		~Device();

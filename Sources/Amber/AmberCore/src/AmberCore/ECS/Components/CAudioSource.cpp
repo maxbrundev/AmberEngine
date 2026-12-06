@@ -13,7 +13,7 @@
 
 AmberCore::ECS::Components::CAudioSource::CAudioSource(Actor& p_owner) :
 AComponent(p_owner),
-m_audioSource(AmberTools::Global::ServiceLocator::Get<AmberAudio::Core::AudioPlayer>(), Owner.transform.GetTransform())
+m_audioSource(AmberTools::Global::ServiceLocator::Get<AmberAudio::Core::AudioPlayer>(), Owner.Transform.GetTransform())
 {
 }
 
@@ -189,7 +189,7 @@ void AmberCore::ECS::Components::CAudioSource::OnInspector(AmberUI::WidgetContai
 
 		AmberTools::Global::ServiceLocator::Get<AmberAudio::Core::AudioEngine>().GetListenerInformation(listenerPosition, listenerDirection, !playMode);
 
-		float distanceToListener = glm::distance(listenerPosition, Owner.transform.GetWorldPosition());
+		float distanceToListener = glm::distance(listenerPosition, Owner.Transform.GetWorldPosition());
 
 		for (float graphX = 0.0f; graphX < 50.0f; graphX += 0.25f)
 		{

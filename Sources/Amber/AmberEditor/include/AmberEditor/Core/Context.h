@@ -40,40 +40,40 @@ namespace AmberEditor::Core
 		void ApplyProjectSettings();
 
 	public:
-		const std::string projectPath;
-		const std::string projectName;
-		const std::string projectFilePath;
-		const std::string engineAssetsPath;
-		const std::string editorAssetsPath;
-		const std::string projectAssetsPath;
-		const std::string projectScriptsPath;
+		const std::string ProjectPath;
+		const std::string ProjectName;
+		const std::string ProjectFilePath;
+		const std::string EngineAssetsPath;
+		const std::string EditorAssetsPath;
+		const std::string ProjectAssetsPath;
+		const std::string ProjectScriptsPath;
 
-		std::unique_ptr<AmberWindowing::Context::Device> device;
-		std::unique_ptr<AmberWindowing::Context::Window> window;
-		std::unique_ptr<AmberRendering::Context::Driver> driver;
-		std::unique_ptr<AmberWindowing::Inputs::InputManager> inputManager;
-		std::unique_ptr<AmberCore::Rendering::ECSRenderer> renderer;
-		std::unique_ptr<AmberUI::Core::UIManager> uiManager;
-		std::unique_ptr<AmberRendering::Buffers::UniformBuffer> engineUBO;
-		std::unique_ptr<AmberRendering::Buffers::ShaderStorageBuffer> lightSSBO;
-		std::unique_ptr<AmberRendering::Buffers::ShaderStorageBuffer> simulatedLightSSBO;
-		std::unique_ptr<EditorResources> editorResources;
-		std::unique_ptr<ShapeDrawer> shapeDrawer;
-		std::unique_ptr<AmberPhysics::Core::PhysicsEngine> physicsEngine;
-		std::unique_ptr<AmberAudio::Core::AudioEngine> audioEngine;
-		std::unique_ptr<AmberAudio::Core::AudioPlayer> audioPlayer;
-		std::unique_ptr<AmberCore::Scripting::ScriptInterpreter> scriptInterpreter;
+		std::unique_ptr<AmberWindowing::Context::Device> Device;
+		std::unique_ptr<AmberWindowing::Context::Window> Window;
+		std::unique_ptr<AmberRendering::Context::Driver> Driver;
+		std::unique_ptr<AmberWindowing::Inputs::InputManager> InputManager;
+		std::unique_ptr<AmberCore::Rendering::ECSRenderer> Renderer;
+		std::unique_ptr<AmberUI::Core::UIManager> UIManager;
+		std::unique_ptr<AmberRendering::Buffers::UniformBuffer> EngineUBO;
+		std::unique_ptr<AmberRendering::Buffers::ShaderStorageBuffer> LightSSBO;
+		std::unique_ptr<AmberRendering::Buffers::ShaderStorageBuffer> SimulatedLightSSBO;
+		std::unique_ptr<Core::EditorResources> EditorResources;
+		std::unique_ptr<Core::ShapeDrawer> ShapeDrawer;
+		std::unique_ptr<AmberPhysics::Core::PhysicsEngine> PhysicsEngine;
+		std::unique_ptr<AmberAudio::Core::AudioEngine> AudioEngine;
+		std::unique_ptr<AmberAudio::Core::AudioPlayer> AudioPlayer;
+		std::unique_ptr<AmberCore::Scripting::ScriptInterpreter> ScriptInterpreter;
 
-		AmberCore::ResourceManagement::ModelManager modelManager;
-		AmberCore::ResourceManagement::TextureManager textureManager;
-		AmberCore::ResourceManagement::ShaderManager shaderManager;
-		AmberCore::ResourceManagement::MaterialManager materialManager;
-		AmberCore::ResourceManagement::SoundManager soundManager;
+		AmberCore::ResourceManagement::ModelManager ModelManager;
+		AmberCore::ResourceManagement::TextureManager TextureManager;
+		AmberCore::ResourceManagement::ShaderManager ShaderManager;
+		AmberCore::ResourceManagement::MaterialManager MaterialManager;
+		AmberCore::ResourceManagement::SoundManager SoundManager;
 
-		AmberCore::SceneSystem::SceneManager sceneManager;
+		AmberCore::SceneSystem::SceneManager SceneManager;
 
-		AmberTools::FileSystem::IniFile projectSettings;
+		AmberTools::FileSystem::IniFile ProjectSettings;
 
-		AmberMaths::Transform simulatedLightTransform;
+		AmberMaths::Transform SimulatedLightTransform;
 	};
 }

@@ -5,7 +5,7 @@
 
 namespace AmberUI::Widgets
 {
-	template <size_t _Size>
+	template <size_t Size>
 	class Columns : public AWidget, public WidgetContainer
 	{
 	public:
@@ -19,19 +19,19 @@ namespace AmberUI::Widgets
 	protected:
 		virtual void DrawImplementation() override
 		{
-			ImGui::Columns(static_cast<int>(_Size), ("##" + m_widgetID).c_str(), false);
+			ImGui::Columns(static_cast<int>(Size), ("##" + m_widgetID).c_str(), false);
 
 			int counter = 0;
 
 			CollectGarbage();
 
-			for (auto it = m_widgets.begin(); it != m_widgets.end();)
+			for (auto it = Widgets.begin(); it != Widgets.end();)
 			{
 				it->get()->Draw();
 
 				++it;
 
-				if (it != m_widgets.end())
+				if (it != Widgets.end())
 				{
 					if (Widths[counter] != -1.0f)
 					{
@@ -43,7 +43,7 @@ namespace AmberUI::Widgets
 
 				++counter;
 
-				if (counter == _Size)
+				if (counter == Size)
 				{
 					counter = 0;
 				}
@@ -54,6 +54,6 @@ namespace AmberUI::Widgets
 		}
 
 	public:
-		std::array<float, _Size> Widths;
+		std::array<float, Size> Widths;
 	};
 }

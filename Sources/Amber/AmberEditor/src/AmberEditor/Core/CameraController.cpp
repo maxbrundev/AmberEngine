@@ -38,10 +38,10 @@ float GetActorFocusDist(AmberCore::ECS::Actor& p_actor)
 			(
 				std::max
 				(
-					physicalBox->GetSize().x * p_actor.transform.GetWorldScale().x,
-					physicalBox->GetSize().y * p_actor.transform.GetWorldScale().y
+					physicalBox->GetSize().x * p_actor.Transform.GetWorldScale().x,
+					physicalBox->GetSize().y * p_actor.Transform.GetWorldScale().y
 				),
-				physicalBox->GetSize().z * p_actor.transform.GetWorldScale().z
+				physicalBox->GetSize().z * p_actor.Transform.GetWorldScale().z
 			) * 1.5f);
 		}
 
@@ -51,10 +51,10 @@ float GetActorFocusDist(AmberCore::ECS::Actor& p_actor)
 			(
 				std::max
 				(
-					physicalSphere->GetRadius() * p_actor.transform.GetWorldScale().x,
-					physicalSphere->GetRadius() * p_actor.transform.GetWorldScale().y
+					physicalSphere->GetRadius() * p_actor.Transform.GetWorldScale().x,
+					physicalSphere->GetRadius() * p_actor.Transform.GetWorldScale().y
 				),
-				physicalSphere->GetRadius() * p_actor.transform.GetWorldScale().z
+				physicalSphere->GetRadius() * p_actor.Transform.GetWorldScale().z
 			) * 1.5f);
 		}
 
@@ -64,10 +64,10 @@ float GetActorFocusDist(AmberCore::ECS::Actor& p_actor)
 			(
 				std::max
 				(
-					physicalCapsule->GetRadius() * p_actor.transform.GetWorldScale().x,
-					physicalCapsule->GetHeight() * p_actor.transform.GetWorldScale().y
+					physicalCapsule->GetRadius() * p_actor.Transform.GetWorldScale().x,
+					physicalCapsule->GetHeight() * p_actor.Transform.GetWorldScale().y
 				),
-				physicalCapsule->GetRadius() * p_actor.transform.GetWorldScale().z
+				physicalCapsule->GetRadius() * p_actor.Transform.GetWorldScale().z
 			) * 1.5f);
 		}
 
@@ -76,7 +76,7 @@ float GetActorFocusDist(AmberCore::ECS::Actor& p_actor)
 			if (AmberRendering::Resources::Model* model = modelRenderer->GetModel())
 			{
 				const AmberRendering::Geometry::BoundingSphere& boundingSphere = model->GetBoundingSphere();
-				const glm::vec3& actorScale = p_actor.transform.GetWorldScale();
+				const glm::vec3& actorScale = p_actor.Transform.GetWorldScale();
 				const float scaleFactor = std::max(std::max(actorScale.x, actorScale.y), actorScale.z);
 
 				distance = std::max(distance, (boundingSphere.Radius + glm::length(boundingSphere.Position)) * scaleFactor * 2.0f);
@@ -188,7 +188,7 @@ bool AmberEditor::Core::CameraController::IsRightMousePressed() const
 
 void AmberEditor::Core::CameraController::MoveToTarget(AmberCore::ECS::Actor& p_target)
 {
-	m_cameraDestinations.push({ p_target.transform.GetWorldPosition() - m_rotation * glm::vec3(0.0f, 0.0f, 1.0f) * GetActorFocusDist(p_target), m_rotation });
+	m_cameraDestinations.push({ p_target.Transform.GetWorldPosition() - m_rotation * glm::vec3(0.0f, 0.0f, 1.0f) * GetActorFocusDist(p_target), m_rotation });
 }
 
 void AmberEditor::Core::CameraController::HandleFocusInputs()
@@ -196,7 +196,7 @@ void AmberEditor::Core::CameraController::HandleFocusInputs()
 	if (EDITOR_EXEC(IsAnyActorSelected()))
 	{
 		AmberCore::ECS::Actor& selectedActor = EDITOR_EXEC(GetSelectedActor());
-		const glm::vec3 targetPosition = selectedActor.transform.GetWorldPosition();
+		const glm::vec3 targetPosition = selectedActor.Transform.GetWorldPosition();
 		const float distance = GetActorFocusDist(selectedActor);
 
 		auto orbit = [this, &targetPosition, distance](const glm::vec3& p_offsetDirection, const glm::vec3& p_up)

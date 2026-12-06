@@ -2,19 +2,19 @@
 
 #include "AmberRendering/Resources/Loaders/ModelLoader.h"
 
-AmberRendering::Resources::Parsers::AssimpParser AmberRendering::Resources::Loaders::ModelLoader::__ASSIMP;
+AmberRendering::Resources::Parsers::AssimpParser AmberRendering::Resources::Loaders::ModelLoader::ASSIMP;
 
-std::string AmberRendering::Resources::Loaders::ModelLoader::__FILE_TRACE;
+std::string AmberRendering::Resources::Loaders::ModelLoader::FILE_TRACE;
 
 AmberRendering::Resources::Model* AmberRendering::Resources::Loaders::ModelLoader::Create(const std::string& p_filePath, Parsers::EModelParserFlags p_parserFlags)
 {
-	__FILE_TRACE = p_filePath;
+	FILE_TRACE = p_filePath;
 
 	auto model = new Model(p_filePath);
 
-	if (__ASSIMP.LoadModel(p_filePath, model->m_meshes, model->m_materialNames, p_parserFlags))
+	if (ASSIMP.LoadModel(p_filePath, model->m_meshes, model->m_materialNames, p_parserFlags))
 	{
-		model->LoadedTextureData = std::move(__ASSIMP.textureData);
+		model->LoadedTextureData = std::move(ASSIMP.TextureData);
 		model->ComputeBoundingSphere();
 		return model;
 	}

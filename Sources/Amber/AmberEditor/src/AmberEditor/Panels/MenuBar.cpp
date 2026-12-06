@@ -32,7 +32,7 @@ void AmberEditor::Panels::MenuBar::CreateFileMenu()
 	fileMenu.CreateWidget<AmberUI::Widgets::MenuItem>("New Scene", "CTRL + N").ClickedEvent += EDITOR_BIND(LoadEmptyScene);
 	fileMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Save Scene", "CTRL + S").ClickedEvent += EDITOR_BIND(SaveSceneChanges);
 	fileMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Save Scene As...", "CTRL + SHIFT + S").ClickedEvent += EDITOR_BIND(SaveAs);
-	fileMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Exit", "ALT + F4").ClickedEvent += [] { AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().window->SetShouldClose(true); };
+	fileMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Exit", "ALT + F4").ClickedEvent += [] { AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().Window->SetShouldClose(true); };
 }
 
 void AmberEditor::Panels::MenuBar::CreateBuildMenu()
@@ -49,7 +49,7 @@ void AmberEditor::Panels::MenuBar::CreateSettingsMenu()
 	auto& settingsMenu = CreateWidget<AmberUI::Widgets::MenuList>("Settings");
 
 	settingsMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Spawn actors at origin", "", true, true).ValueChangedEvent += EDITOR_BIND(SetActorSpawnAtOrigin, std::placeholders::_1);
-	settingsMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Vertical Synchronization", "", true, true).ValueChangedEvent += [](bool p_value) { EDITOR_CONTEXT(device)->SetVsync(p_value); };
+	settingsMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Vertical Synchronization", "", true, true).ValueChangedEvent += [](bool p_value) { EDITOR_CONTEXT(Device)->SetVsync(p_value); };
 
 	auto& cameraSpeedMenu = settingsMenu.CreateWidget<AmberUI::Widgets::MenuList>("Camera Speed");
 	cameraSpeedMenu.CreateWidget<AmberUI::Widgets::DragSingleScalar<int>>(ImGuiDataType_S32, 1, 20, 5, 1.0f, "Scene View", "%d").ValueChangedEvent += EDITOR_BIND(SetSceneViewCameraSpeed, std::placeholders::_1);
@@ -110,21 +110,21 @@ void AmberEditor::Panels::MenuBar::CreateSettingsMenu()
 	};
 
 	auto& sceneViewBillboardScaleMenu = settingsMenu.CreateWidget<AmberUI::Widgets::MenuList>("3D Icon Scales");
-	auto& lightBillboardScaleDrag = sceneViewBillboardScaleMenu.CreateWidget<AmberUI::Widgets::DragSingleScalar<int>>(ImGuiDataType_S32, 0, 100, static_cast<int>(Settings::EditorSettings::LightBillboardScale * 100.0f), 1.0f, "Lights", "%d %%");
-	lightBillboardScaleDrag.ValueChangedEvent += [](int p_value) { Settings::EditorSettings::LightBillboardScale = p_value / 100.0f; };
+	auto& lightBillboardScaleDrag = sceneViewBillboardScaleMenu.CreateWidget<AmberUI::Widgets::DragSingleScalar<int>>(ImGuiDataType_S32, 0, 100, static_cast<int>(Settings::EditorSettings::LIGHT_BILLBOARD_SCALE * 100.0f), 1.0f, "Lights", "%d %%");
+	lightBillboardScaleDrag.ValueChangedEvent += [](int p_value) { Settings::EditorSettings::LIGHT_BILLBOARD_SCALE = p_value / 100.0f; };
 
 	auto& snappingMenu = settingsMenu.CreateWidget<AmberUI::Widgets::MenuList>("Snapping");
-	snappingMenu.CreateWidget<AmberUI::Widgets::DragSingleScalar<float>>(ImGuiDataType_Float, 0.001f, 999999.0f, Settings::EditorSettings::TranslationSnapUnit, 0.05f, "Translation Unit", "%.3f").ValueChangedEvent += [](float p_value) { Settings::EditorSettings::TranslationSnapUnit = p_value; };
-	snappingMenu.CreateWidget<AmberUI::Widgets::DragSingleScalar<float>>(ImGuiDataType_Float, 0.001f, 999999.0f, Settings::EditorSettings::RotationSnapUnit, 1.0f, "Rotation Unit", "%.3f").ValueChangedEvent += [](float p_value) { Settings::EditorSettings::RotationSnapUnit = p_value; };
-	snappingMenu.CreateWidget<AmberUI::Widgets::DragSingleScalar<float>>(ImGuiDataType_Float, 0.001f, 999999.0f, Settings::EditorSettings::ScalingSnapUnit, 0.05f, "Scaling Unit", "%.3f").ValueChangedEvent += [](float p_value) { Settings::EditorSettings::ScalingSnapUnit = p_value; };
+	snappingMenu.CreateWidget<AmberUI::Widgets::DragSingleScalar<float>>(ImGuiDataType_Float, 0.001f, 999999.0f, Settings::EditorSettings::TRANSLATION_SNAP_UNIT, 0.05f, "Translation Unit", "%.3f").ValueChangedEvent += [](float p_value) { Settings::EditorSettings::TRANSLATION_SNAP_UNIT = p_value; };
+	snappingMenu.CreateWidget<AmberUI::Widgets::DragSingleScalar<float>>(ImGuiDataType_Float, 0.001f, 999999.0f, Settings::EditorSettings::ROTATION_SNAP_UNIT, 1.0f, "Rotation Unit", "%.3f").ValueChangedEvent += [](float p_value) { Settings::EditorSettings::ROTATION_SNAP_UNIT = p_value; };
+	snappingMenu.CreateWidget<AmberUI::Widgets::DragSingleScalar<float>>(ImGuiDataType_Float, 0.001f, 999999.0f, Settings::EditorSettings::SCALING_SNAP_UNIT, 0.05f, "Scaling Unit", "%.3f").ValueChangedEvent += [](float p_value) { Settings::EditorSettings::SCALING_SNAP_UNIT = p_value; };
 
 	auto& debuggingMenu = settingsMenu.CreateWidget<AmberUI::Widgets::MenuList>("Debugging");
-	debuggingMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Show geometry bounds", "", true, Settings::EditorSettings::ShowGeometryBounds).ValueChangedEvent += [](bool p_value) { Settings::EditorSettings::ShowGeometryBounds = p_value; };
-	debuggingMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Show light bounds", "", true, Settings::EditorSettings::ShowLightBounds).ValueChangedEvent += [](bool p_value) { Settings::EditorSettings::ShowLightBounds = p_value; };
+	debuggingMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Show geometry bounds", "", true, Settings::EditorSettings::SHOW_GEOMETRY_BOUNDS).ValueChangedEvent += [](bool p_value) { Settings::EditorSettings::SHOW_GEOMETRY_BOUNDS = p_value; };
+	debuggingMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Show light bounds", "", true, Settings::EditorSettings::SHOW_LIGHT_BOUNDS).ValueChangedEvent += [](bool p_value) { Settings::EditorSettings::SHOW_LIGHT_BOUNDS = p_value; };
 
 	auto& frustumCullingMenu = debuggingMenu.CreateWidget<AmberUI::Widgets::MenuList>("Frustum culling visualizer...");
-	frustumCullingMenu.CreateWidget<AmberUI::Widgets::MenuItem>("For geometry", "", true, Settings::EditorSettings::ShowGeometryFrustumCullingInSceneView).ValueChangedEvent += [](bool p_value) { Settings::EditorSettings::ShowGeometryFrustumCullingInSceneView = p_value; };
-	frustumCullingMenu.CreateWidget<AmberUI::Widgets::MenuItem>("For lights", "", true, Settings::EditorSettings::ShowLightFrustumCullingInSceneView).ValueChangedEvent += [](bool p_value) { Settings::EditorSettings::ShowLightFrustumCullingInSceneView = p_value; };
+	frustumCullingMenu.CreateWidget<AmberUI::Widgets::MenuItem>("For geometry", "", true, Settings::EditorSettings::SHOW_GEOMETRY_FRUSTUM_CULLING_IN_SCENE_VIEW).ValueChangedEvent += [](bool p_value) { Settings::EditorSettings::SHOW_GEOMETRY_FRUSTUM_CULLING_IN_SCENE_VIEW = p_value; };
+	frustumCullingMenu.CreateWidget<AmberUI::Widgets::MenuItem>("For lights", "", true, Settings::EditorSettings::SHOW_LIGHT_FRUSTUM_CULLING_IN_SCENE_VIEW).ValueChangedEvent += [](bool p_value) { Settings::EditorSettings::SHOW_LIGHT_FRUSTUM_CULLING_IN_SCENE_VIEW = p_value; };
 }
 
 void AmberEditor::Panels::MenuBar::CreateWindowMenu()
@@ -161,16 +161,16 @@ void AmberEditor::Panels::MenuBar::CreateLayoutMenu()
 			return;
 		}
 
-		EDITOR_EXEC(SaveLayout(EDITOR_CONTEXT(uiManager)->GetLayoutsPath() + p_input + ".ini"));
+		EDITOR_EXEC(SaveLayout(EDITOR_CONTEXT(UIManager)->GetLayoutsPath() + p_input + ".ini"));
 
-		saveMenuItem.Clickable = !Settings::EditorSettings::LatestLayout.Get().empty();
+		saveMenuItem.Clickable = !Settings::EditorSettings::LATEST_LAYOUT.Get().empty();
 		layoutInputText.Content = "";
 		saveNewMenuList.Close();
 	};
 
 	layoutMenuList.ClickedEvent += [&saveMenuItem]
 	{
-		if (Settings::EditorSettings::LatestLayout.Get().empty())
+		if (Settings::EditorSettings::LATEST_LAYOUT.Get().empty())
 		{
 			saveMenuItem.Clickable = false;
 		}
@@ -186,10 +186,10 @@ void AmberEditor::Panels::MenuBar::CreateLayoutMenu()
 	{
 		loadMenuList.RemoveAllWidgets();
 
-		auto& defaultMenuItem = loadMenuList.CreateWidget<AmberUI::Widgets::MenuItem>("Default", "", true, Settings::EditorSettings::LatestLayout.Get().empty());
+		auto& defaultMenuItem = loadMenuList.CreateWidget<AmberUI::Widgets::MenuItem>("Default", "", true, Settings::EditorSettings::LATEST_LAYOUT.Get().empty());
 		defaultMenuItem.ClickedEvent += EDITOR_BIND(SetDefaultLayout);
 
-		for (const auto& entry : std::filesystem::directory_iterator(EDITOR_CONTEXT(uiManager)->GetLayoutsPath()))
+		for (const auto& entry : std::filesystem::directory_iterator(EDITOR_CONTEXT(UIManager)->GetLayoutsPath()))
 		{
 			if (entry.is_regular_file() && entry.path().extension() == ".ini")
 			{
@@ -197,11 +197,11 @@ void AmberEditor::Panels::MenuBar::CreateLayoutMenu()
 
 				std::string layoutName = entry.path().stem().string();
 
-				auto& layoutMenuItem = loadMenuList.CreateWidget<AmberUI::Widgets::MenuItem>(layoutName, "", true, Settings::EditorSettings::LatestLayout.Get() == layoutName);
+				auto& layoutMenuItem = loadMenuList.CreateWidget<AmberUI::Widgets::MenuItem>(layoutName, "", true, Settings::EditorSettings::LATEST_LAYOUT.Get() == layoutName);
 
 				layoutMenuItem.ClickedEvent += [layoutFileName]
 				{
-					EDITOR_EXEC(SetLayout(EDITOR_CONTEXT(uiManager)->GetLayoutsPath() + *layoutFileName));
+					EDITOR_EXEC(SetLayout(EDITOR_CONTEXT(UIManager)->GetLayoutsPath() + *layoutFileName));
 				};
 
 				auto& contextualMenu = layoutMenuItem.CreateContextualMenu<AmberUI::Widgets::ContextualMenuItem>();
@@ -209,10 +209,10 @@ void AmberEditor::Panels::MenuBar::CreateLayoutMenu()
 
 				deleteMenuItem.ClickedEvent += [layoutFileName, &layoutMenuItem, &defaultMenuItem, &saveMenuItem]
 				{
-					EDITOR_EXEC(DeleteLayout(EDITOR_CONTEXT(uiManager)->GetLayoutsPath() + *layoutFileName));
+					EDITOR_EXEC(DeleteLayout(EDITOR_CONTEXT(UIManager)->GetLayoutsPath() + *layoutFileName));
 
-					defaultMenuItem.Checked = Settings::EditorSettings::LatestLayout.Get().empty();
-					saveMenuItem.Clickable = !Settings::EditorSettings::LatestLayout.Get().empty();
+					defaultMenuItem.Checked = Settings::EditorSettings::LATEST_LAYOUT.Get().empty();
+					saveMenuItem.Clickable = !Settings::EditorSettings::LATEST_LAYOUT.Get().empty();
 					layoutMenuItem.Enabled = false;
 				};
 
@@ -231,7 +231,7 @@ void AmberEditor::Panels::MenuBar::CreateLayoutMenu()
 
 					layoutMenuItem.Name = p_newName;
 
-					const std::string& layoutsPath = EDITOR_CONTEXT(uiManager)->GetLayoutsPath();
+					const std::string& layoutsPath = EDITOR_CONTEXT(UIManager)->GetLayoutsPath();
 					EDITOR_EXEC(RenameLayout(layoutsPath + *layoutFileName, layoutsPath + p_newName + ".ini"));
 
 					*layoutFileName = p_newName + ".ini";
@@ -257,7 +257,7 @@ void AmberEditor::Panels::MenuBar::CreateResourcesMenu()
 
 void AmberEditor::Panels::MenuBar::HandleShortcuts(float p_deltaTime)
 {
-	AmberWindowing::Inputs::InputManager& inputManager = *EDITOR_CONTEXT(inputManager);
+	AmberWindowing::Inputs::InputManager& inputManager = *EDITOR_CONTEXT(InputManager);
 
 	if (inputManager.GetKey(AmberWindowing::Inputs::EKey::KEY_LEFT_CONTROL) == AmberWindowing::Inputs::EKeyState::KEY_DOWN)
 	{

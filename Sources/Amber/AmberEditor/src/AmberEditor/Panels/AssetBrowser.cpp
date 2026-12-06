@@ -22,9 +22,7 @@
 #include "AmberUI/Widgets/TextColored.h"
 #include "AmberWindowing/Dialogs/MessageBox.h"
 
-#define FILENAMES_CHARS AmberEditor::Panels::AssetBrowser::__FILENAMES_CHARS
-
-const std::string FILENAMES_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-_=+ 0123456789()[]";
+const std::string AmberEditor::Panels::AssetBrowser::FILENAMES_CHARS ="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-_=+ 0123456789()[]";
 
 std::string GetAssociatedMetaFile(const std::string& p_assetPath)
 {
@@ -59,7 +57,7 @@ class TexturePreview
 public:
 	void SetPath(const std::string& p_path)
 	{
-		texture = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::TextureManager>()[p_path];
+		Texture = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::TextureManager>()[p_path];
 	}
 
 	void Draw() const
@@ -68,9 +66,9 @@ public:
 		{
 			ImTextureID textureID = 0;
 
-			if (texture)
+			if (Texture)
 			{
-				textureID = reinterpret_cast<ImTextureID>(static_cast<uintptr_t>(texture->ID));
+				textureID = reinterpret_cast<ImTextureID>(static_cast<uintptr_t>(Texture->ID));
 			}
 
 			ImGui::BeginTooltip();
@@ -79,21 +77,21 @@ public:
 		}
 	}
 
-	AmberRendering::Resources::Texture* texture = nullptr;
+	AmberRendering::Resources::Texture* Texture = nullptr;
 };
 
 class BrowserItemContextualMenu : public AmberUI::Widgets::ContextualMenuItem
 {
 public:
 	BrowserItemContextualMenu(const std::string p_filePath, bool p_protected = false) :
-	m_protected(p_protected),
+	Protected(p_protected),
 	FilePath(p_filePath)
 	{
 	}
 
 	virtual void CreateList()
 	{
-		if (!m_protected)
+		if (!Protected)
 		{
 			auto& deleteAction = CreateWidget<AmberUI::Widgets::MenuItem>("Delete");
 			deleteAction.ClickedEvent += [this] { DeleteItem(); };
@@ -126,7 +124,7 @@ public:
 				// Clean the name by removing special characters.
 				p_newName.erase(std::remove_if(p_newName.begin(), p_newName.end(), [](auto& p_char)
 				{
-					return std::find(FILENAMES_CHARS.begin(), FILENAMES_CHARS.end(), p_char) == FILENAMES_CHARS.end();
+					return std::find(AmberEditor::Panels::AssetBrowser::FILENAMES_CHARS.begin(), AmberEditor::Panels::AssetBrowser::FILENAMES_CHARS.end(), p_char) == AmberEditor::Panels::AssetBrowser::FILENAMES_CHARS.end();
 				}), p_newName.end());
 
 				std::string containingFolderPath = AmberTools::Utils::PathParser::GetContainingFolder(FilePath);
@@ -151,7 +149,7 @@ public:
 	virtual void DeleteItem() = 0;
 
 public:
-	bool m_protected;
+	bool Protected;
 	std::string FilePath;
 	AmberTools::Eventing::Event<std::string> DestroyedEvent;
 	AmberTools::Eventing::Event<std::string, std::string> RenamedEvent;
@@ -174,7 +172,7 @@ public:
 			AmberTools::Utils::SystemCalls::ShowInExplorer(FilePath);
 		};
 
-		if (!m_protected)
+		if (!Protected)
 		{
 			auto& importAssetHere = CreateWidget<AmberUI::Widgets::MenuItem>("Import Here...");
 			importAssetHere.ClickedEvent += [this]
@@ -286,7 +284,7 @@ public:
 					++fails;
 				} while (std::filesystem::exists(finalPath));
 
-				std::filesystem::copy_file(EDITOR_CONTEXT(engineAssetsPath) + "Shaders\\Standard.glsl", finalPath);
+				std::filesystem::copy_file(EDITOR_CONTEXT(EngineAssetsPath) + "Shaders\\Standard.glsl", finalPath);
 				ItemAddedEvent.Invoke(finalPath);
 				Close();
 			};
@@ -303,7 +301,7 @@ public:
 					++fails;
 				} while (std::filesystem::exists(finalPath));
 
-				std::filesystem::copy_file(EDITOR_CONTEXT(engineAssetsPath) + "Shaders\\StandardPBR.glsl", finalPath);
+				std::filesystem::copy_file(EDITOR_CONTEXT(EngineAssetsPath) + "Shaders\\StandardPBR.glsl", finalPath);
 				ItemAddedEvent.Invoke(finalPath);
 				Close();
 			};
@@ -320,7 +318,7 @@ public:
 					++fails;
 				} while (std::filesystem::exists(finalPath));
 
-				std::filesystem::copy_file(EDITOR_CONTEXT(engineAssetsPath) + "Shaders\\Unlit.glsl", finalPath);
+				std::filesystem::copy_file(EDITOR_CONTEXT(EngineAssetsPath) + "Shaders\\Unlit.glsl", finalPath);
 				ItemAddedEvent.Invoke(finalPath);
 				Close();
 			};
@@ -337,7 +335,7 @@ public:
 					++fails;
 				} while (std::filesystem::exists(finalPath));
 
-				std::filesystem::copy_file(EDITOR_CONTEXT(engineAssetsPath) + "Shaders\\Lambert.glsl", finalPath);
+				std::filesystem::copy_file(EDITOR_CONTEXT(EngineAssetsPath) + "Shaders\\Lambert.glsl", finalPath);
 				ItemAddedEvent.Invoke(finalPath);
 				Close();
 			};
@@ -361,7 +359,7 @@ public:
 
 				ItemAddedEvent.Invoke(finalPath);
 
-				if (AmberCore::Resources::Material* instance = EDITOR_CONTEXT(materialManager)[EDITOR_EXEC(GetResourcePath(finalPath))])
+				if (AmberCore::Resources::Material* instance = EDITOR_CONTEXT(MaterialManager)[EDITOR_EXEC(GetResourcePath(finalPath))])
 				{
 					auto& materialEditor = EDITOR_PANEL(AmberEditor::Panels::MaterialEditor, "Material Editor");
 					materialEditor.SetTarget(*instance);
@@ -391,7 +389,7 @@ public:
 
 				ItemAddedEvent.Invoke(finalPath);
 
-				if (AmberCore::Resources::Material* instance = EDITOR_CONTEXT(materialManager)[EDITOR_EXEC(GetResourcePath(finalPath))])
+				if (AmberCore::Resources::Material* instance = EDITOR_CONTEXT(MaterialManager)[EDITOR_EXEC(GetResourcePath(finalPath))])
 				{
 					auto& materialEditor = EDITOR_PANEL(AmberEditor::Panels::MaterialEditor, "Material Editor");
 					materialEditor.SetTarget(*instance);
@@ -421,7 +419,7 @@ public:
 
 				ItemAddedEvent.Invoke(finalPath);
 
-				if (AmberCore::Resources::Material* instance = EDITOR_CONTEXT(materialManager)[EDITOR_EXEC(GetResourcePath(finalPath))])
+				if (AmberCore::Resources::Material* instance = EDITOR_CONTEXT(MaterialManager)[EDITOR_EXEC(GetResourcePath(finalPath))])
 				{
 					auto& materialEditor = EDITOR_PANEL(AmberEditor::Panels::MaterialEditor, "Material Editor");
 					materialEditor.SetTarget(*instance);
@@ -451,7 +449,7 @@ public:
 
 				ItemAddedEvent.Invoke(finalPath);
 
-				if (AmberCore::Resources::Material* instance = EDITOR_CONTEXT(materialManager)[EDITOR_EXEC(GetResourcePath(finalPath))])
+				if (AmberCore::Resources::Material* instance = EDITOR_CONTEXT(MaterialManager)[EDITOR_EXEC(GetResourcePath(finalPath))])
 				{
 					auto& materialEditor = EDITOR_PANEL(AmberEditor::Panels::MaterialEditor, "Material Editor");
 					materialEditor.SetTarget(*instance);
@@ -481,7 +479,7 @@ public:
 
 				ItemAddedEvent.Invoke(finalPath);
 
-				if (AmberCore::Resources::Material* instance = EDITOR_CONTEXT(materialManager)[EDITOR_EXEC(GetResourcePath(finalPath))])
+				if (AmberCore::Resources::Material* instance = EDITOR_CONTEXT(MaterialManager)[EDITOR_EXEC(GetResourcePath(finalPath))])
 				{
 					auto& materialEditor = EDITOR_PANEL(AmberEditor::Panels::MaterialEditor, "Material Editor");
 					materialEditor.SetTarget(*instance);
@@ -550,7 +548,7 @@ public:
 		{
 			p_newName.erase(std::remove_if(p_newName.begin(), p_newName.end(), [](char p_char)
 			{
-				return std::find(FILENAMES_CHARS.begin(), FILENAMES_CHARS.end(), p_char) == FILENAMES_CHARS.end();
+				return std::find(AmberEditor::Panels::AssetBrowser::FILENAMES_CHARS.begin(), AmberEditor::Panels::AssetBrowser::FILENAMES_CHARS.end(), p_char) == AmberEditor::Panels::AssetBrowser::FILENAMES_CHARS.end();
 			}), p_newName.end());
 
 			const std::string newPath = FilePath + p_newName + ".lua";
@@ -580,7 +578,7 @@ public:
 			AmberTools::Utils::SystemCalls::OpenFile(FilePath);
 		};
 
-		if (!m_protected)
+		if (!Protected)
 		{
 			auto& duplicateAction = CreateWidget<AmberUI::Widgets::MenuItem>("Duplicate");
 
@@ -616,7 +614,7 @@ public:
 		editMetadata.ClickedEvent += [this]
 		{
 			auto& panel = EDITOR_PANEL(AmberEditor::Panels::AssetProperties, "Asset Properties");
-			std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, m_protected));
+			std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, Protected));
 			panel.SetTarget(resourcePath);
 			panel.Open();
 			panel.Focus();
@@ -654,7 +652,7 @@ public:
 
 		previewAction.ClickedEvent += [this]
 		{
-			Resource* resource = AmberTools::Global::ServiceLocator::Get<ResourceLoader>()[EDITOR_EXEC(GetResourcePath(FilePath, m_protected))];
+			Resource* resource = AmberTools::Global::ServiceLocator::Get<ResourceLoader>()[EDITOR_EXEC(GetResourcePath(FilePath, Protected))];
 			auto& assetView = EDITOR_PANEL(AmberEditor::Panels::AssetView, "Asset View");
 			assetView.SetResource(resource);
 			assetView.Open();
@@ -682,7 +680,7 @@ public:
 		compileAction.ClickedEvent += [this]
 		{
 			auto& shaderManager = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::ShaderManager>();
-			std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, m_protected));
+			std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, Protected));
 			if (shaderManager.IsResourceRegistered(resourcePath))
 			{
 				// Try to recompile.
@@ -717,21 +715,21 @@ public:
 		reloadAction.ClickedEvent += [this]
 		{
 			auto& modelManager = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::ModelManager>();
-			std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, m_protected));
+			std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, Protected));
 			if (modelManager.IsResourceRegistered(resourcePath))
 			{
 				modelManager.AResourceManager::ReloadResource(resourcePath);
 			}
 		};
 
-		if (!m_protected)
+		if (!Protected)
 		{
 			auto& generateMaterialsMenu = CreateWidget<AmberUI::Widgets::MenuList>("Generate materials...");
 
 			generateMaterialsMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Standard").ClickedEvent += [this]
 			{
 				auto& modelManager = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::ModelManager>();
-				std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, m_protected));
+				std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, Protected));
 				if (AmberRendering::Resources::Model* model = modelManager.GetResource(resourcePath))
 				{
 					for (const std::string& materialName : model->GetMaterialNames())
@@ -759,7 +757,7 @@ public:
 			generateMaterialsMenu.CreateWidget<AmberUI::Widgets::MenuItem>("StandardPBR").ClickedEvent += [this]
 			{
 				auto& modelManager = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::ModelManager>();
-				std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, m_protected));
+				std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, Protected));
 				if (AmberRendering::Resources::Model* model = modelManager.GetResource(resourcePath))
 				{
 					for (const std::string& materialName : model->GetMaterialNames())
@@ -787,7 +785,7 @@ public:
 			generateMaterialsMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Unlit").ClickedEvent += [this]
 			{
 				auto& modelManager = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::ModelManager>();
-				std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, m_protected));
+				std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, Protected));
 				if (AmberRendering::Resources::Model* model = modelManager.GetResource(resourcePath))
 				{
 					for (const std::string& materialName : model->GetMaterialNames())
@@ -815,7 +813,7 @@ public:
 			generateMaterialsMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Lambert").ClickedEvent += [this]
 			{
 				auto& modelManager = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::ModelManager>();
-				std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, m_protected));
+				std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, Protected));
 				if (AmberRendering::Resources::Model* model = modelManager.GetResource(resourcePath))
 				{
 					for (const std::string& materialName : model->GetMaterialNames())
@@ -860,7 +858,7 @@ public:
 		reloadAction.ClickedEvent += [this]
 		{
 			auto& textureManager = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::TextureManager>();
-			std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, m_protected));
+			std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, Protected));
 			if (textureManager.IsResourceRegistered(resourcePath))
 			{
 				textureManager.AResourceManager::ReloadResource(resourcePath);
@@ -907,7 +905,7 @@ public:
 
 		editAction.ClickedEvent += [this]
 		{
-			AmberCore::Resources::Material* material = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>()[EDITOR_EXEC(GetResourcePath(FilePath, m_protected))];
+			AmberCore::Resources::Material* material = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>()[EDITOR_EXEC(GetResourcePath(FilePath, Protected))];
 			if (material)
 			{
 				auto& materialEditor = EDITOR_PANEL(AmberEditor::Panels::MaterialEditor, "Material Editor");
@@ -915,7 +913,7 @@ public:
 				materialEditor.Open();
 				materialEditor.Focus();
 
-				AmberCore::Resources::Material* resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>()[EDITOR_EXEC(GetResourcePath(FilePath, m_protected))];
+				AmberCore::Resources::Material* resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>()[EDITOR_EXEC(GetResourcePath(FilePath, Protected))];
 				auto& assetView = EDITOR_PANEL(AmberEditor::Panels::AssetView, "Asset View");
 				assetView.SetResource(resource);
 				assetView.Open();
@@ -927,7 +925,7 @@ public:
 		reload.ClickedEvent += [this]
 		{
 			AmberCore::ResourceManagement::MaterialManager& materialManager = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>();
-			std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, m_protected));
+			std::string resourcePath = EDITOR_EXEC(GetResourcePath(FilePath, Protected));
 			AmberCore::Resources::Material* material = materialManager[resourcePath];
 			if (material)
 			{
@@ -1035,7 +1033,7 @@ void AmberEditor::Panels::AssetBrowser::ConsiderItem(AmberUI::Widgets::TreeNode*
 	auto& itemGroup = p_root ? p_root->CreateWidget<AmberUI::Widgets::Group>() : m_assetList->CreateWidget<AmberUI::Widgets::Group>();
 
 	// Find the icon to apply to the item.
-	uint32_t iconTextureID = isDirectory ? EDITOR_CONTEXT(editorResources)->GetTexture("Icon_Folder")->ID : EDITOR_CONTEXT(editorResources)->GetFileIcon(itemName)->ID;
+	uint32_t iconTextureID = isDirectory ? EDITOR_CONTEXT(EditorResources)->GetTexture("Icon_Folder")->ID : EDITOR_CONTEXT(EditorResources)->GetFileIcon(itemName)->ID;
 
 	itemGroup.CreateWidget<AmberUI::Widgets::Image>(iconTextureID, glm::vec2{ 16, 16 }).LineBreak = false;
 
@@ -1079,7 +1077,7 @@ void AmberEditor::Panels::AssetBrowser::ConsiderItem(AmberUI::Widgets::TreeNode*
 
 						std::string folderName = AmberTools::Utils::PathParser::GetElementName(folderReceivedPath) + '\\';
 						std::string prevPath = folderReceivedPath;
-						std::string correctPath = m_pathUpdate.find(&treeNode) != m_pathUpdate.end() ? m_pathUpdate.at(&treeNode) : path;
+						std::string correctPath = PathUpdate.find(&treeNode) != PathUpdate.end() ? PathUpdate.at(&treeNode) : path;
 						std::string newPath = correctPath + folderName;
 
 						if (!(newPath.find(prevPath) != std::string::npos) || prevPath == newPath)
@@ -1132,7 +1130,7 @@ void AmberEditor::Panels::AssetBrowser::ConsiderItem(AmberUI::Widgets::TreeNode*
 
 						std::string fileName = AmberTools::Utils::PathParser::GetElementName(fileReceivedPath);
 						std::string prevPath = fileReceivedPath;
-						std::string correctPath = m_pathUpdate.find(&treeNode) != m_pathUpdate.end() ? m_pathUpdate.at(&treeNode) : path;
+						std::string correctPath = PathUpdate.find(&treeNode) != PathUpdate.end() ? PathUpdate.at(&treeNode) : path;
 						std::string newPath = correctPath + fileName;
 
 						if (!std::filesystem::exists(newPath))
@@ -1189,7 +1187,7 @@ void AmberEditor::Panels::AssetBrowser::ConsiderItem(AmberUI::Widgets::TreeNode*
 					treeNode.Open();
 					treeNode.RemoveAllWidgets();
 					ParseFolder(treeNode, std::filesystem::directory_entry(p_newPath), p_isEngineItem);
-					m_pathUpdate[&treeNode] = p_newPath;
+					PathUpdate[&treeNode] = p_newPath;
 				}
 				else
 				{
@@ -1241,9 +1239,9 @@ void AmberEditor::Panels::AssetBrowser::ConsiderItem(AmberUI::Widgets::TreeNode*
 			itemGroup.Destroy();
 
 			// Forget the current scene source path if the deleted file is the current scene.
-			if (EDITOR_CONTEXT(sceneManager).GetCurrentSceneSourcePath() == p_deletedPath)
+			if (EDITOR_CONTEXT(SceneManager).GetCurrentSceneSourcePath() == p_deletedPath)
 			{
-				EDITOR_CONTEXT(sceneManager).ForgetCurrentSceneSourcePath();
+				EDITOR_CONTEXT(SceneManager).ForgetCurrentSceneSourcePath();
 			}
 		};
 
@@ -1263,9 +1261,9 @@ void AmberEditor::Panels::AssetBrowser::ConsiderItem(AmberUI::Widgets::TreeNode*
 					{
 						EDITOR_EXEC(PropagateFileRename(p_prev, p_newPath));
 						// Update the current scene source path if the renamed file is the current scene.
-						if (EDITOR_CONTEXT(sceneManager).GetCurrentSceneSourcePath() == p_prev)
+						if (EDITOR_CONTEXT(SceneManager).GetCurrentSceneSourcePath() == p_prev)
 						{
-							EDITOR_CONTEXT(sceneManager).StoreCurrentSceneSourcePath(p_newPath);
+							EDITOR_CONTEXT(SceneManager).StoreCurrentSceneSourcePath(p_newPath);
 						}
 					}
 					else

@@ -8,7 +8,7 @@
 
 AmberCore::ECS::Components::CLight::CLight(Actor& p_owner, AmberRendering::Settings::ELightType p_type) :
 AComponent(p_owner),
-m_data(p_owner.transform.GetTransform(), p_type)
+m_data(p_owner.Transform.GetTransform(), p_type)
 {
 }
 

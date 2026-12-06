@@ -4,10 +4,10 @@ namespace AmberRendering::Settings
 {
 	struct DriverSettings
 	{
-		bool enableDepthTest		= true;
-		bool enableBackFaceCulling	= true;
-		bool enableBlend			= true;
-		bool enableMultisample		= true;
-		bool enableDebugCallback	= true;
+		bool EnableDepthTest		= true;
+		bool EnableBackFaceCulling	= true;
+		bool EnableBlend			= true;
+		bool EnableMultisample		= true;
+		bool EnableDebugCallback	= true;
 	};
 }

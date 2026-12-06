@@ -43,14 +43,14 @@ void AmberGame::Debug::GameProfiler::Update(float p_deltaTime)
 			m_profiler.ClearHistory();
 			m_actionList->RemoveAllWidgets();
 
-			m_elapsedFramesText->Content = "Elapsed frames: " + std::to_string(report.elapsedFrames);
-			m_elapsedTimeText->Content = "Elapsed time: " + std::to_string(report.elaspedTime);
+			m_elapsedFramesText->Content = "Elapsed frames: " + std::to_string(report.ElapsedFrames);
+			m_elapsedTimeText->Content = "Elapsed time: " + std::to_string(report.ElapsedTime);
 
 			m_actionList->CreateWidget<AmberUI::Widgets::Text>("Action | Total duration | Frame duration | Frame load | Total calls");
 
-			for (AmberTools::Analytics::Profiling::ProfilerReport::Action& action : report.actions)
+			for (AmberTools::Analytics::Profiling::ProfilerReport::Action& action : report.Actions)
 			{
-				AmberRendering::Data::Color color = CalculateActionColor(action.percentage);
+				AmberRendering::Data::Color color = CalculateActionColor(action.Percentage);
 				m_actionList->CreateWidget<AmberUI::Widgets::TextColored>(GenerateActionString(action), color);
 			}
 
@@ -83,11 +83,11 @@ std::string AmberGame::Debug::GameProfiler::GenerateActionString(AmberTools::Ana
 {
 	std::string result;
 
-	result += "[" + p_action.name + "]";
-	result += std::to_string(p_action.duration) + "s (total) | ";
-	result += std::to_string(p_action.duration / p_action.calls) + "s (per call) | ";
-	result += std::to_string(p_action.percentage) + "%% | ";
-	result += std::to_string(p_action.calls) + " calls";
+	result += "[" + p_action.Name + "]";
+	result += std::to_string(p_action.Duration) + "s (total) | ";
+	result += std::to_string(p_action.Duration / p_action.Calls) + "s (per call) | ";
+	result += std::to_string(p_action.Percentage) + "%% | ";
+	result += std::to_string(p_action.Calls) + " calls";
 
 	return result;
 }

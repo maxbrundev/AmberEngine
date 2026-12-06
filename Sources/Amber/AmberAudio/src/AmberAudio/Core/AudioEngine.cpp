@@ -12,10 +12,10 @@ m_workingDirectory(p_workingDirectory)
 	using AudioSourceReceiver = void(AudioEngine::*)(Entities::AudioSource&);
 	using AudioListenerReceiver = void(AudioEngine::*)(Entities::AudioListener&);
 
-	Entities::AudioSource::CreatedEvent += std::bind(static_cast<AudioSourceReceiver>(&AudioEngine::Consider), this, std::placeholders::_1);
-	Entities::AudioSource::DestroyedEvent += std::bind(static_cast<AudioSourceReceiver>(&AudioEngine::Unconsider), this, std::placeholders::_1);
-	Entities::AudioListener::CreatedEvent += std::bind(static_cast<AudioListenerReceiver>(&AudioEngine::Consider), this, std::placeholders::_1);
-	Entities::AudioListener::DestroyedEvent += std::bind(static_cast<AudioListenerReceiver>(&AudioEngine::Unconsider), this, std::placeholders::_1);
+	Entities::AudioSource::CREATED_EVENT += std::bind(static_cast<AudioSourceReceiver>(&AudioEngine::Consider), this, std::placeholders::_1);
+	Entities::AudioSource::DESTROYED_EVENT += std::bind(static_cast<AudioSourceReceiver>(&AudioEngine::Unconsider), this, std::placeholders::_1);
+	Entities::AudioListener::CREATED_EVENT += std::bind(static_cast<AudioListenerReceiver>(&AudioEngine::Consider), this, std::placeholders::_1);
+	Entities::AudioListener::DESTROYED_EVENT += std::bind(static_cast<AudioListenerReceiver>(&AudioEngine::Unconsider), this, std::placeholders::_1);
 }
 
 AmberAudio::Core::AudioEngine::~AudioEngine()

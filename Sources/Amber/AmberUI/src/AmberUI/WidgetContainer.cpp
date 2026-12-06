@@ -34,7 +34,7 @@ void AmberUI::WidgetContainer::RemoveWidget(Widgets::AWidget& p_widget)
 		return false;
 	};
 
-	if (!removeFrom(m_widgets))
+	if (!removeFrom(Widgets))
 	{
 		removeFrom(m_pendingWidgets);
 	}
@@ -44,7 +44,7 @@ void AmberUI::WidgetContainer::RemoveAllWidgets()
 {
 	if (m_isDrawing)
 	{
-		for (auto& widget : m_widgets)
+		for (auto& widget : Widgets)
 		{
 			widget->Destroy();
 		}
@@ -57,7 +57,7 @@ void AmberUI::WidgetContainer::RemoveAllWidgets()
 		return;
 	}
 
-	m_widgets.clear();
+	Widgets.clear();
 	m_pendingWidgets.clear();
 }
 
@@ -94,7 +94,7 @@ void AmberUI::WidgetContainer::TransferWidget(Widgets::AWidget& p_widget, Widget
 		return result;
 	};
 
-	std::unique_ptr<Widgets::AWidget> widget = extract(source->m_widgets);
+	std::unique_ptr<Widgets::AWidget> widget = extract(source->Widgets);
 
 	if (!widget)
 	{
@@ -110,10 +110,10 @@ void AmberUI::WidgetContainer::TransferWidget(Widgets::AWidget& p_widget, Widget
 
 void AmberUI::WidgetContainer::CollectGarbage()
 {
-	m_widgets.erase(std::remove_if(m_widgets.begin(), m_widgets.end(), [](std::unique_ptr<Widgets::AWidget>& p_instance)
+	Widgets.erase(std::remove_if(Widgets.begin(), Widgets.end(), [](std::unique_ptr<Widgets::AWidget>& p_instance)
 	{
 		return p_instance && p_instance->IsDestroyed();
-	}), m_widgets.end());
+	}), Widgets.end());
 }
 
 void AmberUI::WidgetContainer::DrawWidgets()
@@ -123,16 +123,16 @@ void AmberUI::WidgetContainer::DrawWidgets()
 
 	m_isDrawing = true;
 
-	if (m_isReversedDrawOrder)
+	if (IsReversedDrawOrder)
 	{
-		for (auto it = m_widgets.crbegin(); it != m_widgets.crend(); ++it)
+		for (auto it = Widgets.crbegin(); it != Widgets.crend(); ++it)
 		{
 			it->get()->Draw();
 		}
 	}
 	else
 	{
-		for (const auto& widget : m_widgets)
+		for (const auto& widget : Widgets)
 		{
 			widget->Draw();
 		}
@@ -148,7 +148,7 @@ void AmberUI::WidgetContainer::DrawWidgets()
 
 void AmberUI::WidgetContainer::SetReverseDrawOrder(bool p_value)
 {
-	m_isReversedDrawOrder = p_value;
+	IsReversedDrawOrder = p_value;
 }
 
 void AmberUI::WidgetContainer::MoveWidgetIndex(size_t p_fromIndex, size_t p_toIndex)
@@ -159,7 +159,7 @@ void AmberUI::WidgetContainer::MoveWidgetIndex(size_t p_fromIndex, size_t p_toIn
 		return;
 	}
 
-	if (p_fromIndex > m_widgets.size() - 1 || p_toIndex > m_widgets.size() - 1)
+	if (p_fromIndex > Widgets.size() - 1 || p_toIndex > Widgets.size() - 1)
 	{
 		return;
 	}
@@ -171,17 +171,17 @@ void AmberUI::WidgetContainer::MoveWidgetIndex(size_t p_fromIndex, size_t p_toIn
 
 	if (p_fromIndex < p_toIndex)
 	{
-		std::rotate(m_widgets.begin() + p_fromIndex, m_widgets.begin() + p_fromIndex + 1, m_widgets.begin() + p_toIndex + 1);
+		std::rotate(Widgets.begin() + p_fromIndex, Widgets.begin() + p_fromIndex + 1, Widgets.begin() + p_toIndex + 1);
 	}
 	else
 	{
-		std::rotate(m_widgets.begin() + p_toIndex, m_widgets.begin() + p_fromIndex, m_widgets.begin() + p_fromIndex + 1);
+		std::rotate(Widgets.begin() + p_toIndex, Widgets.begin() + p_fromIndex, Widgets.begin() + p_fromIndex + 1);
 	}
 }
 
 std::vector<std::unique_ptr<AmberUI::Widgets::AWidget>>& AmberUI::WidgetContainer::GetWidgets()
 {
-	return m_widgets;
+	return Widgets;
 }
 
 void AmberUI::WidgetContainer::AddWidget(std::unique_ptr<Widgets::AWidget>&& p_widget)
@@ -192,7 +192,7 @@ void AmberUI::WidgetContainer::AddWidget(std::unique_ptr<Widgets::AWidget>&& p_w
 	}
 	else
 	{
-		m_widgets.push_back(std::move(p_widget));
+		Widgets.push_back(std::move(p_widget));
 	}
 }
 
@@ -200,7 +200,7 @@ void AmberUI::WidgetContainer::FlushPendingWidgets()
 {
 	for (auto& pendingWidget : m_pendingWidgets)
 	{
-		m_widgets.push_back(std::move(pendingWidget));
+		Widgets.push_back(std::move(pendingWidget));
 	}
 
 	m_pendingWidgets.clear();

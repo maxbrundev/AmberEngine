@@ -48,8 +48,8 @@ namespace AmberCore::ECS::Components
 		virtual void OnInspector(AmberUI::WidgetContainer& p_root) override;
 
 	public:
-		static AmberTools::Eventing::Event<Behaviour*> CreatedEvent;
-		static AmberTools::Eventing::Event<Behaviour*> DestroyedEvent;
+		static AmberTools::Eventing::Event<Behaviour*> CREATED_EVENT;
+		static AmberTools::Eventing::Event<Behaviour*> DESTROYED_EVENT;
 
 		const std::string Name;
 

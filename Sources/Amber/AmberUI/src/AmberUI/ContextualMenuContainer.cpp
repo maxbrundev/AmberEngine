@@ -4,8 +4,8 @@
 
 void AmberUI::ContextualMenuContainer::DrawContextualMenu()
 {
-	if (m_contextualMenu)
+	if (ContextualMenu)
 	{
-		m_contextualMenu->Draw();
+		ContextualMenu->Draw();
 	}
 }

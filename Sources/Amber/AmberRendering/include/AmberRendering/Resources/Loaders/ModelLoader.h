@@ -15,7 +15,7 @@ namespace AmberRendering::Resources::Loaders
 		static bool Destroy(Model*& p_modelInstance);
 
 	private:
-		static Parsers::AssimpParser __ASSIMP;
-		static std::string __FILE_TRACE;
+		static Parsers::AssimpParser ASSIMP;
+		static std::string FILE_TRACE;
 	};
 }

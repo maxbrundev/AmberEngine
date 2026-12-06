@@ -47,7 +47,7 @@ namespace AmberPhysics::Core
 		std::unique_ptr<btBroadphaseInterface> m_broadphase;
 		std::unique_ptr<btConstraintSolver> m_solver;
 
-		static std::map<std::pair<Entities::PhysicalObject*, Entities::PhysicalObject*>, bool> m_collisionEvents;
+		static std::map<std::pair<Entities::PhysicalObject*, Entities::PhysicalObject*>, bool> COLLISION_EVENTS;
 		std::vector<std::reference_wrapper<Entities::PhysicalObject>> m_physicalObjects;
 	};
 }

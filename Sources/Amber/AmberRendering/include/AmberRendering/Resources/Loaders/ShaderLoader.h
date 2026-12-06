@@ -21,6 +21,6 @@ namespace AmberRendering::Resources::Loaders
 		static uint32_t CreateShader(const std::string& p_vertexSource, const std::string& p_fragmentSource);
 		static uint32_t CompileShader(uint32_t p_type, const std::string& p_source, uint32_t p_program);
 
-		static std::string __FILE_TRACE;
+		static std::string FILE_TRACE;
 	};
 }

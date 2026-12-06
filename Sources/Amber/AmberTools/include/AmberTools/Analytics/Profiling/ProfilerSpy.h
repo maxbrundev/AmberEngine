@@ -6,7 +6,7 @@
 #include "AmberTools/Analytics/Profiling/Profiler.h"
 
 #define PROFILER_SPY(name)\
-		std::unique_ptr<AmberTools::Analytics::Profiling::ProfilerSpy> __profiler_spy__ = \
+		std::unique_ptr<AmberTools::Analytics::Profiling::ProfilerSpy> profilerSpy = \
 		AmberTools::Analytics::Profiling::Profiler::IsEnabled() ? std::make_unique<AmberTools::Analytics::Profiling::ProfilerSpy>(name) : nullptr
 
 namespace AmberTools::Analytics::Profiling
@@ -17,8 +17,8 @@ namespace AmberTools::Analytics::Profiling
 
 		~ProfilerSpy();
 
-		const	std::string								name;
-		const	std::chrono::steady_clock::time_point	start;
-				std::chrono::steady_clock::time_point	end;
+		const	std::string								Name;
+		const	std::chrono::steady_clock::time_point	Start;
+				std::chrono::steady_clock::time_point	End;
 	};
 }

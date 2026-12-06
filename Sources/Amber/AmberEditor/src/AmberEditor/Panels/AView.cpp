@@ -34,9 +34,9 @@ void AmberEditor::Panels::AView::FillEngineUBO()
 {
 	// The model matrix is skipped, as it is a special case that is modified on every draw call.
 	size_t offset = sizeof(glm::mat4);
-	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().engineUBO->SetSubData(m_camera.GetViewMatrix(), offset);
-	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().engineUBO->SetSubData(m_camera.GetProjectionMatrix(), offset);
-	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().engineUBO->SetSubData(m_cameraPosition, offset);
+	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().EngineUBO->SetSubData(m_camera.GetViewMatrix(), offset);
+	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().EngineUBO->SetSubData(m_camera.GetProjectionMatrix(), offset);
+	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().EngineUBO->SetSubData(m_cameraPosition, offset);
 }
 
 void AmberEditor::Panels::AView::ResizeFrameBuffer(uint16_t p_width, uint16_t p_height)
@@ -71,9 +71,9 @@ void AmberEditor::Panels::AView::Render()
 	FillEngineUBO();
 
 	auto [winWidth, winHeight] = GetSafeSize();
-	EDITOR_CONTEXT(renderer)->SetViewport(0, 0, winWidth, winHeight);
+	EDITOR_CONTEXT(Renderer)->SetViewport(0, 0, winWidth, winHeight);
 
-	EDITOR_CONTEXT(shapeDrawer)->SetViewProjection(m_camera.GetProjectionMatrix() * m_camera.GetViewMatrix());
+	EDITOR_CONTEXT(ShapeDrawer)->SetViewProjection(m_camera.GetProjectionMatrix() * m_camera.GetViewMatrix());
 
 	RenderImplementation();
 }

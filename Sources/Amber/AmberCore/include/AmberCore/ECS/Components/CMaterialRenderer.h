@@ -16,7 +16,7 @@ namespace AmberCore::ECS::Components
 		using MaterialList  = std::array<AmberCore::Resources::Material*, MAX_MATERIAL_COUNT>;
 		using MaterialField = std::array<std::array<AmberUI::Widgets::AWidget*, 3>, MAX_MATERIAL_COUNT>;
 
-		static AmberTools::Eventing::Event<const std::string&, const std::string&> MaterialFilesGenerationRequestedEvent;
+		static AmberTools::Eventing::Event<const std::string&, const std::string&> MATERIAL_FILES_GENERATION_REQUESTED_EVENT;
 
 		CMaterialRenderer(Actor& p_owner);
 		virtual ~CMaterialRenderer() override = default;

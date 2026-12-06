@@ -61,7 +61,7 @@ void AmberEditor::Panels::AssetView::RenderImplementation()
 {
 	PrepareCamera();
 
-	AmberCore::Rendering::ECSRenderer& baseRenderer = *EDITOR_CONTEXT(renderer).get();
+	AmberCore::Rendering::ECSRenderer& baseRenderer = *EDITOR_CONTEXT(Renderer).get();
 
 	m_frameBuffer.Bind();
 

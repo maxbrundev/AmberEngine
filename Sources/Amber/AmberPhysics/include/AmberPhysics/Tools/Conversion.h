@@ -17,10 +17,10 @@ namespace AmberPhysics::Tools
 
 		static btQuaternion ToBtQuaternion(const glm::quat& p_quaternion);
 
-		static AmberMaths::Transform ToOvTransform(const btTransform& p_transform);
+		static AmberMaths::Transform ToTransform(const btTransform& p_transform);
 
-		static glm::vec3 ToOvVector3(const btVector3& p_vector);
+		static glm::vec3 ToVector3(const btVector3& p_vector);
 
-		static glm::quat ToOvQuaternion(const btQuaternion& p_quaternion);
+		static glm::quat ToQuaternion(const btQuaternion& p_quaternion);
 	};
 }

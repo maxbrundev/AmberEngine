@@ -11,10 +11,10 @@ namespace AmberCore::ECS
 	class Actor : public API::ISerializable
 	{
 	public:
-		static AmberTools::Eventing::Event<Actor&>         CreatedEvent;
-		static AmberTools::Eventing::Event<Actor&>         DestroyEvent;
-		static AmberTools::Eventing::Event<Actor&, Actor&> AttachEvent;
-		static AmberTools::Eventing::Event<Actor&, Actor*> DettachEvent;
+		static AmberTools::Eventing::Event<Actor&>         CREATED_EVENT;
+		static AmberTools::Eventing::Event<Actor&>         DESTROY_EVENT;
+		static AmberTools::Eventing::Event<Actor&, Actor&> ATTACH_EVENT;
+		static AmberTools::Eventing::Event<Actor&, Actor*> DETACH_EVENT;
 
 		AmberTools::Eventing::Event<Components::AComponent&> ComponentAddedEvent;
 		AmberTools::Eventing::Event<Components::AComponent&> ComponentRemovedEvent;
@@ -158,7 +158,7 @@ namespace AmberCore::ECS
 		bool m_wasActive = false;
 		Actor* m_parent = nullptr;
 		bool m_sleeping = true;
-		bool m_awaked = false;
+		bool m_awake = false;
 		bool m_started = false;
 		int64_t m_parentID = 0;
 		std::vector<Actor*> m_children;
@@ -166,6 +166,6 @@ namespace AmberCore::ECS
 		std::unordered_map<std::string, Components::Behaviour> m_behaviours;
 
 	public:
-		Components::CTransform& transform;
+		Components::CTransform& Transform;
 	};
 }

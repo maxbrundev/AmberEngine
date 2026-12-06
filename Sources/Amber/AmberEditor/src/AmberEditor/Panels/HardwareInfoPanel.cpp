@@ -13,7 +13,7 @@ m_logFrequency(p_logFrequency),
 m_maxElements(p_maxElements),
 m_hardwareInfo(new AmberTools::Analytics::Hardware::HardwareInfo(m_logFrequency))
 {
-	AmberCore::Rendering::ECSRenderer& renderer = *EDITOR_CONTEXT(renderer).get();
+	AmberCore::Rendering::ECSRenderer& renderer = *EDITOR_CONTEXT(Renderer).get();
 
 	// Display some static information about the graphics driver.
 	CreateWidget<AmberUI::Widgets::Text>("Vendor: " + renderer.GetDriver().GetString(GL_VENDOR));

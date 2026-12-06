@@ -8,22 +8,22 @@ AmberUI::Panels::APanelWindow::APanelWindow(const std::string& p_title, bool p_o
 Title(p_title),
 Settings(p_panelSettings),
 m_size(256, 144),
-Resizable(p_panelSettings.Resizable),
-Closable(p_panelSettings.Closable),
-Movable(p_panelSettings.Movable),
-Scrollable(p_panelSettings.Scrollable),
-Dockable(p_panelSettings.Dockable),
-HideBackground(p_panelSettings.HideBackground),
-ForceHorizontalScrollbar(p_panelSettings.ForceHorizontalScrollbar),
-ForceVerticalScrollbar(p_panelSettings.ForceVerticalScrollbar),
-AllowHorizontalScrollbar(p_panelSettings.AllowHorizontalScrollbar),
-BringToFrontOnFocus(p_panelSettings.BringToFrontOnFocus),
-Collapsable(p_panelSettings.Collapsable),
-AllowInputs(p_panelSettings.AllowInputs),
-TitleBar(p_panelSettings.TitleBar),
+m_resizable(p_panelSettings.Resizable),
+m_closable(p_panelSettings.Closable),
+m_movable(p_panelSettings.Movable),
+m_scrollable(p_panelSettings.Scrollable),
+m_dockable(p_panelSettings.Dockable),
+m_hideBackground(p_panelSettings.HideBackground),
+m_forceHorizontalScrollbar(p_panelSettings.ForceHorizontalScrollbar),
+m_forceVerticalScrollbar(p_panelSettings.ForceVerticalScrollbar),
+m_allowHorizontalScrollbar(p_panelSettings.AllowHorizontalScrollbar),
+m_bringToFrontOnFocus(p_panelSettings.BringToFrontOnFocus),
+m_collapsible(p_panelSettings.Collapsible),
+m_allowInputs(p_panelSettings.AllowInputs),
+m_titleBar(p_panelSettings.TitleBar),
 m_opened(p_opened)
 {
-	AutoSize = p_panelSettings.AutoSize;
+	m_autoSize = p_panelSettings.AutoSize;
 }
 
 void AmberUI::Panels::APanelWindow::Update()
@@ -192,62 +192,62 @@ void AmberUI::Panels::APanelWindow::DrawImplementation()
 	{
 		int windowFlags = ImGuiWindowFlags_None;
 
-		if (!Resizable)
+		if (!m_resizable)
 		{
 			windowFlags |= ImGuiWindowFlags_NoResize;
 		}
 
-		if (!Movable)
+		if (!m_movable)
 		{
 			windowFlags |= ImGuiWindowFlags_NoMove;
 		}
 
-		if (!Dockable)
+		if (!m_dockable)
 		{
 			windowFlags |= ImGuiWindowFlags_NoDocking;
 		}
 
-		if (HideBackground)
+		if (m_hideBackground)
 		{
 			windowFlags |= ImGuiWindowFlags_NoBackground;
 		}
 
-		if (ForceHorizontalScrollbar)
+		if (m_forceHorizontalScrollbar)
 		{
 			windowFlags |= ImGuiWindowFlags_AlwaysHorizontalScrollbar;
 		}
 
-		if (ForceVerticalScrollbar)
+		if (m_forceVerticalScrollbar)
 		{
 			windowFlags |= ImGuiWindowFlags_AlwaysVerticalScrollbar;
 		}
 
-		if (AllowHorizontalScrollbar)
+		if (m_allowHorizontalScrollbar)
 		{
 			windowFlags |= ImGuiWindowFlags_HorizontalScrollbar;
 		}
 
-		if (!BringToFrontOnFocus)
+		if (!m_bringToFrontOnFocus)
 		{
 			windowFlags |= ImGuiWindowFlags_NoBringToFrontOnFocus;
 		}
 
-		if (!Collapsable)
+		if (!m_collapsible)
 		{
 			windowFlags |= ImGuiWindowFlags_NoCollapse;
 		}
 
-		if (!AllowInputs)
+		if (!m_allowInputs)
 		{
 			windowFlags |= ImGuiWindowFlags_NoInputs;
 		}
 
-		if (!Scrollable)
+		if (!m_scrollable)
 		{
 			windowFlags |= ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoScrollbar;
 		}
 
-		if (!TitleBar)
+		if (!m_titleBar)
 		{
 			windowFlags |= ImGuiWindowFlags_NoTitleBar;
 		}

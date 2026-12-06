@@ -15,7 +15,7 @@
 #include "AmberUI/Widgets/Text.h"
 #include "AmberUI/Widgets/TextColored.h"
 
-AmberTools::Eventing::Event<const std::string&, const std::string&> AmberCore::ECS::Components::CMaterialRenderer::MaterialFilesGenerationRequestedEvent;
+AmberTools::Eventing::Event<const std::string&, const std::string&> AmberCore::ECS::Components::CMaterialRenderer::MATERIAL_FILES_GENERATION_REQUESTED_EVENT;
 
 AmberCore::ECS::Components::CMaterialRenderer::CMaterialRenderer(Actor& p_owner) :
 AComponent(p_owner)
@@ -57,7 +57,7 @@ void AmberCore::ECS::Components::CMaterialRenderer::GenerateModelMaterials(const
 
 			const std::string materialPath = materialFolder + materialName + ".abmat";
 
-			MaterialFilesGenerationRequestedEvent.Invoke(materialPath, p_shaderPath);
+			MATERIAL_FILES_GENERATION_REQUESTED_EVENT.Invoke(materialPath, p_shaderPath);
 
 			AmberCore::Resources::Material* mat = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>()[materialPath];
 			m_materials[materialIndex] = mat;
@@ -243,7 +243,7 @@ std::array<AmberUI::Widgets::AWidget*, 3> CustomMaterialDrawer(AmberUI::WidgetCo
 
 	widgets[0] = &p_root.CreateWidget<AmberUI::Widgets::TextColored>(p_name, AmberCore::Helpers::GUIDrawer::TITLE_COLOR);
 
-	std::string displayedText = (p_data ? p_data->path : std::string("Empty"));
+	std::string displayedText = (p_data ? p_data->Path : std::string("Empty"));
 	auto& rightSide = p_root.CreateWidget<AmberUI::Widgets::Group>();
 
 	auto& widget = rightSide.CreateWidget<AmberUI::Widgets::Text>(displayedText);

@@ -26,11 +26,11 @@ namespace AmberEditor::Panels
 
 		void Refresh();
 
-		static const std::string __FILENAMES_CHARS;
+		static const std::string FILENAMES_CHARS;
 
 		void ParseFolder(AmberUI::Widgets::TreeNode& p_root, const std::filesystem::directory_entry& p_directory, bool p_isEngineItem, bool p_scriptFolder = false);
 		void ConsiderItem(AmberUI::Widgets::TreeNode* p_root, const std::filesystem::directory_entry& p_entry, bool p_isEngineItem, bool p_autoOpen = false, bool p_scriptFolder = false);
-		std::unordered_map<AmberUI::Widgets::TreeNode*, std::string> m_pathUpdate;
+		std::unordered_map<AmberUI::Widgets::TreeNode*, std::string> PathUpdate;
 
 	private:
 		std::string m_engineAssetFolder;

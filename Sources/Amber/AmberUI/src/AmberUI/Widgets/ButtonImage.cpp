@@ -17,7 +17,7 @@ void AmberUI::Widgets::ButtonImage::DrawImplementation()
 	ImVec4 backgroundColor = Tools::Converter::ToImVec4(Background);
 	ImVec4 tintColor = Tools::Converter::ToImVec4(Tint);
 
-	if (ImGui::ImageButton(TextureID.raw, Tools::Converter::ToImVec2(Size), ImVec2(0.f, 1.f), ImVec2(1.f, 0.f), -1, backgroundColor, tintColor))
+	if (ImGui::ImageButton(TextureID.Raw, Tools::Converter::ToImVec2(Size), ImVec2(0.f, 1.f), ImVec2(1.f, 0.f), -1, backgroundColor, tintColor))
 	{
 		ClickedEvent.Invoke();
 	}

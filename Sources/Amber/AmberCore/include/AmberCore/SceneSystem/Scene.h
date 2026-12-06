@@ -23,14 +23,14 @@ namespace AmberCore::SceneSystem
 	class Scene : public API::ISerializable
 	{
 	public:
-		static AmberTools::Eventing::Event<bool> DirtyEvent;
+		static AmberTools::Eventing::Event<bool> DIRTY_EVENT;
 
 	public:
 		struct FastAccessComponents
 		{
-			std::vector<ECS::Components::CModelRenderer*> modelRenderers;
-			std::vector<ECS::Components::CCamera*>        cameras;
-			std::vector<ECS::Components::CLight*>         lights;
+			std::vector<ECS::Components::CModelRenderer*> ModelRenderers;
+			std::vector<ECS::Components::CCamera*>        Cameras;
+			std::vector<ECS::Components::CLight*>         Lights;
 		};
 
 		Scene() = default;

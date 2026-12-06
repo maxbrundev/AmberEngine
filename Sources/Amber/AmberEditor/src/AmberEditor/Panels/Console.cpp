@@ -15,7 +15,7 @@ std::pair<AmberRendering::Data::Color, std::string> GetWidgetSettingsFromLogData
 	std::string logHeader;
 	std::string logDateFormatted = "[";
 	bool isSecondPart = false;
-	std::for_each(p_logData.date.begin(), p_logData.date.end(), [&logDateFormatted, &isSecondPart](char p_char)
+	std::for_each(p_logData.Date.begin(), p_logData.Date.end(), [&logDateFormatted, &isSecondPart](char p_char)
 	{
 		if (isSecondPart)
 		{
@@ -30,7 +30,7 @@ std::pair<AmberRendering::Data::Color, std::string> GetWidgetSettingsFromLogData
 
 	logDateFormatted += "] ";
 
-	switch (p_logData.logLevel)
+	switch (p_logData.LogLevel)
 	{
 	default:
 	case AmberDebug::ELogLevel::LOG_DEFAULT:	return { { 1.f, 1.f, 1.f, 1.f }, logDateFormatted };
@@ -43,7 +43,7 @@ std::pair<AmberRendering::Data::Color, std::string> GetWidgetSettingsFromLogData
 AmberEditor::Panels::Console::Console(const std::string& p_title, bool p_opened, const AmberUI::Panels::PanelSettings& p_windowSettings) :
 AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings)
 {
-	AllowHorizontalScrollbar = true;
+	m_allowHorizontalScrollbar = true;
 
 	auto& clearButton = CreateWidget<AmberUI::Widgets::Button>("Clear");
 	clearButton.Size = { 50.f, 0.f };
@@ -79,18 +79,18 @@ AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings)
 
 	EDITOR_EVENT(PlayEvent) += std::bind(&Console::ClearOnPlay, this);
 
-	AmberDebug::Logger::LogEvent += std::bind(&Console::OnLogIntercepted, this, std::placeholders::_1);
+	AmberDebug::Logger::LOG_EVENT += std::bind(&Console::OnLogIntercepted, this, std::placeholders::_1);
 }
 
 void AmberEditor::Panels::Console::OnLogIntercepted(const AmberDebug::LogData& p_logData)
 {
 	auto [logColor, logDate] = GetWidgetSettingsFromLogData(p_logData);
 
-	auto& consoleItem1 = m_logGroup->CreateWidget<AmberUI::Widgets::TextColored>(logDate + "\t" + p_logData.message, logColor);
+	auto& consoleItem1 = m_logGroup->CreateWidget<AmberUI::Widgets::TextColored>(logDate + "\t" + p_logData.Message, logColor);
 
-	consoleItem1.Enabled = IsAllowedByFilter(p_logData.logLevel);
+	consoleItem1.Enabled = IsAllowedByFilter(p_logData.LogLevel);
 
-	m_logTextWidgets[&consoleItem1] = p_logData.logLevel;
+	m_logTextWidgets[&consoleItem1] = p_logData.LogLevel;
 }
 
 void AmberEditor::Panels::Console::ClearOnPlay()

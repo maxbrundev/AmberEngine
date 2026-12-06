@@ -4,7 +4,7 @@
 
 void AmberUI::Panels::PanelMenuBar::DrawImplementation()
 {
-	if (!m_widgets.empty() && ImGui::BeginMainMenuBar())
+	if (!Widgets.empty() && ImGui::BeginMainMenuBar())
 	{
 		DrawWidgets();
 		ImGui::EndMainMenuBar();

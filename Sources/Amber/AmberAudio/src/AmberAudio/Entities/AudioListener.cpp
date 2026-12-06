@@ -2,8 +2,8 @@
 
 #include "AmberAudio/Entities/AudioListener.h"
 
-AmberTools::Eventing::Event<AmberAudio::Entities::AudioListener&> AmberAudio::Entities::AudioListener::CreatedEvent;
-AmberTools::Eventing::Event<AmberAudio::Entities::AudioListener&> AmberAudio::Entities::AudioListener::DestroyedEvent;
+AmberTools::Eventing::Event<AmberAudio::Entities::AudioListener&> AmberAudio::Entities::AudioListener::CREATED_EVENT;
+AmberTools::Eventing::Event<AmberAudio::Entities::AudioListener&> AmberAudio::Entities::AudioListener::DESTROYED_EVENT;
 
 AmberAudio::Entities::AudioListener::AudioListener() :
 m_transform(new AmberMaths::Transform()),
@@ -21,7 +21,7 @@ m_internalTransform(false)
 
 AmberAudio::Entities::AudioListener::~AudioListener()
 {
-	DestroyedEvent.Invoke(*this);
+	DESTROYED_EVENT.Invoke(*this);
 
 	if (m_internalTransform)
 	{
@@ -46,5 +46,5 @@ bool AmberAudio::Entities::AudioListener::IsEnabled() const
 
 void AmberAudio::Entities::AudioListener::Setup()
 {
-	CreatedEvent.Invoke(*this);
+	CREATED_EVENT.Invoke(*this);
 }

@@ -13,7 +13,7 @@ namespace AmberRendering::Resources::Parsers
 	{
 	public:
 		bool LoadModel(const std::string& p_filePath, std::vector<Mesh*>& p_meshes, std::vector<std::string>& p_materials, EModelParserFlags p_parserFlags);
-		std::map<int, std::vector<std::tuple<ETextureType, std::string>>> textureData;
+		std::map<int, std::vector<std::tuple<ETextureType, std::string>>> TextureData;
 
 	private:
 		void ProcessNode(const aiMatrix4x4* p_transform, const aiNode* p_node, const aiScene* p_scene, std::vector<Mesh*>& p_meshes);

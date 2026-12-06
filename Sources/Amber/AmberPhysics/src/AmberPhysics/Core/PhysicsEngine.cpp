@@ -6,7 +6,7 @@
 #include "AmberPhysics/Entities/PhysicalObject.h"
 #include "AmberPhysics/Tools/Conversion.h"
 
-std::map<std::pair<AmberPhysics::Entities::PhysicalObject*, AmberPhysics::Entities::PhysicalObject*>, bool> AmberPhysics::Core::PhysicsEngine::m_collisionEvents;
+std::map<std::pair<AmberPhysics::Entities::PhysicalObject*, AmberPhysics::Entities::PhysicalObject*>, bool> AmberPhysics::Core::PhysicsEngine::COLLISION_EVENTS;
 
 AmberPhysics::Core::PhysicsEngine::PhysicsEngine(const Settings::PhysicsSettings& p_settings)
 {
@@ -16,7 +16,7 @@ AmberPhysics::Core::PhysicsEngine::PhysicsEngine(const Settings::PhysicsSettings
 	m_solver = std::make_unique<btSequentialImpulseConstraintSolver>();
 	m_world = std::make_unique<btDiscreteDynamicsWorld>(m_dispatcher.get(), m_broadphase.get(), m_solver.get(), m_collisionConfig.get());
 
-	m_world->setGravity(Tools::Conversion::ToBtVector3(p_settings.gravity));
+	m_world->setGravity(Tools::Conversion::ToBtVector3(p_settings.Gravity));
 
 	ListenToPhysicalObjects();
 	SetCollisionCallback();
@@ -92,16 +92,16 @@ void AmberPhysics::Core::PhysicsEngine::SetGravity(const glm::vec3& p_gravity)
 
 glm::vec3 AmberPhysics::Core::PhysicsEngine::GetGravity() const
 {
-	return Tools::Conversion::ToOvVector3(m_world->getGravity());
+	return Tools::Conversion::ToVector3(m_world->getGravity());
 }
 
 void AmberPhysics::Core::PhysicsEngine::ListenToPhysicalObjects()
 {
-	Entities::PhysicalObject::CreatedEvent   += std::bind(static_cast<void(PhysicsEngine::*)(Entities::PhysicalObject&)>(&PhysicsEngine::Consider), this, std::placeholders::_1);
-	Entities::PhysicalObject::DestroyedEvent += std::bind(static_cast<void(PhysicsEngine::*)(Entities::PhysicalObject&)>(&PhysicsEngine::Unconsider), this, std::placeholders::_1);
+	Entities::PhysicalObject::CREATED_EVENT   += std::bind(static_cast<void(PhysicsEngine::*)(Entities::PhysicalObject&)>(&PhysicsEngine::Consider), this, std::placeholders::_1);
+	Entities::PhysicalObject::DESTROYED_EVENT += std::bind(static_cast<void(PhysicsEngine::*)(Entities::PhysicalObject&)>(&PhysicsEngine::Unconsider), this, std::placeholders::_1);
 
-	Entities::PhysicalObject::ConsiderEvent   += std::bind(static_cast<void(PhysicsEngine::*)(btRigidBody&)>(&PhysicsEngine::Consider), this, std::placeholders::_1);
-	Entities::PhysicalObject::UnconsiderEvent += std::bind(static_cast<void(PhysicsEngine::*)(btRigidBody&)>(&PhysicsEngine::Unconsider), this, std::placeholders::_1);
+	Entities::PhysicalObject::CONSIDER_EVENT   += std::bind(static_cast<void(PhysicsEngine::*)(btRigidBody&)>(&PhysicsEngine::Consider), this, std::placeholders::_1);
+	Entities::PhysicalObject::UNCONSIDER_EVENT += std::bind(static_cast<void(PhysicsEngine::*)(btRigidBody&)>(&PhysicsEngine::Unconsider), this, std::placeholders::_1);
 }
 
 void AmberPhysics::Core::PhysicsEngine::Consider(Entities::PhysicalObject& p_toConsider)
@@ -124,14 +124,14 @@ void AmberPhysics::Core::PhysicsEngine::Unconsider(Entities::PhysicalObject& p_t
 	}
 
 	{
-		decltype(m_collisionEvents)::iterator iter = m_collisionEvents.begin();
-		decltype(m_collisionEvents)::iterator endIter = m_collisionEvents.end();
+		decltype(COLLISION_EVENTS)::iterator iter = COLLISION_EVENTS.begin();
+		decltype(COLLISION_EVENTS)::iterator endIter = COLLISION_EVENTS.end();
 
 		for (; iter != endIter; )
 		{
 			if (iter->first.first == std::addressof(p_toUnconsider) || iter->first.second == std::addressof(p_toUnconsider))
 			{
-				m_collisionEvents.erase(iter++);
+				COLLISION_EVENTS.erase(iter++);
 			}
 			else
 			{
@@ -153,7 +153,7 @@ void AmberPhysics::Core::PhysicsEngine::Unconsider(btRigidBody& p_toUnconsider)
 
 void AmberPhysics::Core::PhysicsEngine::ResetCollisionEvents()
 {
-	for (auto& element : m_collisionEvents)
+	for (auto& element : COLLISION_EVENTS)
 	{
 		element.second = false;
 	}
@@ -161,7 +161,7 @@ void AmberPhysics::Core::PhysicsEngine::ResetCollisionEvents()
 
 void AmberPhysics::Core::PhysicsEngine::CheckCollisionStopEvents()
 {
-	for (auto it = m_collisionEvents.begin(); it != m_collisionEvents.end();)
+	for (auto it = COLLISION_EVENTS.begin(); it != COLLISION_EVENTS.end();)
 	{
 		std::pair<Entities::PhysicalObject*, Entities::PhysicalObject*> objects = it->first;
 
@@ -184,7 +184,7 @@ void AmberPhysics::Core::PhysicsEngine::CheckCollisionStopEvents()
 				}
 			}
 
-			it = m_collisionEvents.erase(it);
+			it = COLLISION_EVENTS.erase(it);
 		}
 		else
 		{
@@ -203,7 +203,7 @@ bool AmberPhysics::Core::PhysicsEngine::CollisionCallback(btManifoldPoint& p_man
 		// Pairs where both objects are triggers are ignored.
 		if (!object1->IsTrigger() || !object2->IsTrigger())
 		{
-			if (m_collisionEvents.find({ object1, object2 }) == m_collisionEvents.end())
+			if (COLLISION_EVENTS.find({ object1, object2 }) == COLLISION_EVENTS.end())
 			{
 				// A trigger object receives trigger events. A non-trigger object receives collision events,
 				// unless the other object is a trigger, in which case it receives nothing.
@@ -258,11 +258,11 @@ bool AmberPhysics::Core::PhysicsEngine::CollisionCallback(btManifoldPoint& p_man
 					}
 				}
 
-				m_collisionEvents[{ object1, object2 }] = true;
+				COLLISION_EVENTS[{ object1, object2 }] = true;
 			}
 			else
 			{
-				if (!m_collisionEvents[{ object1, object2 }])
+				if (!COLLISION_EVENTS[{ object1, object2 }])
 				{
 					// Object 1 (Stay event)
 					if (object1->IsTrigger())
@@ -289,7 +289,7 @@ bool AmberPhysics::Core::PhysicsEngine::CollisionCallback(btManifoldPoint& p_man
 						}
 					}
 
-					m_collisionEvents[{ object1, object2 }] = true;
+					COLLISION_EVENTS[{ object1, object2 }] = true;
 				}
 			}
 		}

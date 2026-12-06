@@ -26,10 +26,10 @@ namespace AmberRendering::Core
 	public:
 		struct FrameInfo
 		{
-			uint64_t batchCount    = 0;
-			uint64_t instanceCount = 0;
-			uint64_t polyCount     = 0;
-			uint64_t vertexCount   = 0;
+			uint64_t BatchCount    = 0;
+			uint64_t InstanceCount = 0;
+			uint64_t PolyCount     = 0;
+			uint64_t VertexCount   = 0;
 		};
 
 		Renderer(AmberRendering::Context::Driver& p_driver);

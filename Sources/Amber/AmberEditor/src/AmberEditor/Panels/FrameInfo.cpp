@@ -18,10 +18,10 @@ AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings)
 
 void AmberEditor::Panels::FrameInfo::Update(float p_deltaTime) const
 {
-	const std::unique_ptr<AmberCore::Rendering::ECSRenderer>& renderer = AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().renderer;
+	const std::unique_ptr<AmberCore::Rendering::ECSRenderer>& renderer = AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().Renderer;
 
-	m_batchCountText->Content = "Batches: " + AmberTools::Utils::Format::ToReadableNumber(renderer->GetFrameInfo().batchCount);
-	m_instanceCountText->Content = "Instances: " + AmberTools::Utils::Format::ToReadableNumber(renderer->GetFrameInfo().instanceCount);
-	m_polyCountText->Content = "Polygons: " + AmberTools::Utils::Format::ToReadableNumber(renderer->GetFrameInfo().polyCount);
-	m_vertexCountText->Content = "Vertices: " + AmberTools::Utils::Format::ToReadableNumber(renderer->GetFrameInfo().vertexCount);
+	m_batchCountText->Content = "Batches: " + AmberTools::Utils::Format::ToReadableNumber(renderer->GetFrameInfo().BatchCount);
+	m_instanceCountText->Content = "Instances: " + AmberTools::Utils::Format::ToReadableNumber(renderer->GetFrameInfo().InstanceCount);
+	m_polyCountText->Content = "Polygons: " + AmberTools::Utils::Format::ToReadableNumber(renderer->GetFrameInfo().PolyCount);
+	m_vertexCountText->Content = "Vertices: " + AmberTools::Utils::Format::ToReadableNumber(renderer->GetFrameInfo().VertexCount);
 }

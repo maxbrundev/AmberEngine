@@ -4,17 +4,17 @@ namespace AmberRendering::Data
 {
 	struct Color
 	{
-		static const Color Red;
-		static const Color Green;
-		static const Color Blue;
-		static const Color White;
-		static const Color Black;
-		static const Color Grey;
-		static const Color Yellow;
-		static const Color Cyan;
-		static const Color Magenta;
+		static const Color RED;
+		static const Color GREEN;
+		static const Color BLUE;
+		static const Color WHITE;
+		static const Color BLACK;
+		static const Color GREY;
+		static const Color YELLOW;
+		static const Color CYAN;
+		static const Color MAGENTA;
 
-		static const Color EditorYellow;
+		static const Color EDITOR_YELLOW;
 
 		float r;
 		float g;

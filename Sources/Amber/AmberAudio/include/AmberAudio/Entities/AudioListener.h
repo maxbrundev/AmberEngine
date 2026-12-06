@@ -21,8 +21,8 @@ namespace AmberAudio::Entities
 		void Setup();
 
 	public:
-		static AmberTools::Eventing::Event<AudioListener&> CreatedEvent;
-		static AmberTools::Eventing::Event<AudioListener&> DestroyedEvent;
+		static AmberTools::Eventing::Event<AudioListener&> CREATED_EVENT;
+		static AmberTools::Eventing::Event<AudioListener&> DESTROYED_EVENT;
 
 	private:
 		AmberMaths::Transform* const m_transform;

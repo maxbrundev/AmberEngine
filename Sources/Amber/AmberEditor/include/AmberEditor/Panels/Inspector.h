@@ -14,7 +14,7 @@ namespace AmberEditor::Panels
 		virtual ~Inspector() override;
 
 		void FocusActor(AmberCore::ECS::Actor& p_actor);
-		void UnFocus();
+		void Unfocus();
 
 		void CreateActorInspector(AmberCore::ECS::Actor& p_target);
 		AmberCore::ECS::Actor* GetTargetActor() const;

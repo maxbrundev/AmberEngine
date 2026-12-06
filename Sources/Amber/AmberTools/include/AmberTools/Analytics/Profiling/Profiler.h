@@ -34,12 +34,12 @@ namespace AmberTools::Analytics::Profiling
 	private:
 		std::chrono::steady_clock::time_point m_lastTime;
 
-		static bool __ENABLED;
+		static bool ENABLED;
 
-		static std::mutex									__SAVE_MUTEX;
-		static std::unordered_map<std::string, double>		__ELAPSED_HISTORY;
-		static std::unordered_map<std::string, uint64_t>	__CALLS_COUNTER;
-		static std::vector<std::thread::id>					__WORKING_THREADS;
-		static uint32_t										__ELAPSED_FRAMES;
+		static std::mutex									SAVE_MUTEX;
+		static std::unordered_map<std::string, double>		ELAPSED_HISTORY;
+		static std::unordered_map<std::string, uint64_t>	CALLS_COUNTER;
+		static std::vector<std::thread::id>					WORKING_THREADS;
+		static uint32_t										ELAPSED_FRAMES;
 	};
 }

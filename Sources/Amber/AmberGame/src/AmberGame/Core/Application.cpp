@@ -29,5 +29,5 @@ void AmberGame::Core::Application::Run()
 
 bool AmberGame::Core::Application::IsRunning() const
 {
-	return !m_context.window->ShouldClose();
+	return !m_context.Window->ShouldClose();
 }

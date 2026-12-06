@@ -7,19 +7,19 @@
 #include "AmberDebug/Logger.h"
 #include "AmberUI/Widgets/TextColored.h"
 
-AmberTools::Eventing::Event<AmberCore::ECS::Components::Behaviour*> AmberCore::ECS::Components::Behaviour::CreatedEvent;
-AmberTools::Eventing::Event<AmberCore::ECS::Components::Behaviour*> AmberCore::ECS::Components::Behaviour::DestroyedEvent;
+AmberTools::Eventing::Event<AmberCore::ECS::Components::Behaviour*> AmberCore::ECS::Components::Behaviour::CREATED_EVENT;
+AmberTools::Eventing::Event<AmberCore::ECS::Components::Behaviour*> AmberCore::ECS::Components::Behaviour::DESTROYED_EVENT;
 
 AmberCore::ECS::Components::Behaviour::Behaviour(ECS::Actor& p_owner, const std::string& p_name) :
 AComponent(p_owner),
 Name(p_name)
 {
-	CreatedEvent.Invoke(this);
+	CREATED_EVENT.Invoke(this);
 }
 
 AmberCore::ECS::Components::Behaviour::~Behaviour()
 {
-	DestroyedEvent.Invoke(this);
+	DESTROYED_EVENT.Invoke(this);
 }
 
 std::string AmberCore::ECS::Components::Behaviour::GetName()
@@ -149,12 +149,12 @@ void AmberCore::ECS::Components::Behaviour::OnInspector(AmberUI::WidgetContainer
 {
 	if (m_object.valid())
 	{
-		p_root.CreateWidget<AmberUI::Widgets::TextColored>("Ready", AmberRendering::Data::Color::Green);
-		p_root.CreateWidget<AmberUI::Widgets::TextColored>("Your script was successfully interpreted by the engine", AmberRendering::Data::Color::White);
+		p_root.CreateWidget<AmberUI::Widgets::TextColored>("Ready", AmberRendering::Data::Color::GREEN);
+		p_root.CreateWidget<AmberUI::Widgets::TextColored>("Your script was successfully interpreted by the engine", AmberRendering::Data::Color::WHITE);
 	}
 	else
 	{
-		p_root.CreateWidget<AmberUI::Widgets::TextColored>("Compilation failed!", AmberRendering::Data::Color::Red);
-		p_root.CreateWidget<AmberUI::Widgets::TextColored>("Check the console for more information", AmberRendering::Data::Color::White);
+		p_root.CreateWidget<AmberUI::Widgets::TextColored>("Compilation failed!", AmberRendering::Data::Color::RED);
+		p_root.CreateWidget<AmberUI::Widgets::TextColored>("Check the console for more information", AmberRendering::Data::Color::WHITE);
 	}
 }

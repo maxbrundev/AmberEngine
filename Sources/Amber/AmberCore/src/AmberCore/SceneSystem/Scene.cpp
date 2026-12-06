@@ -6,7 +6,7 @@
 #include "AmberCore/ECS/Components/CLight.h"
 #include "AmberCore/ECS/Components/CModelRenderer.h"
 
-AmberTools::Eventing::Event<bool> AmberCore::SceneSystem::Scene::DirtyEvent;
+AmberTools::Eventing::Event<bool> AmberCore::SceneSystem::Scene::DIRTY_EVENT;
 
 AmberCore::SceneSystem::Scene::~Scene()
 {
@@ -79,17 +79,17 @@ void AmberCore::SceneSystem::Scene::AddActor(ECS::Actor* p_actor)
 
 	if (ECS::Components::CModelRenderer* const result = instance.GetComponent<ECS::Components::CModelRenderer>(); result != nullptr)
 	{
-		m_fastAccessComponents.modelRenderers.push_back(result);
+		m_fastAccessComponents.ModelRenderers.push_back(result);
 	}
 
 	if (ECS::Components::CCamera* const result = instance.GetComponent<ECS::Components::CCamera>(); result != nullptr)
 	{
-		m_fastAccessComponents.cameras.push_back(result);
+		m_fastAccessComponents.Cameras.push_back(result);
 	}
 
 	if (ECS::Components::CLight* const result = instance.GetComponent<ECS::Components::CLight>(); result != nullptr)
 	{
-		m_fastAccessComponents.lights.push_back(result);
+		m_fastAccessComponents.Lights.push_back(result);
 	}
 
 	instance.ComponentAddedEvent += std::bind(&Scene::OnComponentAdded, this, std::placeholders::_1);
@@ -110,7 +110,7 @@ AmberCore::ECS::Actor& AmberCore::SceneSystem::Scene::CreateActor(const std::str
 	instance.ComponentAddedEvent += std::bind(&Scene::OnComponentAdded, this, std::placeholders::_1);
 	instance.ComponentRemovedEvent += std::bind(&Scene::OnComponentRemoved, this, std::placeholders::_1);
 
-	DirtyEvent.Invoke(true);
+	DIRTY_EVENT.Invoke(true);
 
 	return instance;
 }
@@ -296,17 +296,17 @@ void AmberCore::SceneSystem::Scene::OnComponentAdded(ECS::Components::AComponent
 {
 	if (auto result = dynamic_cast<ECS::Components::CModelRenderer*>(&p_component))
 	{
-		m_fastAccessComponents.modelRenderers.push_back(result);
+		m_fastAccessComponents.ModelRenderers.push_back(result);
 	}
 
 	if (auto result = dynamic_cast<ECS::Components::CCamera*>(&p_component))
 	{
-		m_fastAccessComponents.cameras.push_back(result);
+		m_fastAccessComponents.Cameras.push_back(result);
 	}
 
 	if (auto result = dynamic_cast<ECS::Components::CLight*>(&p_component))
 	{
-		m_fastAccessComponents.lights.push_back(result);
+		m_fastAccessComponents.Lights.push_back(result);
 	}
 }
 
@@ -314,16 +314,16 @@ void AmberCore::SceneSystem::Scene::OnComponentRemoved(ECS::Components::ACompone
 {
 	if (auto result = dynamic_cast<ECS::Components::CModelRenderer*>(&p_component))
 	{
-		m_fastAccessComponents.modelRenderers.erase(std::remove(m_fastAccessComponents.modelRenderers.begin(), m_fastAccessComponents.modelRenderers.end(), result), m_fastAccessComponents.modelRenderers.end());
+		m_fastAccessComponents.ModelRenderers.erase(std::remove(m_fastAccessComponents.ModelRenderers.begin(), m_fastAccessComponents.ModelRenderers.end(), result), m_fastAccessComponents.ModelRenderers.end());
 	}
 
 	if (auto result = dynamic_cast<ECS::Components::CCamera*>(&p_component))
 	{
-		m_fastAccessComponents.cameras.erase(std::remove(m_fastAccessComponents.cameras.begin(), m_fastAccessComponents.cameras.end(), result), m_fastAccessComponents.cameras.end());
+		m_fastAccessComponents.Cameras.erase(std::remove(m_fastAccessComponents.Cameras.begin(), m_fastAccessComponents.Cameras.end(), result), m_fastAccessComponents.Cameras.end());
 	}
 
 	if (auto result = dynamic_cast<ECS::Components::CLight*>(&p_component))
 	{
-		m_fastAccessComponents.lights.erase(std::remove(m_fastAccessComponents.lights.begin(), m_fastAccessComponents.lights.end(), result), m_fastAccessComponents.lights.end());
+		m_fastAccessComponents.Lights.erase(std::remove(m_fastAccessComponents.Lights.begin(), m_fastAccessComponents.Lights.end(), result), m_fastAccessComponents.Lights.end());
 	}
 }

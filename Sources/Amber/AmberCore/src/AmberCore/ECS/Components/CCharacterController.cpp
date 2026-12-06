@@ -168,22 +168,22 @@ void AmberCore::ECS::Components::CCharacterController::HandleMovement(float p_de
 
 	if (inputManager.GetKey(AmberWindowing::Inputs::EKey::KEY_W) == AmberWindowing::Inputs::EKeyState::KEY_DOWN)
 	{
-		inputDirection += Owner.transform.GetWorldForward();
+		inputDirection += Owner.Transform.GetWorldForward();
 	}
 
 	if (inputManager.GetKey(AmberWindowing::Inputs::EKey::KEY_S) == AmberWindowing::Inputs::EKeyState::KEY_DOWN)
 	{
-		inputDirection -= Owner.transform.GetWorldForward();
+		inputDirection -= Owner.Transform.GetWorldForward();
 	}
 
 	if (inputManager.GetKey(AmberWindowing::Inputs::EKey::KEY_A) == AmberWindowing::Inputs::EKeyState::KEY_DOWN)
 	{
-		inputDirection += Owner.transform.GetWorldRight();
+		inputDirection += Owner.Transform.GetWorldRight();
 	}
 
 	if (inputManager.GetKey(AmberWindowing::Inputs::EKey::KEY_D) == AmberWindowing::Inputs::EKeyState::KEY_DOWN)
 	{
-		inputDirection -= Owner.transform.GetWorldRight();
+		inputDirection -= Owner.Transform.GetWorldRight();
 	}
 
 	inputDirection.y = 0.0f;
@@ -204,7 +204,7 @@ void AmberCore::ECS::Components::CCharacterController::HandleMovement(float p_de
 
 	if (m_running && hasInputDirection)
 	{
-		glm::vec3 forward = Owner.transform.GetWorldForward();
+		glm::vec3 forward = Owner.Transform.GetWorldForward();
 		forward.y = 0.0f;
 		m_running = glm::dot(inputDirection, glm::normalize(forward)) > 0.5f;
 	}
@@ -301,7 +301,7 @@ void AmberCore::ECS::Components::CCharacterController::TryStandUp()
 
 bool AmberCore::ECS::Components::CCharacterController::CanStandUp()
 {
-	glm::vec3 start = Owner.transform.GetWorldPosition();
+	glm::vec3 start = Owner.Transform.GetWorldPosition();
 	float distance = m_defaultHeight * 0.5f + GetRadius() + 0.05f;
 
 	return !RayHitsSolid(start, glm::vec3(0.0f, 1.0f, 0.0f), distance);
@@ -318,7 +318,7 @@ void AmberCore::ECS::Components::CCharacterController::UpdateCamera(float p_delt
 
 	m_currentEye = glm::mix(m_currentEye, targetEye, std::min(1.0f, m_eyeSmoothing * p_deltaTime));
 
-	m_cameraActor->transform.SetLocalPosition(glm::vec3(0.0f, m_currentEye, 0.0f));
+	m_cameraActor->Transform.SetLocalPosition(glm::vec3(0.0f, m_currentEye, 0.0f));
 
 	glm::vec3 velocity = GetLinearVelocity();
 
@@ -365,8 +365,8 @@ void AmberCore::ECS::Components::CCharacterController::HandleRotation(float p_de
 		m_mouseLook.y = -89.0f;
 	}
 
-	m_cameraActor->transform.SetLocalRotation(glm::quat(glm::radians(glm::vec3(-m_mouseLook.y, 0.0f, 0.0f))));
-	Owner.transform.SetLocalRotation(glm::quat(glm::radians(glm::vec3(0.0f, -m_mouseLook.x, 0.0f))));
+	m_cameraActor->Transform.SetLocalRotation(glm::quat(glm::radians(glm::vec3(-m_mouseLook.y, 0.0f, 0.0f))));
+	Owner.Transform.SetLocalRotation(glm::quat(glm::radians(glm::vec3(0.0f, -m_mouseLook.x, 0.0f))));
 }
 
 bool AmberCore::ECS::Components::CCharacterController::RayHitsSolid(const glm::vec3& p_start, const glm::vec3& p_direction, float p_distance)
@@ -395,7 +395,7 @@ bool AmberCore::ECS::Components::CCharacterController::RayHitsSolid(const glm::v
 bool AmberCore::ECS::Components::CCharacterController::IsGroundedAtOffset(const glm::vec3& p_offset)
 {
 	float halfHeight = GetHeight() * 0.5f + GetRadius();
-	glm::vec3 start = Owner.transform.GetWorldPosition() + p_offset - glm::vec3(0.0f, halfHeight - 0.1f, 0.0f);
+	glm::vec3 start = Owner.Transform.GetWorldPosition() + p_offset - glm::vec3(0.0f, halfHeight - 0.1f, 0.0f);
 
 	return RayHitsSolid(start, glm::vec3(0.0f, -1.0f, 0.0f), 0.25f);
 }
@@ -516,7 +516,7 @@ void AmberCore::ECS::Components::CCharacterController::OnInspector(AmberUI::Widg
 
 		if (Actor* cameraActor = FindCameraChild())
 		{
-			cameraActor->transform.SetLocalPosition(glm::vec3(0.0f, m_eyeHeight, 0.0f));
+			cameraActor->Transform.SetLocalPosition(glm::vec3(0.0f, m_eyeHeight, 0.0f));
 		}
 	};
 

@@ -201,22 +201,22 @@ void AmberEditor::Panels::Hierarchy::SetupActorTreeNode(AmberUI::Widgets::TreeNo
 AmberEditor::Panels::Hierarchy::Hierarchy(const std::string& p_title, bool p_opened, AmberUI::Panels::PanelSettings p_panelSettings) :
 AmberUI::Panels::APanelWindow(p_title, p_opened, p_panelSettings)
 {
-	AmberCore::ECS::Actor::CreatedEvent += [this](AmberCore::ECS::Actor& p_actor)
+	AmberCore::ECS::Actor::CREATED_EVENT += [this](AmberCore::ECS::Actor& p_actor)
 	{
 		AddActorByInstance(p_actor);
 	};
 
-	AmberCore::ECS::Actor::DestroyEvent += [this](AmberCore::ECS::Actor& p_actor)
+	AmberCore::ECS::Actor::DESTROY_EVENT += [this](AmberCore::ECS::Actor& p_actor)
 	{
 		DeleteActorByInstance(p_actor);
 	};
 
-	AmberCore::ECS::Actor::AttachEvent += [this](AmberCore::ECS::Actor& p_actor, AmberCore::ECS::Actor& p_parentActor)
+	AmberCore::ECS::Actor::ATTACH_EVENT += [this](AmberCore::ECS::Actor& p_actor, AmberCore::ECS::Actor& p_parentActor)
 	{
 		AttachActorNodeToParentNode(p_actor, p_parentActor);
 	};
 
-	AmberCore::ECS::Actor::DettachEvent += [this](AmberCore::ECS::Actor& p_actor, AmberCore::ECS::Actor* p_parentActor)
+	AmberCore::ECS::Actor::DETACH_EVENT += [this](AmberCore::ECS::Actor& p_actor, AmberCore::ECS::Actor* p_parentActor)
 	{
 		DetachActorNodeFromParentNode(p_actor, p_parentActor);
 	};
@@ -225,10 +225,10 @@ AmberUI::Panels::APanelWindow(p_title, p_opened, p_panelSettings)
 	m_sceneNameText->Content = "New Scene";
 
 	CreateWidget<AmberUI::Widgets::Separator>();
-	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().sceneManager.SceneUnloadEvent += std::bind(&Hierarchy::Clear, this);
+	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().SceneManager.SceneUnloadEvent += std::bind(&Hierarchy::Clear, this);
 
-	m_sceneNameChangedListenerId = AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().sceneManager.CurrentSceneSourcePathChangedEvent.AddListener(std::bind(&Hierarchy::OnSceneNameChanged, this, std::placeholders::_1));
-	AmberCore::SceneSystem::Scene::DirtyEvent += [&](bool p_isDirty)
+	m_sceneNameChangedListenerId = AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().SceneManager.CurrentSceneSourcePathChangedEvent.AddListener(std::bind(&Hierarchy::OnSceneNameChanged, this, std::placeholders::_1));
+	AmberCore::SceneSystem::Scene::DIRTY_EVENT += [&](bool p_isDirty)
 	{
 		if (*--m_sceneNameText->Content.end() == '*')
 		{
@@ -257,7 +257,7 @@ AmberUI::Panels::APanelWindow(p_title, p_opened, p_panelSettings)
 
 AmberEditor::Panels::Hierarchy::~Hierarchy()
 {
-	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().sceneManager.CurrentSceneSourcePathChangedEvent.RemoveListener(m_sceneNameChangedListenerId);
+	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().SceneManager.CurrentSceneSourcePathChangedEvent.RemoveListener(m_sceneNameChangedListenerId);
 }
 
 void AmberEditor::Panels::Hierarchy::Clear()

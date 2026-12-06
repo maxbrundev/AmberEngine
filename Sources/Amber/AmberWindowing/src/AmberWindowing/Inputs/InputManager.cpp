@@ -19,7 +19,7 @@ AmberWindowing::Inputs::InputManager::~InputManager()
 	m_window.MouseButtonReleasedEvent.RemoveListener(m_mouseReleasedEventListenerId);
 }
 
-void AmberWindowing::Inputs::InputManager::clearEvents()
+void AmberWindowing::Inputs::InputManager::ClearEvents()
 {
 	m_keyEvents.clear();
 	m_mouseEvents.clear();

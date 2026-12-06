@@ -25,9 +25,9 @@ public:
 	m_path(p_path),
 	m_projectName(p_projectName)
 	{
-		Resizable = false;
-		Movable = false;
-		TitleBar = false;
+		m_resizable = false;
+		m_movable = false;
+		m_titleBar = false;
 
 		std::filesystem::create_directories(std::string(getenv("APPDATA")) + "\\AmberTech\\ABEditor\\");
 
@@ -280,12 +280,12 @@ void AmberEditor::Core::ProjectHub::SetupContext()
 	// Settings.
 	AmberWindowing::Settings::DeviceSettings deviceSettings;
 	AmberWindowing::Settings::WindowSettings windowSettings;
-	windowSettings.title = "Amber - Project Hub";
-	windowSettings.width = 1000;
-	windowSettings.height = 580;
-	windowSettings.fullScreen = false;
-	windowSettings.resizable = false;
-	windowSettings.decorated = true;
+	windowSettings.Title = "Amber - Project Hub";
+	windowSettings.Width = 1000;
+	windowSettings.Height = 580;
+	windowSettings.FullScreen = false;
+	windowSettings.Resizable = false;
+	windowSettings.Decorated = true;
 
 	// Window creation.
 	m_device = std::make_unique<AmberWindowing::Context::Device>(deviceSettings);

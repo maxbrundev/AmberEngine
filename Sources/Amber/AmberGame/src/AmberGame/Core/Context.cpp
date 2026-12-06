@@ -5,83 +5,83 @@
 #include "AmberTools/Global/ServiceLocator.h"
 
 AmberGame::Core::Context::Context() :
-engineAssetsPath("Data\\Engine\\"),
-projectAssetsPath("Data\\User\\Assets\\"),
-projectScriptsPath("Data\\User\\Scripts\\"),
-projectSettings("Data\\User\\Game.ini"),
-sceneManager(projectAssetsPath)
+EngineAssetsPath("Data\\Engine\\"),
+ProjectAssetsPath("Data\\User\\Assets\\"),
+ProjectScriptsPath("Data\\User\\Scripts\\"),
+ProjectSettings("Data\\User\\Game.ini"),
+SceneManager(ProjectAssetsPath)
 {
-	AmberCore::ResourceManagement::ModelManager::ProvideAssetPaths(projectAssetsPath, engineAssetsPath);
-	AmberCore::ResourceManagement::TextureManager::ProvideAssetPaths(projectAssetsPath, engineAssetsPath);
-	AmberCore::ResourceManagement::ShaderManager::ProvideAssetPaths(projectAssetsPath, engineAssetsPath);
-	AmberCore::ResourceManagement::MaterialManager::ProvideAssetPaths(projectAssetsPath, engineAssetsPath);
-	AmberCore::ResourceManagement::SoundManager::ProvideAssetPaths(projectAssetsPath, engineAssetsPath);
+	AmberCore::ResourceManagement::ModelManager::ProvideAssetPaths(ProjectAssetsPath, EngineAssetsPath);
+	AmberCore::ResourceManagement::TextureManager::ProvideAssetPaths(ProjectAssetsPath, EngineAssetsPath);
+	AmberCore::ResourceManagement::ShaderManager::ProvideAssetPaths(ProjectAssetsPath, EngineAssetsPath);
+	AmberCore::ResourceManagement::MaterialManager::ProvideAssetPaths(ProjectAssetsPath, EngineAssetsPath);
+	AmberCore::ResourceManagement::SoundManager::ProvideAssetPaths(ProjectAssetsPath, EngineAssetsPath);
 
 	AmberWindowing::Settings::DeviceSettings deviceSettings;
-	deviceSettings.contextVersionMajor = 4;
-	deviceSettings.contextVersionMinor = 3;
-	deviceSettings.debugProfile = false;
+	deviceSettings.ContextVersionMajor = 4;
+	deviceSettings.ContextVersionMinor = 3;
+	deviceSettings.DebugProfile = false;
 
-	const std::string executableName = projectSettings.GetOrDefault<std::string>("executable_name", "Amber Game");
+	const std::string executableName = ProjectSettings.GetOrDefault<std::string>("executable_name", "Amber Game");
 
 	AmberWindowing::Settings::WindowSettings windowSettings;
-	windowSettings.title = executableName.c_str();
-	windowSettings.width = static_cast<uint16_t>(projectSettings.GetOrDefault<int>("x_resolution", 1280));
-	windowSettings.height = static_cast<uint16_t>(projectSettings.GetOrDefault<int>("y_resolution", 720));
-	windowSettings.fullScreen = projectSettings.GetOrDefault<bool>("fullscreen", false);
-	windowSettings.resizable = false;
-	windowSettings.vsync = projectSettings.GetOrDefault<bool>("vsync", true);
-	windowSettings.samples = static_cast<uint8_t>(projectSettings.GetOrDefault<int>("samples", 4));
+	windowSettings.Title = executableName.c_str();
+	windowSettings.Width = static_cast<uint16_t>(ProjectSettings.GetOrDefault<int>("x_resolution", 1280));
+	windowSettings.Height = static_cast<uint16_t>(ProjectSettings.GetOrDefault<int>("y_resolution", 720));
+	windowSettings.FullScreen = ProjectSettings.GetOrDefault<bool>("fullscreen", false);
+	windowSettings.Resizable = false;
+	windowSettings.Vsync = ProjectSettings.GetOrDefault<bool>("vsync", true);
+	windowSettings.Samples = static_cast<uint8_t>(ProjectSettings.GetOrDefault<int>("samples", 4));
 
-	device = std::make_unique<AmberWindowing::Context::Device>(deviceSettings);
-	window = std::make_unique<AmberWindowing::Context::Window>(*device, windowSettings);
+	Device = std::make_unique<AmberWindowing::Context::Device>(deviceSettings);
+	Window = std::make_unique<AmberWindowing::Context::Window>(*Device, windowSettings);
 
-	auto [monWidth, monHeight] = device->GetMonitorSize();
-	auto [winWidth, winHeight] = window->GetSize();
-	window->SetPosition(monWidth / 2 - winWidth / 2, monHeight / 2 - winHeight / 2);
+	auto [monWidth, monHeight] = Device->GetMonitorSize();
+	auto [winWidth, winHeight] = Window->GetSize();
+	Window->SetPosition(monWidth / 2 - winWidth / 2, monHeight / 2 - winHeight / 2);
 
-	inputManager = std::make_unique<AmberWindowing::Inputs::InputManager>(*window);
+	InputManager = std::make_unique<AmberWindowing::Inputs::InputManager>(*Window);
 
 	AmberRendering::Settings::DriverSettings driverSettings;
-	driverSettings.enableDepthTest = true;
-	driverSettings.enableBlend = true;
-	driverSettings.enableBackFaceCulling = true;
-	driverSettings.enableMultisample = projectSettings.GetOrDefault<bool>("multisampling", true);
-	driverSettings.enableDebugCallback = false;
+	driverSettings.EnableDepthTest = true;
+	driverSettings.EnableBlend = true;
+	driverSettings.EnableBackFaceCulling = true;
+	driverSettings.EnableMultisample = ProjectSettings.GetOrDefault<bool>("multisampling", true);
+	driverSettings.EnableDebugCallback = false;
 
-	driver = std::make_unique<AmberRendering::Context::Driver>(driverSettings);
-	renderer = std::make_unique<AmberCore::Rendering::ECSRenderer>(*driver);
+	Driver = std::make_unique<AmberRendering::Context::Driver>(driverSettings);
+	Renderer = std::make_unique<AmberCore::Rendering::ECSRenderer>(*Driver);
 
-	uiManager = std::make_unique<AmberUI::Core::UIManager>(window->GetGlfwWindow());
-	uiManager->LoadFont("Ruda_Small", engineAssetsPath + "Fonts\\Ruda-Bold.ttf", 12);
-	uiManager->LoadFont("Ruda_Medium", engineAssetsPath + "Fonts\\Ruda-Bold.ttf", 14);
-	uiManager->LoadFont("Ruda_Big", engineAssetsPath + "Fonts\\Ruda-Bold.ttf", 16);
-	uiManager->UseFont("Ruda_Medium");
-	uiManager->EnableEditorLayoutSave(false);
-	uiManager->EnableDocking(false);
+	UIManager = std::make_unique<AmberUI::Core::UIManager>(Window->GetGlfwWindow());
+	UIManager->LoadFont("Ruda_Small", EngineAssetsPath + "Fonts\\Ruda-Bold.ttf", 12);
+	UIManager->LoadFont("Ruda_Medium", EngineAssetsPath + "Fonts\\Ruda-Bold.ttf", 14);
+	UIManager->LoadFont("Ruda_Big", EngineAssetsPath + "Fonts\\Ruda-Bold.ttf", 16);
+	UIManager->UseFont("Ruda_Medium");
+	UIManager->EnableEditorLayoutSave(false);
+	UIManager->EnableDocking(false);
 
-	physicsEngine = std::make_unique<AmberPhysics::Core::PhysicsEngine>(AmberPhysics::Settings::PhysicsSettings{ { 0.0f, projectSettings.GetOrDefault<float>("gravity", -9.81f), 0.0f } });
+	PhysicsEngine = std::make_unique<AmberPhysics::Core::PhysicsEngine>(AmberPhysics::Settings::PhysicsSettings{ { 0.0f, ProjectSettings.GetOrDefault<float>("gravity", -9.81f), 0.0f } });
 
-	audioEngine = std::make_unique<AmberAudio::Core::AudioEngine>(projectAssetsPath);
-	audioPlayer = std::make_unique<AmberAudio::Core::AudioPlayer>(*audioEngine);
+	AudioEngine = std::make_unique<AmberAudio::Core::AudioEngine>(ProjectAssetsPath);
+	AudioPlayer = std::make_unique<AmberAudio::Core::AudioPlayer>(*AudioEngine);
 
-	scriptInterpreter = std::make_unique<AmberCore::Scripting::ScriptInterpreter>(projectScriptsPath);
+	ScriptInterpreter = std::make_unique<AmberCore::Scripting::ScriptInterpreter>(ProjectScriptsPath);
 
-	AmberTools::Global::ServiceLocator::Provide(*window);
-	AmberTools::Global::ServiceLocator::Provide(*inputManager);
-	AmberTools::Global::ServiceLocator::Provide(*renderer);
-	AmberTools::Global::ServiceLocator::Provide(modelManager);
-	AmberTools::Global::ServiceLocator::Provide(textureManager);
-	AmberTools::Global::ServiceLocator::Provide(shaderManager);
-	AmberTools::Global::ServiceLocator::Provide(materialManager);
-	AmberTools::Global::ServiceLocator::Provide(soundManager);
-	AmberTools::Global::ServiceLocator::Provide<AmberCore::SceneSystem::SceneManager>(sceneManager);
-	AmberTools::Global::ServiceLocator::Provide<AmberUI::Core::UIManager>(*uiManager);
-	AmberTools::Global::ServiceLocator::Provide<AmberPhysics::Core::PhysicsEngine>(*physicsEngine);
-	AmberTools::Global::ServiceLocator::Provide<AmberAudio::Core::AudioEngine>(*audioEngine);
-	AmberTools::Global::ServiceLocator::Provide<AmberAudio::Core::AudioPlayer>(*audioPlayer);
+	AmberTools::Global::ServiceLocator::Provide(*Window);
+	AmberTools::Global::ServiceLocator::Provide(*InputManager);
+	AmberTools::Global::ServiceLocator::Provide(*Renderer);
+	AmberTools::Global::ServiceLocator::Provide(ModelManager);
+	AmberTools::Global::ServiceLocator::Provide(TextureManager);
+	AmberTools::Global::ServiceLocator::Provide(ShaderManager);
+	AmberTools::Global::ServiceLocator::Provide(MaterialManager);
+	AmberTools::Global::ServiceLocator::Provide(SoundManager);
+	AmberTools::Global::ServiceLocator::Provide<AmberCore::SceneSystem::SceneManager>(SceneManager);
+	AmberTools::Global::ServiceLocator::Provide<AmberUI::Core::UIManager>(*UIManager);
+	AmberTools::Global::ServiceLocator::Provide<AmberPhysics::Core::PhysicsEngine>(*PhysicsEngine);
+	AmberTools::Global::ServiceLocator::Provide<AmberAudio::Core::AudioEngine>(*AudioEngine);
+	AmberTools::Global::ServiceLocator::Provide<AmberAudio::Core::AudioPlayer>(*AudioPlayer);
 
-	engineUBO = std::make_unique<AmberRendering::Buffers::UniformBuffer>
+	EngineUBO = std::make_unique<AmberRendering::Buffers::UniformBuffer>
 	(
 		sizeof(glm::mat4) +
 		sizeof(glm::mat4) +
@@ -93,15 +93,15 @@ sceneManager(projectAssetsPath)
 		AmberRendering::Buffers::EAccessSpecifier::STREAM_DRAW
 	);
 
-	lightSSBO = std::make_unique<AmberRendering::Buffers::ShaderStorageBuffer>(AmberRendering::Buffers::EAccessSpecifier::STREAM_DRAW);
-	lightSSBO->Bind(0);
+	LightSSBO = std::make_unique<AmberRendering::Buffers::ShaderStorageBuffer>(AmberRendering::Buffers::EAccessSpecifier::STREAM_DRAW);
+	LightSSBO->Bind(0);
 }
 
 AmberGame::Core::Context::~Context()
 {
-	modelManager.UnloadResources();
-	textureManager.UnloadResources();
-	shaderManager.UnloadResources();
-	materialManager.UnloadResources();
-	soundManager.UnloadResources();
+	ModelManager.UnloadResources();
+	TextureManager.UnloadResources();
+	ShaderManager.UnloadResources();
+	MaterialManager.UnloadResources();
+	SoundManager.UnloadResources();
 }

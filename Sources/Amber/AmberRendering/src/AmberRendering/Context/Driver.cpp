@@ -10,7 +10,7 @@ AmberRendering::Context::Driver::Driver(const AmberRendering::Settings::DriverSe
 
 	m_isActive = true;
 
-	if (p_driverSettings.enableDebugCallback)
+	if (p_driverSettings.EnableDebugCallback)
 	{
 		GLint flags;
 		glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
@@ -23,24 +23,24 @@ AmberRendering::Context::Driver::Driver(const AmberRendering::Settings::DriverSe
 		}
 	}
 
-	if (p_driverSettings.enableDepthTest)
+	if (p_driverSettings.EnableDepthTest)
 	{
 		glEnable(GL_DEPTH_TEST);
 	}
 
-	if (p_driverSettings.enableBackFaceCulling)
+	if (p_driverSettings.EnableBackFaceCulling)
 	{
 		glEnable(GL_CULL_FACE);
 		glCullFace(GL_BACK);
 	}
 
-	if (p_driverSettings.enableBlend)
+	if (p_driverSettings.EnableBlend)
 	{
 		glEnable(GL_BLEND);
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	}
 
-	if (p_driverSettings.enableMultisample)
+	if (p_driverSettings.EnableMultisample)
 	{
 		glEnable(GL_MULTISAMPLE);
 	}

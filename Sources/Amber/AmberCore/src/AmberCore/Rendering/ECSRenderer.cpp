@@ -36,17 +36,17 @@ AmberCore::Rendering::ECSRenderer::FindAndSortDrawables(const SceneSystem::Scene
 	OpaqueDrawables opaqueDrawables;
 	TransparentDrawables transparentDrawables;
 
-	for (const ECS::Components::CModelRenderer* modelRenderer : p_scene.GetFastAccessComponents().modelRenderers)
+	for (const ECS::Components::CModelRenderer* modelRenderer : p_scene.GetFastAccessComponents().ModelRenderers)
 	{
 		if (modelRenderer->Owner.IsActive())
 		{
 			if (AmberRendering::Resources::Model* const model = modelRenderer->GetModel())
 			{
-				float distanceToActor = glm::distance(modelRenderer->Owner.transform.GetWorldPosition(), p_cameraPosition);
+				float distanceToActor = glm::distance(modelRenderer->Owner.Transform.GetWorldPosition(), p_cameraPosition);
 
 				if (ECS::Components::CMaterialRenderer* const materialRenderer = modelRenderer->Owner.GetComponent<ECS::Components::CMaterialRenderer>())
 				{
-					const AmberMaths::Transform& transform = modelRenderer->Owner.transform.GetTransform();
+					const AmberMaths::Transform& transform = modelRenderer->Owner.Transform.GetTransform();
 
 					const ECS::Components::CMaterialRenderer::MaterialList& materials = materialRenderer->GetMaterials();
 
@@ -91,7 +91,7 @@ AmberCore::Rendering::ECSRenderer::FindAndSortFrustumCulledDrawables(const Scene
 	OpaqueDrawables opaqueDrawables;
 	TransparentDrawables transparentDrawables;
 
-	for (ECS::Components::CModelRenderer* modelRenderer : p_scene.GetFastAccessComponents().modelRenderers)
+	for (ECS::Components::CModelRenderer* modelRenderer : p_scene.GetFastAccessComponents().ModelRenderers)
 	{
 		ECS::Actor& owner = modelRenderer->Owner;
 
@@ -101,7 +101,7 @@ AmberCore::Rendering::ECSRenderer::FindAndSortFrustumCulledDrawables(const Scene
 			{
 				if (ECS::Components::CMaterialRenderer* const materialRenderer = owner.GetComponent<ECS::Components::CMaterialRenderer>())
 				{
-					AmberMaths::Transform& transform = owner.transform.GetTransform();
+					AmberMaths::Transform& transform = owner.Transform.GetTransform();
 
 					AmberRendering::Settings::ECullingOptions cullingOptions = AmberRendering::Settings::ECullingOptions::NONE;
 
@@ -221,7 +221,7 @@ std::vector<glm::mat4> AmberCore::Rendering::ECSRenderer::FindLightMatrices(cons
 
 	const SceneSystem::Scene::FastAccessComponents& fastAccessComponents = p_scene.GetFastAccessComponents();
 
-	for (ECS::Components::CLight* const light : fastAccessComponents.lights)
+	for (ECS::Components::CLight* const light : fastAccessComponents.Lights)
 	{
 		if (light->Owner.IsActive())
 		{
@@ -245,7 +245,7 @@ std::vector<glm::mat4> AmberCore::Rendering::ECSRenderer::FindLightMatricesInFru
 
 	const SceneSystem::Scene::FastAccessComponents& fastAccessComponents = p_scene.GetFastAccessComponents();
 
-	for (ECS::Components::CLight* const light : fastAccessComponents.lights)
+	for (ECS::Components::CLight* const light : fastAccessComponents.Lights)
 	{
 		if (light->Owner.IsActive())
 		{
@@ -298,7 +298,7 @@ void AmberCore::Rendering::ECSRenderer::RenderScene(const SceneSystem::Scene& p_
 
 AmberCore::ECS::Components::CCamera* AmberCore::Rendering::ECSRenderer::FindMainCamera(const SceneSystem::Scene& p_scene)
 {
-	for (ECS::Components::CCamera* camera : p_scene.GetFastAccessComponents().cameras)
+	for (ECS::Components::CCamera* camera : p_scene.GetFastAccessComponents().Cameras)
 	{
 		if (camera->Owner.IsActive())
 		{

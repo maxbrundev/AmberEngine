@@ -9,15 +9,15 @@
 AmberGame::Core::Game::Game(Context& p_context) :
 m_context(p_context),
 m_gameRenderer(p_context),
-m_fpsCounter(*p_context.window)
+m_fpsCounter(*p_context.Window)
 #ifdef _DEBUG
 ,
-m_driverInfo(*p_context.driver, *p_context.window),
-m_gameProfiler(*p_context.window, 0.25f),
-m_frameInfo(*p_context.renderer, *p_context.window)
+m_driverInfo(*p_context.Driver, *p_context.Window),
+m_gameProfiler(*p_context.Window, 0.25f),
+m_frameInfo(*p_context.Renderer, *p_context.Window)
 #endif
 {
-	m_context.uiManager->SetCanvas(m_canvas);
+	m_context.UIManager->SetCanvas(m_canvas);
 	m_canvas.AddPanel(m_fpsCounter);
 	#ifdef _DEBUG
 	m_canvas.AddPanel(m_driverInfo);
@@ -25,13 +25,13 @@ m_frameInfo(*p_context.renderer, *p_context.window)
 	m_canvas.AddPanel(m_frameInfo);
 	#endif
 
-	m_context.sceneManager.LoadScene(m_context.projectSettings.GetOrDefault<std::string>("start_scene", "Scenes\\Main.amscene"));
-	m_context.sceneManager.GetCurrentScene()->Play();
+	m_context.SceneManager.LoadScene(m_context.ProjectSettings.GetOrDefault<std::string>("start_scene", "Scenes\\Main.amscene"));
+	m_context.SceneManager.GetCurrentScene()->Play();
 }
 
 AmberGame::Core::Game::~Game()
 {
-	m_context.sceneManager.UnloadCurrentScene();
+	m_context.SceneManager.UnloadCurrentScene();
 }
 
 void AmberGame::Core::Game::PreUpdate()
@@ -39,25 +39,25 @@ void AmberGame::Core::Game::PreUpdate()
 	#ifdef _DEBUG
 	PROFILER_SPY("Pre-Update");
 	#endif
-	m_context.device->PollEvents();
+	m_context.Device->PollEvents();
 }
 
 void AmberGame::Core::Game::Update(float p_deltaTime)
 {
 	m_elapsed += p_deltaTime;
 
-	m_context.engineUBO->SetSubData(m_elapsed, 3 * sizeof(glm::mat4) + sizeof(glm::vec3));
+	m_context.EngineUBO->SetSubData(m_elapsed, 3 * sizeof(glm::mat4) + sizeof(glm::vec3));
 
-	m_context.renderer->ClearFrameInfo();
+	m_context.Renderer->ClearFrameInfo();
 
-	if (AmberCore::SceneSystem::Scene* currentScene = m_context.sceneManager.GetCurrentScene())
+	if (AmberCore::SceneSystem::Scene* currentScene = m_context.SceneManager.GetCurrentScene())
 	{
 		{
 			#ifdef _DEBUG
 			PROFILER_SPY("Physics Update");
 			#endif
 
-			if (m_context.physicsEngine->Update(p_deltaTime))
+			if (m_context.PhysicsEngine->Update(p_deltaTime))
 			{
 				currentScene->FixedUpdate(p_deltaTime);
 			}
@@ -75,7 +75,7 @@ void AmberGame::Core::Game::Update(float p_deltaTime)
 			#ifdef _DEBUG
 			PROFILER_SPY("Audio Update");
 			#endif
-			m_context.audioEngine->Update();
+			m_context.AudioEngine->Update();
 		}
 
 		{
@@ -86,17 +86,17 @@ void AmberGame::Core::Game::Update(float p_deltaTime)
 		}
 	}
 
-	m_context.sceneManager.Update();
+	m_context.SceneManager.Update();
 
-	if (m_context.inputManager->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_F12))
+	if (m_context.InputManager->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_F12))
 	{
 		m_showDebugInformation = !m_showDebugInformation;
 	}
 
 	#ifdef _DEBUG
-	if (m_context.inputManager->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_R))
+	if (m_context.InputManager->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_R))
 	{
-		AmberRendering::Resources::Loaders::ShaderLoader::Recompile(*m_context.shaderManager[":Shaders\\Standard.glsl"], "Data\\Engine\\Shaders\\Standard.glsl");
+		AmberRendering::Resources::Loaders::ShaderLoader::Recompile(*m_context.ShaderManager[":Shaders\\Standard.glsl"], "Data\\Engine\\Shaders\\Standard.glsl");
 	}
 	#endif
 
@@ -107,8 +107,8 @@ void AmberGame::Core::Game::Update(float p_deltaTime)
 		m_gameProfiler.Update(p_deltaTime);
 		m_frameInfo.Update(p_deltaTime);
 		#endif
-		m_context.uiManager->Render();
-		m_context.uiManager->PostRender();
+		m_context.UIManager->Render();
+		m_context.UIManager->PostRender();
 	}
 }
 
@@ -117,6 +117,6 @@ void AmberGame::Core::Game::PostUpdate()
 	#ifdef _DEBUG
 	PROFILER_SPY("Post-Update");
 	#endif
-	m_context.window->SwapBuffers();
-	m_context.inputManager->clearEvents();
+	m_context.Window->SwapBuffers();
+	m_context.InputManager->ClearEvents();
 }

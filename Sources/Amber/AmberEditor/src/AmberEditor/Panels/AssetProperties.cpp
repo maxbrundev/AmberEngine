@@ -7,7 +7,7 @@
 #include "AmberEditor/Panels/AssetView.h"
 #include "AmberTools/Utils/SizeConverter.h"
 #include "AmberUI/Widgets/ComboBox.h"
-#include "AmberUI/Widgets/GroupCollapsable.h"
+#include "AmberUI/Widgets/GroupCollapsible.h"
 #include "AmberUI/Widgets/NewLine.h"
 #include "AmberUI/Widgets/Separator.h"
 
@@ -23,11 +23,11 @@ AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings)
 
 	CreateAssetSelector();
 
-	m_settings = &CreateWidget<AmberUI::Widgets::GroupCollapsable>("Settings");
+	m_settings = &CreateWidget<AmberUI::Widgets::GroupCollapsible>("Settings");
 	m_settingsColumns = &m_settings->CreateWidget<AmberUI::Widgets::Columns<2>>();
 	m_settingsColumns->Widths[0] = 150;
 
-	m_info = &CreateWidget<AmberUI::Widgets::GroupCollapsable>("Info");
+	m_info = &CreateWidget<AmberUI::Widgets::GroupCollapsible>("Info");
 	m_infoColumns = &m_info->CreateWidget<AmberUI::Widgets::Columns<2>>();
 	m_infoColumns->Widths[0] = 150;
 

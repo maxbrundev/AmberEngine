@@ -9,9 +9,9 @@ namespace AmberRendering::Resources
 {
 	struct UniformInfo
 	{
-		EUniformType type;
-		std::string  name;
-		uint32_t     location;
-		std::any     defaultValue;
+		EUniformType Type;
+		std::string  Name;
+		uint32_t     Location;
+		std::any     DefaultValue;
 	};
 }

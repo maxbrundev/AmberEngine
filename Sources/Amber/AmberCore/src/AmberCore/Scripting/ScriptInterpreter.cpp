@@ -10,8 +10,8 @@ m_scriptRootFolder(p_scriptRootFolder)
 {
 	CreateLuaContextAndBindGlobals();
 
-	ECS::Components::Behaviour::CreatedEvent += std::bind(&ScriptInterpreter::Consider, this, std::placeholders::_1);
-	ECS::Components::Behaviour::DestroyedEvent += std::bind(&ScriptInterpreter::Unconsider, this, std::placeholders::_1);
+	ECS::Components::Behaviour::CREATED_EVENT += std::bind(&ScriptInterpreter::Consider, this, std::placeholders::_1);
+	ECS::Components::Behaviour::DESTROYED_EVENT += std::bind(&ScriptInterpreter::Unconsider, this, std::placeholders::_1);
 }
 
 AmberCore::Scripting::ScriptInterpreter::~ScriptInterpreter()

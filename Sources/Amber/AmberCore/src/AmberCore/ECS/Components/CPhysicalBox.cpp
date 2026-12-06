@@ -10,7 +10,7 @@
 AmberCore::ECS::Components::CPhysicalBox::CPhysicalBox(AmberCore::ECS::Actor& p_owner) :
 CPhysicalObject(p_owner)
 {
-	m_physicalObject = std::make_unique<AmberPhysics::Entities::PhysicalBox>(p_owner.transform.GetTransform());
+	m_physicalObject = std::make_unique<AmberPhysics::Entities::PhysicalBox>(p_owner.Transform.GetTransform());
 
 	m_physicalObject->SetUserData<std::reference_wrapper<CPhysicalObject>>(*this);
 

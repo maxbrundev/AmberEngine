@@ -66,20 +66,20 @@ namespace AmberUI::Panels
 
 		glm::vec2 m_viewportSize = glm::vec2(0.0f, 0.0f);
 
-		bool Resizable = true;
-		bool Closable = false;
-		bool Movable = true;
-		bool Scrollable = true;
-		bool Dockable = false;
-		bool HideBackground = false;
-		bool ForceHorizontalScrollbar = false;
-		bool ForceVerticalScrollbar = false;
-		bool AllowHorizontalScrollbar = false;
-		bool BringToFrontOnFocus = true;
-		bool Collapsable = false;
-		bool AllowInputs = true;
-		bool TitleBar = true;
-		bool AutoSize = true;
+		bool m_resizable = true;
+		bool m_closable = false;
+		bool m_movable = true;
+		bool m_scrollable = true;
+		bool m_dockable = false;
+		bool m_hideBackground = false;
+		bool m_forceHorizontalScrollbar = false;
+		bool m_forceVerticalScrollbar = false;
+		bool m_allowHorizontalScrollbar = false;
+		bool m_bringToFrontOnFocus = true;
+		bool m_collapsible = false;
+		bool m_allowInputs = true;
+		bool m_titleBar = true;
+		bool m_autoSize = true;
 
 	private:
 		bool m_opened;

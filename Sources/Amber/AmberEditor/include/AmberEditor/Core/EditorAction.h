@@ -74,7 +74,7 @@ namespace AmberEditor::Core
 		void UnselectActor();
 		void UnselectActors();
 		bool IsAnyActorSelected() const;
-		bool IsManyActorsSelected() const;
+		bool AreMultipleActorsSelected() const;
 		AmberCore::ECS::Actor& GetSelectedActor() const;
 
 		const std::vector<AmberCore::ECS::Actor*>& GetSelectedActors() const;

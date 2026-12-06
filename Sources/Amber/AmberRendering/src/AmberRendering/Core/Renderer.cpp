@@ -173,10 +173,10 @@ std::vector<AmberRendering::Resources::Mesh*> AmberRendering::Core::Renderer::Ge
 
 void AmberRendering::Core::Renderer::ClearFrameInfo()
 {
-	m_frameInfo.batchCount    = 0;
-	m_frameInfo.instanceCount = 0;
-	m_frameInfo.polyCount     = 0;
-	m_frameInfo.vertexCount   = 0;
+	m_frameInfo.BatchCount    = 0;
+	m_frameInfo.InstanceCount = 0;
+	m_frameInfo.PolyCount     = 0;
+	m_frameInfo.VertexCount   = 0;
 }
 
 const AmberRendering::Core::Renderer::FrameInfo& AmberRendering::Core::Renderer::GetFrameInfo() const
@@ -188,10 +188,10 @@ void AmberRendering::Core::Renderer::Draw(AmberRendering::Resources::IMesh& p_me
 {
 	if (p_instances > 0)
 	{
-		++m_frameInfo.batchCount;
-		m_frameInfo.instanceCount += p_instances;
-		m_frameInfo.polyCount     += p_mesh.GetIndexCount() / 3 * p_instances;
-		m_frameInfo.vertexCount   += p_mesh.GetVertexCount() * p_instances;
+		++m_frameInfo.BatchCount;
+		m_frameInfo.InstanceCount += p_instances;
+		m_frameInfo.PolyCount     += p_mesh.GetIndexCount() / 3 * p_instances;
+		m_frameInfo.VertexCount   += p_mesh.GetVertexCount() * p_instances;
 
 		p_mesh.Bind();
 

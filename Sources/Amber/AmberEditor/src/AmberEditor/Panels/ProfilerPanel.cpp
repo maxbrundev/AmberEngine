@@ -10,7 +10,7 @@ AmberEditor::Panels::ProfilerPanel::ProfilerPanel(const std::string& p_title, bo
 AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings),
 m_frequency(p_frequency)
 {
-	AllowHorizontalScrollbar = true;
+	m_allowHorizontalScrollbar = true;
 
 	CreateWidget<AmberUI::Widgets::Text>("Profiler state: ").LineBreak = false;
 	CreateWidget<AmberUI::Widgets::CheckBox>(false, "").ValueChangedEvent += std::bind(&ProfilerPanel::Enable, this, std::placeholders::_1, false);
@@ -55,8 +55,8 @@ void AmberEditor::Panels::ProfilerPanel::Update(float p_deltaTime)
 				m_profiler.ClearHistory();
 				m_actionList->RemoveAllWidgets();
 
-				m_elapsedFramesText->Content = "Elapsed frames: " + std::to_string(report.elapsedFrames);
-				m_elapsedTimeText->Content = "Elapsed time: " + std::to_string(report.elaspedTime);
+				m_elapsedFramesText->Content = "Elapsed frames: " + std::to_string(report.ElapsedFrames);
+				m_elapsedTimeText->Content = "Elapsed time: " + std::to_string(report.ElapsedTime);
 
 				m_actionList->CreateWidget<AmberUI::Widgets::Text>("Action");
 				m_actionList->CreateWidget<AmberUI::Widgets::Text>("Total duration");
@@ -64,14 +64,14 @@ void AmberEditor::Panels::ProfilerPanel::Update(float p_deltaTime)
 				m_actionList->CreateWidget<AmberUI::Widgets::Text>("Frame load");
 				m_actionList->CreateWidget<AmberUI::Widgets::Text>("Total calls");
 
-				for (AmberTools::Analytics::Profiling::ProfilerReport::Action& action : report.actions)
+				for (AmberTools::Analytics::Profiling::ProfilerReport::Action& action : report.Actions)
 				{
-					AmberRendering::Data::Color color = CalculateActionColor(action.percentage);
-					m_actionList->CreateWidget<AmberUI::Widgets::TextColored>(action.name, color);
-					m_actionList->CreateWidget<AmberUI::Widgets::TextColored>(std::to_string(action.duration) + "s", color);
-					m_actionList->CreateWidget<AmberUI::Widgets::TextColored>(std::to_string(action.duration / action.calls) + "s", color);
-					m_actionList->CreateWidget<AmberUI::Widgets::TextColored>(std::to_string(action.percentage) + "%%", color);
-					m_actionList->CreateWidget<AmberUI::Widgets::TextColored>(std::to_string(action.calls) + " calls", color);
+					AmberRendering::Data::Color color = CalculateActionColor(action.Percentage);
+					m_actionList->CreateWidget<AmberUI::Widgets::TextColored>(action.Name, color);
+					m_actionList->CreateWidget<AmberUI::Widgets::TextColored>(std::to_string(action.Duration) + "s", color);
+					m_actionList->CreateWidget<AmberUI::Widgets::TextColored>(std::to_string(action.Duration / action.Calls) + "s", color);
+					m_actionList->CreateWidget<AmberUI::Widgets::TextColored>(std::to_string(action.Percentage) + "%%", color);
+					m_actionList->CreateWidget<AmberUI::Widgets::TextColored>(std::to_string(action.Calls) + " calls", color);
 				}
 			}
 
@@ -133,11 +133,11 @@ std::string AmberEditor::Panels::ProfilerPanel::GenerateActionString(
 {
 	std::string result;
 
-	result += "[" + p_action.name + "]";
-	result += std::to_string(p_action.duration) + "s (total) | ";
-	result += std::to_string(p_action.duration / p_action.calls) + "s (per call) | ";
-	result += std::to_string(p_action.percentage) + "%% | ";
-	result += std::to_string(p_action.calls) + " calls";
+	result += "[" + p_action.Name + "]";
+	result += std::to_string(p_action.Duration) + "s (total) | ";
+	result += std::to_string(p_action.Duration / p_action.Calls) + "s (per call) | ";
+	result += std::to_string(p_action.Percentage) + "%% | ";
+	result += std::to_string(p_action.Calls) + " calls";
 
 	return result;
 }

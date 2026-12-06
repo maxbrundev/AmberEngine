@@ -68,8 +68,7 @@ namespace AmberCore::Resources
 		void OnSerialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node) override;
 		void OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node) override;
 
-		const std::string path;
-		int m_gpuInstances = 1;
+		const std::string Path;
 
 	private:
 		AmberRendering::Resources::Shader* m_shader = nullptr;
@@ -82,6 +81,8 @@ namespace AmberCore::Resources
 		bool m_depthTest        = true;
 		bool m_depthWriting     = true;
 		bool m_colorWriting     = true;
+
+		int m_gpuInstances = 1;
 
 		std::string m_name;
 	};

@@ -31,12 +31,12 @@ m_panelsManager(p_panelsManager)
 {
 	AmberTools::Global::ServiceLocator::Provide<EditorAction>(*this);
 
-	AmberCore::ECS::Components::CMaterialRenderer::MaterialFilesGenerationRequestedEvent += [this](const std::string& p_materialPath, const std::string& p_shaderPath)
+	AmberCore::ECS::Components::CMaterialRenderer::MATERIAL_FILES_GENERATION_REQUESTED_EVENT += [this](const std::string& p_materialPath, const std::string& p_shaderPath)
 	{
 		GenerateModelMaterialFiles(p_materialPath, p_shaderPath);
 	};
 
-	AmberCore::ECS::Actor::DestroyEvent += [this](AmberCore::ECS::Actor& p_actor)
+	AmberCore::ECS::Actor::DESTROY_EVENT += [this](AmberCore::ECS::Actor& p_actor)
 	{
 		if (m_selectedActors.empty())
 		{
@@ -57,7 +57,7 @@ m_panelsManager(p_panelsManager)
 		}
 	};
 
-	m_context.sceneManager.SceneUnloadEvent += [this]
+	m_context.SceneManager.SceneUnloadEvent += [this]
 	{
 		if (!m_selectedActors.empty())
 		{
@@ -95,7 +95,7 @@ void AmberEditor::Core::EditorAction::SetActorSpawnAtOrigin(bool p_value)
 
 void AmberEditor::Core::EditorAction::LoadEmptyScene()
 {
-	m_context.sceneManager.LoadEmptyLightedScene();
+	m_context.SceneManager.LoadEmptyLightedScene();
 }
 
 void AmberEditor::Core::EditorAction::SaveCurrentSceneTo(const std::string& p_path)
@@ -103,27 +103,27 @@ void AmberEditor::Core::EditorAction::SaveCurrentSceneTo(const std::string& p_pa
 	tinyxml2::XMLDocument doc;
 	tinyxml2::XMLNode* node = doc.NewElement("root");
 	doc.InsertFirstChild(node);
-	m_context.sceneManager.StoreCurrentSceneSourcePath(p_path);
-	m_context.sceneManager.GetCurrentScene()->OnSerialize(doc, node);
+	m_context.SceneManager.StoreCurrentSceneSourcePath(p_path);
+	m_context.SceneManager.GetCurrentScene()->OnSerialize(doc, node);
 	doc.SaveFile(p_path.c_str());
 }
 
 void AmberEditor::Core::EditorAction::LoadSceneFromDisk(const std::string& p_path, bool p_isAbsolute)
 {
-	m_context.sceneManager.LoadScene(p_path, p_isAbsolute);
+	m_context.SceneManager.LoadScene(p_path, p_isAbsolute);
 	m_panelsManager.GetPanelAs<AmberEditor::Panels::SceneView>("Scene View").Focus();
 }
 
 bool AmberEditor::Core::EditorAction::IsCurrentSceneLoadedFromDisk() const
 {
-	return m_context.sceneManager.IsCurrentSceneLoadedFromDisk();
+	return m_context.SceneManager.IsCurrentSceneLoadedFromDisk();
 }
 
 void AmberEditor::Core::EditorAction::SaveSceneChanges()
 {
 	if (IsCurrentSceneLoadedFromDisk())
 	{
-		SaveCurrentSceneTo(m_context.sceneManager.GetCurrentSceneSourcePath());
+		SaveCurrentSceneTo(m_context.SceneManager.GetCurrentSceneSourcePath());
 	}
 	else
 	{
@@ -134,7 +134,7 @@ void AmberEditor::Core::EditorAction::SaveSceneChanges()
 void AmberEditor::Core::EditorAction::SaveAs()
 {
 	AmberWindowing::Dialogs::SaveFileDialog dialog("New Scene");
-	dialog.SetInitialDirectory(m_context.projectAssetsPath + "New Scene");
+	dialog.SetInitialDirectory(m_context.ProjectAssetsPath + "New Scene");
 	dialog.DefineExtension("Amber Scene", ".abscene");
 	dialog.Show();
 
@@ -161,52 +161,52 @@ void AmberEditor::Core::EditorAction::SetActorSpawnMode(EActorSpawnMode p_value)
 
 void AmberEditor::Core::EditorAction::LoadConfigLayoutSettings()
 {
-	DelayAction([this]() { m_context.uiManager->LoadConfigLayoutSettings(); });
+	DelayAction([this]() { m_context.UIManager->LoadConfigLayoutSettings(); });
 }
 
 void AmberEditor::Core::EditorAction::SaveLayout(const std::string& p_fileName)
 {
-	DelayAction([this, p_fileName]() { m_context.uiManager->SaveLayout(p_fileName); });
+	DelayAction([this, p_fileName]() { m_context.UIManager->SaveLayout(p_fileName); });
 
-	Settings::EditorSettings::LatestLayout = std::filesystem::path(p_fileName).stem().string();
+	Settings::EditorSettings::LATEST_LAYOUT = std::filesystem::path(p_fileName).stem().string();
 }
 
 void AmberEditor::Core::EditorAction::SaveCurrentLayout()
 {
-	DelayAction([this]() { m_context.uiManager->SaveCurrentLayout(); });
+	DelayAction([this]() { m_context.UIManager->SaveCurrentLayout(); });
 }
 
 void AmberEditor::Core::EditorAction::SetDefaultLayout()
 {
-	DelayAction([this]() { m_context.uiManager->SetDefaultLayout(); });
+	DelayAction([this]() { m_context.UIManager->SetDefaultLayout(); });
 
-	Settings::EditorSettings::LatestLayout = "";
+	Settings::EditorSettings::LATEST_LAYOUT = "";
 }
 
 void AmberEditor::Core::EditorAction::SetLayout(const std::string& p_fileName)
 {
-	DelayAction([this, p_fileName]() { m_context.uiManager->SetLayout(p_fileName); });
+	DelayAction([this, p_fileName]() { m_context.UIManager->SetLayout(p_fileName); });
 
-	Settings::EditorSettings::LatestLayout = std::filesystem::path(p_fileName).stem().string();
+	Settings::EditorSettings::LATEST_LAYOUT = std::filesystem::path(p_fileName).stem().string();
 }
 
 void AmberEditor::Core::EditorAction::DeleteLayout(const std::string& p_fileName)
 {
-	DelayAction([this, p_fileName]() { m_context.uiManager->DeleteLayout(p_fileName); });
+	DelayAction([this, p_fileName]() { m_context.UIManager->DeleteLayout(p_fileName); });
 
-	if (Settings::EditorSettings::LatestLayout.Get() == std::filesystem::path(p_fileName).stem().string())
+	if (Settings::EditorSettings::LATEST_LAYOUT.Get() == std::filesystem::path(p_fileName).stem().string())
 	{
-		Settings::EditorSettings::LatestLayout = "";
+		Settings::EditorSettings::LATEST_LAYOUT = "";
 	}
 }
 
 void AmberEditor::Core::EditorAction::RenameLayout(const std::string& p_fileName, const std::string& p_newFileName)
 {
-	DelayAction([this, p_fileName, p_newFileName]() { m_context.uiManager->RenameLayout(p_fileName, p_newFileName); });
+	DelayAction([this, p_fileName, p_newFileName]() { m_context.UIManager->RenameLayout(p_fileName, p_newFileName); });
 
-	if (Settings::EditorSettings::LatestLayout.Get() == std::filesystem::path(p_fileName).stem().string())
+	if (Settings::EditorSettings::LATEST_LAYOUT.Get() == std::filesystem::path(p_fileName).stem().string())
 	{
-		Settings::EditorSettings::LatestLayout = std::filesystem::path(p_newFileName).stem().string();
+		Settings::EditorSettings::LATEST_LAYOUT = std::filesystem::path(p_newFileName).stem().string();
 	}
 }
 
@@ -248,7 +248,7 @@ glm::vec3 AmberEditor::Core::EditorAction::ComputeActorSpawnPoint(float p_distan
 
 AmberCore::ECS::Actor& AmberEditor::Core::EditorAction::CreateEmptyActor(bool p_focusOnCreation, AmberCore::ECS::Actor* p_parent, const std::string& p_name)
 {
-	AmberCore::SceneSystem::Scene* const currentScene = m_context.sceneManager.GetCurrentScene();
+	AmberCore::SceneSystem::Scene* const currentScene = m_context.SceneManager.GetCurrentScene();
 	AmberCore::ECS::Actor& instance = p_name.empty() ? currentScene->CreateActor() : currentScene->CreateActor(p_name);
 
 	if (p_parent)
@@ -258,7 +258,7 @@ AmberCore::ECS::Actor& AmberEditor::Core::EditorAction::CreateEmptyActor(bool p_
 
 	if (m_actorSpawnMode == EActorSpawnMode::FRONT)
 	{
-		instance.transform.SetLocalPosition(ComputeActorSpawnPoint(10.0f));
+		instance.Transform.SetLocalPosition(ComputeActorSpawnPoint(10.0f));
 	}
 
 	if (p_focusOnCreation)
@@ -275,14 +275,14 @@ AmberCore::ECS::Actor& AmberEditor::Core::EditorAction::CreateActorWithModel(con
 
 	auto& modelRenderer = instance.AddComponent<AmberCore::ECS::Components::CModelRenderer>();
 
-	AmberRendering::Resources::Model* const model = m_context.modelManager[p_path];
+	AmberRendering::Resources::Model* const model = m_context.ModelManager[p_path];
 	if (model)
 	{
 		modelRenderer.SetModel(model);
 	}
 
 	auto& materialRenderer = instance.AddComponent<AmberCore::ECS::Components::CMaterialRenderer>();
-	AmberCore::Resources::Material* const material = m_context.materialManager[":Materials\\Default.abmat"];
+	AmberCore::Resources::Material* const material = m_context.MaterialManager[":Materials\\Default.abmat"];
 	if (material)
 	{
 		materialRenderer.FillWithMaterial(*material);
@@ -331,7 +331,7 @@ void AmberEditor::Core::EditorAction::DuplicateActor(AmberCore::ECS::Actor& p_to
 	}
 	else
 	{
-		AmberCore::SceneSystem::Scene* currentScene = m_context.sceneManager.GetCurrentScene();
+		AmberCore::SceneSystem::Scene* currentScene = m_context.SceneManager.GetCurrentScene();
 
 		if (newActor.GetParentID() > 0)
 		{
@@ -431,7 +431,7 @@ bool AmberEditor::Core::EditorAction::IsAnyActorSelected() const
 	return !m_selectedActors.empty();
 }
 
-bool AmberEditor::Core::EditorAction::IsManyActorsSelected() const
+bool AmberEditor::Core::EditorAction::AreMultipleActorsSelected() const
 {
 	return m_selectedActors.size() > 1;
 }
@@ -476,12 +476,12 @@ std::string AmberEditor::Core::EditorAction::GetRealPath(const std::string& p_pa
 	// The path is an engine path.
 	if (p_path[0] == ':')
 	{
-		result = m_context.engineAssetsPath + std::string(p_path.data() + 1, p_path.data() + p_path.size());
+		result = m_context.EngineAssetsPath + std::string(p_path.data() + 1, p_path.data() + p_path.size());
 	}
 	else
 	{
 		// The path is a project path.
-		result = m_context.projectAssetsPath + p_path;
+		result = m_context.ProjectAssetsPath + p_path;
 	}
 
 	return result;
@@ -491,7 +491,7 @@ std::string AmberEditor::Core::EditorAction::GetResourcePath(const std::string& 
 {
 	std::string result = p_path;
 
-	if (AmberTools::Utils::String::Replace(result, p_isFromEngine ? m_context.engineAssetsPath : m_context.projectAssetsPath, ""))
+	if (AmberTools::Utils::String::Replace(result, p_isFromEngine ? m_context.EngineAssetsPath : m_context.ProjectAssetsPath, ""))
 	{
 		if (p_isFromEngine)
 		{
@@ -506,7 +506,7 @@ std::string AmberEditor::Core::EditorAction::GetScriptPath(const std::string& p_
 {
 	std::string result = p_path;
 
-	AmberTools::Utils::String::Replace(result, m_context.projectScriptsPath, "");
+	AmberTools::Utils::String::Replace(result, m_context.ProjectScriptsPath, "");
 	AmberTools::Utils::String::Replace(result, ".lua", "");
 
 	return result;
@@ -514,10 +514,10 @@ std::string AmberEditor::Core::EditorAction::GetScriptPath(const std::string& p_
 
 void AmberEditor::Core::EditorAction::RefreshScripts()
 {
-	m_context.scriptInterpreter->RefreshAll();
+	m_context.ScriptInterpreter->RefreshAll();
 	m_panelsManager.GetPanelAs<AmberEditor::Panels::Inspector>("Inspector").Refresh();
 
-	if (m_context.scriptInterpreter->IsOk())
+	if (m_context.ScriptInterpreter->IsOk())
 	{
 		AB_LOG_INFO("Script interpretation succeeded!");
 	}
@@ -525,7 +525,7 @@ void AmberEditor::Core::EditorAction::RefreshScripts()
 
 void AmberEditor::Core::EditorAction::CompileShaders()
 {
-	for (auto shader : m_context.shaderManager.GetResources())
+	for (auto shader : m_context.ShaderManager.GetResources())
 	{
 		AmberRendering::Resources::Loaders::ShaderLoader::Recompile(*shader.second, GetRealPath(shader.second->Path));
 	}
@@ -533,15 +533,15 @@ void AmberEditor::Core::EditorAction::CompileShaders()
 
 void AmberEditor::Core::EditorAction::SaveMaterials()
 {
-	for (auto& [id, material] : m_context.materialManager.GetResources())
+	for (auto& [id, material] : m_context.MaterialManager.GetResources())
 	{
-		AmberCore::Resources::Loaders::MaterialLoader::Save(*material, GetRealPath(material->path));
+		AmberCore::Resources::Loaders::MaterialLoader::Save(*material, GetRealPath(material->Path));
 	}
 }
 
 void AmberEditor::Core::EditorAction::GenerateModelMaterialFiles(const std::string& p_materialPath, const std::string& p_shaderPath)
 {
-	std::string finalPath = m_context.projectAssetsPath + p_materialPath;
+	std::string finalPath = m_context.ProjectAssetsPath + p_materialPath;
 
 	if (std::filesystem::exists(finalPath))
 	{
@@ -560,7 +560,7 @@ void AmberEditor::Core::EditorAction::GenerateModelMaterialFiles(const std::stri
 		outfile << "<root><shader>" << p_shaderPath << "</shader></root>" << std::endl;
 	}
 
-	EDITOR_CONTEXT(materialManager)[EDITOR_EXEC(GetResourcePath(finalPath))];
+	EDITOR_CONTEXT(MaterialManager)[EDITOR_EXEC(GetResourcePath(finalPath))];
 }
 
 bool AmberEditor::Core::EditorAction::ImportAsset(const std::string& p_initialDestinationDirectory)
@@ -647,7 +647,7 @@ void AmberEditor::Core::EditorAction::PropagateScriptRename(std::string p_previo
 	p_previousName = GetScriptPath(p_previousName);
 	p_newName = GetScriptPath(p_newName);
 
-	if (AmberCore::SceneSystem::Scene* currentScene = m_context.sceneManager.GetCurrentScene())
+	if (AmberCore::SceneSystem::Scene* currentScene = m_context.SceneManager.GetCurrentScene())
 	{
 		for (AmberCore::ECS::Actor* actor : currentScene->GetActors())
 		{
@@ -692,7 +692,7 @@ void AmberEditor::Core::EditorAction::PropagateFileRename(std::string p_previous
 		if (AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>().MoveResource(p_previousName, p_newName))
 		{
 			AmberCore::Resources::Material* resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>()[p_newName];
-			const_cast<std::string&>(resource->path) = p_newName;
+			const_cast<std::string&>(resource->Path) = p_newName;
 		}
 	}
 	else
@@ -748,7 +748,7 @@ void AmberEditor::Core::EditorAction::PropagateFileRename(std::string p_previous
 				assetView.SetResource(static_cast<AmberRendering::Resources::Model*>(nullptr));
 			}
 
-			if (AmberCore::SceneSystem::Scene* currentScene = m_context.sceneManager.GetCurrentScene())
+			if (AmberCore::SceneSystem::Scene* currentScene = m_context.SceneManager.GetCurrentScene())
 			{
 				for (AmberCore::ECS::Actor* actor : currentScene->GetActors())
 				{
@@ -778,7 +778,7 @@ void AmberEditor::Core::EditorAction::PropagateFileRename(std::string p_previous
 				assetView.SetResource(static_cast<AmberCore::Resources::Material*>(nullptr));
 			}
 
-			if (AmberCore::SceneSystem::Scene* currentScene = m_context.sceneManager.GetCurrentScene())
+			if (AmberCore::SceneSystem::Scene* currentScene = m_context.SceneManager.GetCurrentScene())
 			{
 				for (AmberCore::ECS::Actor* actor : currentScene->GetActors())
 				{
@@ -816,7 +816,7 @@ void AmberEditor::Core::EditorAction::PropagateFileRename(std::string p_previous
 void AmberEditor::Core::EditorAction::PropagateFileRenameThroughSavedFilesOfType(const std::string& p_previousName,
 	const std::string& p_newName, AmberTools::Utils::PathParser::EFileType p_fileType)
 {
-	for (auto& entry : std::filesystem::recursive_directory_iterator(m_context.projectAssetsPath))
+	for (auto& entry : std::filesystem::recursive_directory_iterator(m_context.ProjectAssetsPath))
 	{
 		if (AmberTools::Utils::PathParser::GetFileType(entry.path().string()) == p_fileType)
 		{
@@ -886,24 +886,24 @@ void AmberEditor::Core::EditorAction::StartPlaying()
 {
 	if (m_editorMode == EEditorMode::EDIT)
 	{
-		m_context.scriptInterpreter->RefreshAll();
+		m_context.ScriptInterpreter->RefreshAll();
 		EDITOR_PANEL(AmberEditor::Panels::Inspector, "Inspector").Refresh();
 
-		if (m_context.scriptInterpreter->IsOk())
+		if (m_context.ScriptInterpreter->IsOk())
 		{
 			PlayEvent.Invoke();
 			m_sceneBackup.Clear();
 			tinyxml2::XMLNode* node = m_sceneBackup.NewElement("root");
 			m_sceneBackup.InsertFirstChild(node);
-			m_context.sceneManager.GetCurrentScene()->OnSerialize(m_sceneBackup, node);
+			m_context.SceneManager.GetCurrentScene()->OnSerialize(m_sceneBackup, node);
 			m_panelsManager.GetPanelAs<AmberEditor::Panels::GameView>("Game View").Focus();
-			m_context.sceneManager.GetCurrentScene()->Play();
+			m_context.SceneManager.GetCurrentScene()->Play();
 			SetEditorMode(EEditorMode::PLAY);
 		}
 	}
 	else
 	{
-		m_context.audioEngine->Unsuspend();
+		m_context.AudioEngine->Unsuspend();
 		SetEditorMode(EEditorMode::PLAY);
 	}
 }
@@ -911,7 +911,7 @@ void AmberEditor::Core::EditorAction::StartPlaying()
 void AmberEditor::Core::EditorAction::PauseGame()
 {
 	SetEditorMode(EEditorMode::PAUSE);
-	m_context.audioEngine->Suspend();
+	m_context.AudioEngine->Suspend();
 }
 
 void AmberEditor::Core::EditorAction::StopPlaying()
@@ -919,10 +919,10 @@ void AmberEditor::Core::EditorAction::StopPlaying()
 	if (m_editorMode != EEditorMode::EDIT)
 	{
 		ImGui::GetIO().DisableMouseUpdate = false;
-		m_context.window->SetCursorMode(AmberWindowing::Context::ECursorMode::NORMAL);
+		m_context.Window->SetCursorMode(AmberWindowing::Context::ECursorMode::NORMAL);
 		SetEditorMode(EEditorMode::EDIT);
-		bool loadedFromDisk = m_context.sceneManager.IsCurrentSceneLoadedFromDisk();
-		std::string sceneSourcePath = m_context.sceneManager.GetCurrentSceneSourcePath();
+		bool loadedFromDisk = m_context.SceneManager.IsCurrentSceneLoadedFromDisk();
+		std::string sceneSourcePath = m_context.SceneManager.GetCurrentSceneSourcePath();
 
 		int64_t focusedActorID = -1;
 
@@ -931,17 +931,17 @@ void AmberEditor::Core::EditorAction::StopPlaying()
 			focusedActorID = targetActor->GetID();
 		}
 
-		m_context.sceneManager.LoadSceneFromMemory(m_sceneBackup);
+		m_context.SceneManager.LoadSceneFromMemory(m_sceneBackup);
 
 		if (loadedFromDisk)
 		{
 			// The source path is restored so that the scene can still be saved or reloaded, even though it was loaded from memory (which has no path).
-			m_context.sceneManager.StoreCurrentSceneSourcePath(sceneSourcePath);
+			m_context.SceneManager.StoreCurrentSceneSourcePath(sceneSourcePath);
 		}
 
 		m_sceneBackup.Clear();
 		EDITOR_PANEL(AmberEditor::Panels::SceneView, "Scene View").Focus();
-		if (AmberCore::ECS::Actor* actorInstance = m_context.sceneManager.GetCurrentScene()->FindActorByID(focusedActorID))
+		if (AmberCore::ECS::Actor* actorInstance = m_context.SceneManager.GetCurrentScene()->FindActorByID(focusedActorID))
 		{
 			EDITOR_PANEL(AmberEditor::Panels::Inspector, "Inspector").FocusActor(*actorInstance);
 		}
@@ -978,7 +978,7 @@ void AmberEditor::Core::EditorAction::UpdateActorSelection()
 	}
 	else
 	{
-		EDITOR_PANEL(AmberEditor::Panels::Inspector, "Inspector").UnFocus();
+		EDITOR_PANEL(AmberEditor::Panels::Inspector, "Inspector").Unfocus();
 	}
 
 	EDITOR_EVENT(ActorSelectionEvent).Invoke();
@@ -1034,16 +1034,16 @@ void AmberEditor::Core::EditorAction::Build(bool p_autoRun, bool p_tempFolder)
 		}
 	}
 
-	BuildAtLocation(m_context.projectSettings.GetOrDefault<bool>("dev_build", true) ? "Development" : "Shipping", destinationFolder, p_autoRun);
+	BuildAtLocation(m_context.ProjectSettings.GetOrDefault<bool>("dev_build", true) ? "Development" : "Shipping", destinationFolder, p_autoRun);
 }
 
 void AmberEditor::Core::EditorAction::BuildAtLocation(const std::string& p_configuration, const std::string p_buildPath, bool p_autoRun)
 {
 	std::string buildPath(p_buildPath);
-	std::string executableName = m_context.projectSettings.GetOrDefault<std::string>("executable_name", "Game") + ".exe";
+	std::string executableName = m_context.ProjectSettings.GetOrDefault<std::string>("executable_name", "Game") + ".exe";
 
 	const std::string normalizedBuildPath = AmberTools::Utils::PathParser::MakeWindowsStyle(buildPath);
-	const std::string normalizedProjectPath = AmberTools::Utils::PathParser::MakeWindowsStyle(m_context.projectPath);
+	const std::string normalizedProjectPath = AmberTools::Utils::PathParser::MakeWindowsStyle(m_context.ProjectPath);
 
 	if (normalizedBuildPath.find(normalizedProjectPath) == 0)
 	{
@@ -1072,21 +1072,21 @@ void AmberEditor::Core::EditorAction::BuildAtLocation(const std::string& p_confi
 
 				std::error_code err;
 
-				std::filesystem::copy(m_context.projectFilePath, buildPath + "Data\\User\\Game.ini", err);
+				std::filesystem::copy(m_context.ProjectFilePath, buildPath + "Data\\User\\Game.ini", err);
 
 				if (!err)
 				{
 					AB_LOG_INFO("Data\\User\\Game.ini file generated");
 
-					std::filesystem::copy(m_context.projectAssetsPath, buildPath + "Data\\User\\Assets\\", std::filesystem::copy_options::recursive, err);
+					std::filesystem::copy(m_context.ProjectAssetsPath, buildPath + "Data\\User\\Assets\\", std::filesystem::copy_options::recursive, err);
 
 					if (!err)
 					{
 						AB_LOG_INFO("Data\\User\\Assets\\ directory copied");
 
-						if (std::filesystem::exists(m_context.projectScriptsPath))
+						if (std::filesystem::exists(m_context.ProjectScriptsPath))
 						{
-							std::filesystem::copy(m_context.projectScriptsPath, buildPath + "Data\\User\\Scripts\\", std::filesystem::copy_options::recursive, err);
+							std::filesystem::copy(m_context.ProjectScriptsPath, buildPath + "Data\\User\\Scripts\\", std::filesystem::copy_options::recursive, err);
 
 							if (!err)
 							{
@@ -1101,7 +1101,7 @@ void AmberEditor::Core::EditorAction::BuildAtLocation(const std::string& p_confi
 
 						if (!failed)
 						{
-							std::filesystem::copy(m_context.engineAssetsPath, buildPath + "Data\\Engine\\", std::filesystem::copy_options::recursive, err);
+							std::filesystem::copy(m_context.EngineAssetsPath, buildPath + "Data\\Engine\\", std::filesystem::copy_options::recursive, err);
 
 							if (!err)
 							{

@@ -46,7 +46,7 @@ namespace AmberDebug
 		static void LogToHandlerMap(std::map<std::string, T>& p_map, const LogData& p_data, std::string p_id);
 
 	public:
-		static AmberTools::Eventing::Event<const LogData&> LogEvent;
+		static AmberTools::Eventing::Event<const LogData&> LOG_EVENT;
 
 	private:
 		static std::map<std::string, ConsoleHandler> CONSOLE_HANDLER_MAP;

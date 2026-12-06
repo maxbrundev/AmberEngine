@@ -29,7 +29,7 @@ void AmberCore::Resources::Material::Bind(const AmberRendering::Resources::Textu
 		{
 			if (const AmberRendering::Resources::UniformInfo* const uniformData = m_shader->GetUniformInfo(name))
 			{
-				switch (uniformData->type)
+				switch (uniformData->Type)
 				{
 				case AmberRendering::Resources::EUniformType::UNIFORM_BOOL:
 					if (value.type() == typeid(bool))
@@ -74,12 +74,12 @@ void AmberCore::Resources::Material::Bind(const AmberRendering::Resources::Textu
 							if (auto tex = std::any_cast<AmberRendering::Resources::Texture*>(value); tex)
 							{
 								tex->Bind(textureSlot);
-								m_shader->SetUniformInt(uniformData->name, textureSlot++);
+								m_shader->SetUniformInt(uniformData->Name, textureSlot++);
 							}
 							else if (p_emptyTexture)
 							{
 								p_emptyTexture->Bind(textureSlot);
-								m_shader->SetUniformInt(uniformData->name, textureSlot++);
+								m_shader->SetUniformInt(uniformData->Name, textureSlot++);
 							}
 						}
 					}
@@ -99,7 +99,7 @@ void AmberCore::Resources::Material::Unbind() const
 		{
 			if (const AmberRendering::Resources::UniformInfo* const uniformData = m_shader->GetUniformInfo(name))
 			{
-				switch (uniformData->type)
+				switch (uniformData->Type)
 				{
 				case AmberRendering::Resources::EUniformType::UNIFORM_SAMPLER_2D:
 					{
@@ -195,7 +195,7 @@ void AmberCore::Resources::Material::FillUniform()
 
 	for (const AmberRendering::Resources::UniformInfo& element : m_shader->Uniforms)
 	{
-		m_uniformsData.emplace(element.name, element.defaultValue);
+		m_uniformsData.emplace(element.Name, element.DefaultValue);
 	}
 }
 
@@ -309,7 +309,7 @@ void AmberCore::Resources::Material::OnSerialize(tinyxml2::XMLDocument& p_doc, t
 
 		if (uniformInfo && uniformValue.has_value())
 		{
-			switch (uniformInfo->type)
+			switch (uniformInfo->Type)
 			{
 			case AmberRendering::Resources::EUniformType::UNIFORM_BOOL:
 				if (uniformValue.type() == typeid(bool))
@@ -400,34 +400,34 @@ void AmberCore::Resources::Material::OnDeserialize(tinyxml2::XMLDocument& p_doc,
 
 					if (uniformInfo)
 					{
-						switch (uniformInfo->type)
+						switch (uniformInfo->Type)
 						{
 						case AmberRendering::Resources::EUniformType::UNIFORM_BOOL:
-							m_uniformsData[uniformInfo->name] = AmberCore::Helpers::Serializer::DeserializeBoolean(p_doc, uniform, "value");
+							m_uniformsData[uniformInfo->Name] = AmberCore::Helpers::Serializer::DeserializeBoolean(p_doc, uniform, "value");
 							break;
 
 						case AmberRendering::Resources::EUniformType::UNIFORM_INT:
-							m_uniformsData[uniformInfo->name] = AmberCore::Helpers::Serializer::DeserializeInt(p_doc, uniform, "value");
+							m_uniformsData[uniformInfo->Name] = AmberCore::Helpers::Serializer::DeserializeInt(p_doc, uniform, "value");
 							break;
 
 						case AmberRendering::Resources::EUniformType::UNIFORM_FLOAT:
-							m_uniformsData[uniformInfo->name] = AmberCore::Helpers::Serializer::DeserializeFloat(p_doc, uniform, "value");
+							m_uniformsData[uniformInfo->Name] = AmberCore::Helpers::Serializer::DeserializeFloat(p_doc, uniform, "value");
 							break;
 
 						case AmberRendering::Resources::EUniformType::UNIFORM_FLOAT_VEC2:
-							m_uniformsData[uniformInfo->name] = AmberCore::Helpers::Serializer::DeserializeVec2(p_doc, uniform, "value");
+							m_uniformsData[uniformInfo->Name] = AmberCore::Helpers::Serializer::DeserializeVec2(p_doc, uniform, "value");
 							break;
 
 						case AmberRendering::Resources::EUniformType::UNIFORM_FLOAT_VEC3:
-							m_uniformsData[uniformInfo->name] = AmberCore::Helpers::Serializer::DeserializeVec3(p_doc, uniform, "value");
+							m_uniformsData[uniformInfo->Name] = AmberCore::Helpers::Serializer::DeserializeVec3(p_doc, uniform, "value");
 							break;
 
 						case AmberRendering::Resources::EUniformType::UNIFORM_FLOAT_VEC4:
-							m_uniformsData[uniformInfo->name] = AmberCore::Helpers::Serializer::DeserializeVec4(p_doc, uniform, "value");
+							m_uniformsData[uniformInfo->Name] = AmberCore::Helpers::Serializer::DeserializeVec4(p_doc, uniform, "value");
 							break;
 
 						case AmberRendering::Resources::EUniformType::UNIFORM_SAMPLER_2D:
-							m_uniformsData[uniformInfo->name] = AmberCore::Helpers::Serializer::DeserializeTexture(p_doc, uniform, "value");
+							m_uniformsData[uniformInfo->Name] = AmberCore::Helpers::Serializer::DeserializeTexture(p_doc, uniform, "value");
 							break;
 						}
 					}

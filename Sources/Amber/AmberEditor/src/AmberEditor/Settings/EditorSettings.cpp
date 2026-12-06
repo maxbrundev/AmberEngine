@@ -8,7 +8,7 @@ void AmberEditor::Settings::EditorSettings::Save()
 {
 	AmberTools::FileSystem::IniFile iniFile(std::string(getenv("APPDATA")) + "\\AmberEngine\\Editor\\editor.ini");
 	iniFile.RemoveAll();
-	iniFile.Add("latest_layout", LatestLayout.Get());
+	iniFile.Add("latest_layout", LATEST_LAYOUT.Get());
 	iniFile.Rewrite();
 }
 
@@ -16,5 +16,5 @@ void AmberEditor::Settings::EditorSettings::Load()
 {
 	AmberTools::FileSystem::IniFile iniFile(std::string(getenv("APPDATA")) + "\\AmberEngine\\Editor\\editor.ini");
 
-	LatestLayout = iniFile.GetOrDefault<std::string>("latest_layout", "");
+	LATEST_LAYOUT = iniFile.GetOrDefault<std::string>("latest_layout", "");
 }

@@ -2,17 +2,17 @@
 
 #include "AmberRendering/Data/Color.h"
 
-const AmberRendering::Data::Color AmberRendering::Data::Color::Red     = { 1.f, 0.f, 0.f };
-const AmberRendering::Data::Color AmberRendering::Data::Color::Green   = { 0.f, 1.f, 0.f };
-const AmberRendering::Data::Color AmberRendering::Data::Color::Blue    = { 0.f, 0.f, 1.f };
-const AmberRendering::Data::Color AmberRendering::Data::Color::White   = { 1.f, 1.f, 1.f };
-const AmberRendering::Data::Color AmberRendering::Data::Color::Black   = { 0.f, 0.f, 0.f };
-const AmberRendering::Data::Color AmberRendering::Data::Color::Grey    = { 0.5f, 0.5f, 0.5f };
-const AmberRendering::Data::Color AmberRendering::Data::Color::Yellow  = { 1.f, 1.f, 0.f };
-const AmberRendering::Data::Color AmberRendering::Data::Color::Cyan    = { 0.f, 1.f, 1.f };
-const AmberRendering::Data::Color AmberRendering::Data::Color::Magenta = { 1.f, 0.f, 1.f };
+const AmberRendering::Data::Color AmberRendering::Data::Color::RED     = { 1.f, 0.f, 0.f };
+const AmberRendering::Data::Color AmberRendering::Data::Color::GREEN   = { 0.f, 1.f, 0.f };
+const AmberRendering::Data::Color AmberRendering::Data::Color::BLUE    = { 0.f, 0.f, 1.f };
+const AmberRendering::Data::Color AmberRendering::Data::Color::WHITE   = { 1.f, 1.f, 1.f };
+const AmberRendering::Data::Color AmberRendering::Data::Color::BLACK   = { 0.f, 0.f, 0.f };
+const AmberRendering::Data::Color AmberRendering::Data::Color::GREY    = { 0.5f, 0.5f, 0.5f };
+const AmberRendering::Data::Color AmberRendering::Data::Color::YELLOW  = { 1.f, 1.f, 0.f };
+const AmberRendering::Data::Color AmberRendering::Data::Color::CYAN    = { 0.f, 1.f, 1.f };
+const AmberRendering::Data::Color AmberRendering::Data::Color::MAGENTA = { 1.f, 0.f, 1.f };
 
-const AmberRendering::Data::Color AmberRendering::Data::Color::EditorYellow = { 1.f, 0.8f, 0.01f };
+const AmberRendering::Data::Color AmberRendering::Data::Color::EDITOR_YELLOW = { 1.f, 0.8f, 0.01f };
 
 AmberRendering::Data::Color::Color(float p_r, float p_g, float p_b, float p_a) :
 r(p_r),

@@ -17,7 +17,7 @@ std::tuple<uint8_t, uint8_t, uint8_t, uint8_t> AmberTools::Utils::Maths::Unpack(
 	return std::make_tuple((p_value >> 24) & 0xff, (p_value >> 16) & 0xff, (p_value >> 8) & 0xff, (p_value) & 0xff);
 }
 
-float AmberTools::Utils::Maths::ToDegree(float p_radians)
+float AmberTools::Utils::Maths::ToDegrees(float p_radians)
 {
 	return p_radians * (180.0f / glm::pi<float>());
 }

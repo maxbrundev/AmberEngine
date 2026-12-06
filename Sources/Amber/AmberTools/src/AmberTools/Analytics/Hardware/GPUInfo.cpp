@@ -25,35 +25,35 @@ AmberTools::Analytics::Hardware::GPUInfo::GPUInfo()
 	// NvAPI is only shipped with NVIDIA drivers, so the library may not be found.
 	if (hmod)
 	{
-		m_NvAPI_QueryInterface = (NvAPI_QueryInterface_t)GetProcAddress(hmod, "nvapi_QueryInterface");
+		m_nvAPIQueryInterface = (NvAPI_QueryInterface_t)GetProcAddress(hmod, "nvapi_QueryInterface");
 	}
 
-	if (m_NvAPI_QueryInterface)
+	if (m_nvAPIQueryInterface)
 	{
-		m_NvAPI_Initialize = (NvAPI_Initialize_t)(*m_NvAPI_QueryInterface)(0x0150E828);
-		m_NvAPI_EnumPhysicalGPUs = (NvAPI_EnumPhysicalGPUs_t)(*m_NvAPI_QueryInterface)(0xE5AC921F);
-		m_NvAPI_GPU_GetUsages = (NvAPI_GPU_GetUsages_t)(*m_NvAPI_QueryInterface)(0x189A1FDF);
+		m_nvAPIInitialize = (NvAPI_Initialize_t)(*m_nvAPIQueryInterface)(0x0150E828);
+		m_nvAPIEnumPhysicalGPUs = (NvAPI_EnumPhysicalGPUs_t)(*m_nvAPIQueryInterface)(0xE5AC921F);
+		m_nvAPIGPUGetUsages = (NvAPI_GPU_GetUsages_t)(*m_nvAPIQueryInterface)(0x189A1FDF);
 
-		if (m_NvAPI_Initialize && m_NvAPI_EnumPhysicalGPUs && m_NvAPI_GPU_GetUsages)
+		if (m_nvAPIInitialize && m_nvAPIEnumPhysicalGPUs && m_nvAPIGPUGetUsages)
 		{
-			(*m_NvAPI_Initialize)();
+			(*m_nvAPIInitialize)();
 
 			m_gpuUsages[0] = (136) | 0x10000;
 
-			(*m_NvAPI_EnumPhysicalGPUs)(m_gpuHandles, &m_gpuCount);
+			(*m_nvAPIEnumPhysicalGPUs)(m_gpuHandles, &m_gpuCount);
 
-			m_NvAPIReady = true;
+			m_nvAPIReady = true;
 		}
 	}
 }
 
 float AmberTools::Analytics::Hardware::GPUInfo::CalculateGPULoad()
 {
-	if (!m_NvAPIReady)
+	if (!m_nvAPIReady)
 	{
 		return -100.0f;
 	}
 
-	(*m_NvAPI_GPU_GetUsages)(m_gpuHandles[0], m_gpuUsages);
+	(*m_nvAPIGPUGetUsages)(m_gpuHandles[0], m_gpuUsages);
 	return static_cast<float>(m_gpuUsages[3]);
 }

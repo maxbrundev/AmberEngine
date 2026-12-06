@@ -6,8 +6,8 @@ namespace AmberUI::Widgets
 {
 	union TextureID
 	{
-		uint32_t id;
-		void* raw;
+		uint32_t ID;
+		void* Raw;
 	};
 
 	class Image : public AWidget

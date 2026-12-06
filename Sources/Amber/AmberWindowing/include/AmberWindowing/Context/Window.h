@@ -9,7 +9,7 @@ namespace AmberWindowing::Context
 	class Window
 	{
 	public:
-		static AmberTools::Eventing::Event<bool> CloseEvent;
+		static AmberTools::Eventing::Event<bool> CLOSE_EVENT;
 
 		AmberTools::Eventing::Event<int> KeyPressedEvent;
 		AmberTools::Eventing::Event<int> KeyReleasedEvent;
@@ -45,7 +45,7 @@ namespace AmberWindowing::Context
 
 		bool ShouldClose() const;
 		bool IsActive() const;
-		bool isFullscreen() const;
+		bool IsFullscreen() const;
 
 		GLFWwindow* GetGlfwWindow() const;
 

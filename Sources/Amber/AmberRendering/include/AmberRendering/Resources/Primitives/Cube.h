@@ -7,24 +7,24 @@ namespace AmberRendering::Resources::Primitives
 		Vertex() = default;
 		Vertex(glm::vec3 p_position, glm::vec2 p_textureCoord, glm::vec3 p_normals)
 		{
-			position = p_position;
-			textureCoord = p_textureCoord;
-			normals = p_normals;
+			Position = p_position;
+			TextureCoord = p_textureCoord;
+			Normals = p_normals;
 		}
 
-		glm::vec3 position;
-		glm::vec2 textureCoord;
-		glm::vec3 normals;
+		glm::vec3 Position;
+		glm::vec2 TextureCoord;
+		glm::vec3 Normals;
 	};
 
 	class Cube
 	{
 	private:
-		static std::vector<Vertex> m_vertices;
-		static glm::vec3 m_positions[8];
-		static glm::vec3 m_normals[6];
-		static glm::vec2 m_textureCoordinates[4];
-		static bool m_initialized;
+		static std::vector<Vertex> VERTICES;
+		static glm::vec3 POSITIONS[8];
+		static glm::vec3 NORMALS[6];
+		static glm::vec2 TEXTURE_COORDINATES[4];
+		static bool INITIALIZED;
 
 	public:
 		static void Setup();

@@ -21,7 +21,7 @@ glm::vec3 SnapValue(const glm::vec3& p_value, float p_step)
 
 bool AmberEditor::Core::GizmoBehaviour::IsSnappedBehaviourEnabled() const
 {
-	const std::unique_ptr<AmberWindowing::Inputs::InputManager>& inputManager = EDITOR_CONTEXT(inputManager);
+	const std::unique_ptr<AmberWindowing::Inputs::InputManager>& inputManager = EDITOR_CONTEXT(InputManager);
 	return inputManager->GetKey(AmberWindowing::Inputs::EKey::KEY_LEFT_CONTROL) == AmberWindowing::Inputs::EKeyState::KEY_DOWN || inputManager->GetKey(AmberWindowing::Inputs::EKey::KEY_RIGHT_CONTROL) == AmberWindowing::Inputs::EKeyState::KEY_DOWN;
 }
 
@@ -30,8 +30,8 @@ void AmberEditor::Core::GizmoBehaviour::StartPicking(AmberCore::ECS::Actor& p_ta
 	m_target = &p_target;
 	m_firstMouse = true;
 	m_firstPick = true;
-	m_originalTransform = p_target.transform.GetTransform();
-	m_distanceToActor = glm::distance(p_cameraPosition, m_target->transform.GetWorldPosition());
+	m_originalTransform = p_target.Transform.GetTransform();
+	m_distanceToActor = glm::distance(p_cameraPosition, m_target->Transform.GetWorldPosition());
 	m_currentOperation = p_operation;
 	m_direction = p_direction;
 }
@@ -130,7 +130,7 @@ void AmberEditor::Core::GizmoBehaviour::ApplyTranslation(const glm::mat4& p_view
 {
 	glm::vec3 ray = GetMouseRay(m_currentMouse, p_viewMatrix, p_projectionMatrix, p_viewSize);
 
-	const glm::vec3 planeTangent = glm::cross(GetRealDirection(true), (m_target ? m_target->transform.GetWorldPosition() : m_targetTransform->GetWorldPosition()) - p_cameraPosition);
+	const glm::vec3 planeTangent = glm::cross(GetRealDirection(true), (m_target ? m_target->Transform.GetWorldPosition() : m_targetTransform->GetWorldPosition()) - p_cameraPosition);
 	const glm::vec3 planeNormal = glm::cross(GetRealDirection(true), planeTangent);
 
 	glm::vec3 direction = GetRealDirection(true);
@@ -163,14 +163,14 @@ void AmberEditor::Core::GizmoBehaviour::ApplyTranslation(const glm::mat4& p_view
 
 	if (IsSnappedBehaviourEnabled())
 	{
-		translationVector = SnapValue(translationVector, Settings::EditorSettings::TranslationSnapUnit);
+		translationVector = SnapValue(translationVector, Settings::EditorSettings::TRANSLATION_SNAP_UNIT);
 	}
 
 	glm::vec3 projectedPoint = planePoint + direction * glm::dot(translationVector, direction);
 
 	if (m_target)
 	{
-		m_target->transform.SetWorldPosition(projectedPoint);
+		m_target->Transform.SetWorldPosition(projectedPoint);
 	}
 	else
 	{
@@ -191,14 +191,14 @@ void AmberEditor::Core::GizmoBehaviour::ApplyRotation(const glm::mat4& p_viewMat
 
 	if (IsSnappedBehaviourEnabled())
 	{
-		rotationCoefficient = SnapValue(rotationCoefficient, Settings::EditorSettings::RotationSnapUnit);
+		rotationCoefficient = SnapValue(rotationCoefficient, Settings::EditorSettings::ROTATION_SNAP_UNIT);
 	}
 
 	glm::quat rotationToApply = glm::quat(glm::vec3(GetFakeDirection() * rotationCoefficient));
 
 	if (m_target)
 	{
-		m_target->transform.SetWorldRotation(originRotation * rotationToApply);
+		m_target->Transform.SetWorldRotation(originRotation * rotationToApply);
 	}
 	else
 	{
@@ -218,7 +218,7 @@ void AmberEditor::Core::GizmoBehaviour::ApplyScale(const glm::mat4& p_viewMatrix
 
 	if (IsSnappedBehaviourEnabled())
 	{
-		scaleCoefficient = SnapValue(scaleCoefficient, Settings::EditorSettings::ScalingSnapUnit);
+		scaleCoefficient = SnapValue(scaleCoefficient, Settings::EditorSettings::SCALING_SNAP_UNIT);
 	}
 
 	glm::vec3 newScale = originScale + GetFakeDirection() * scaleCoefficient;
@@ -230,7 +230,7 @@ void AmberEditor::Core::GizmoBehaviour::ApplyScale(const glm::mat4& p_viewMatrix
 
 	if (m_target)
 	{
-		m_target->transform.SetWorldScale(newScale);
+		m_target->Transform.SetWorldScale(newScale);
 	}
 	else
 	{

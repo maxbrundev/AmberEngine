@@ -38,24 +38,24 @@ m_editorActions(m_context, m_editorRenderer, m_panelsManager)
 
 	InitializeUI();
 
-	m_context.sceneManager.LoadEmptyLightedScene();
+	m_context.SceneManager.LoadEmptyLightedScene();
 }
 
 AmberEditor::Core::Editor::~Editor()
 {
 	Settings::EditorSettings::Save();
 
-	m_context.sceneManager.UnloadCurrentScene();
+	m_context.SceneManager.UnloadCurrentScene();
 }
 
 void AmberEditor::Core::Editor::PreUpdate()
 {
 	PROFILER_SPY("Editor Pre-Update");
 
-	m_context.device->PollEvents();
-	m_context.renderer->SetClearColor(0.0f, 0.0f, 0.0f);
-	m_context.renderer->Clear();
-	m_context.renderer->ClearFrameInfo();
+	m_context.Device->PollEvents();
+	m_context.Renderer->SetClearColor(0.0f, 0.0f, 0.0f);
+	m_context.Renderer->Clear();
+	m_context.Renderer->ClearFrameInfo();
 }
 
 void AmberEditor::Core::Editor::Update(float p_deltaTime)
@@ -75,7 +75,7 @@ void AmberEditor::Core::Editor::HandleGlobalShortcuts()
 	auto& sceneView = m_panelsManager.GetPanelAs<AmberEditor::Panels::SceneView>(Data::EditorConstants::EDITOR_PANEL_SCENE_VIEW_TITLE);
 	auto& hierarchy = m_panelsManager.GetPanelAs<AmberEditor::Panels::Hierarchy>(Data::EditorConstants::EDITOR_PANEL_HIERARCHY_TITLE);
 
-	if (m_context.inputManager->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_DELETE) && m_editorActions.IsAnyActorSelected() && (sceneView.IsFocused() || hierarchy.IsFocused()))
+	if (m_context.InputManager->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_DELETE) && m_editorActions.IsAnyActorSelected() && (sceneView.IsFocused() || hierarchy.IsFocused()))
 	{
 		m_editorActions.DestroySelectedActors();
 	}
@@ -84,7 +84,7 @@ void AmberEditor::Core::Editor::HandleGlobalShortcuts()
 void AmberEditor::Core::Editor::PrepareRendering(float p_deltaTime)
 {
 	PROFILER_SPY("Engine UBO Update");
-	m_context.engineUBO->SetSubData(m_context.device->GetElapsedTime(), 3 * sizeof(glm::mat4) + sizeof(glm::vec3));
+	m_context.EngineUBO->SetSubData(m_context.Device->GetElapsedTime(), 3 * sizeof(glm::mat4) + sizeof(glm::vec3));
 }
 
 void AmberEditor::Core::Editor::RenderEditorUI(float p_deltaTime)
@@ -135,8 +135,8 @@ void AmberEditor::Core::Editor::PostUpdate()
 	PROFILER_SPY("Editor Post-Update");
 
 	PostRenderUI();
-	m_context.window->SwapBuffers();
-	m_context.inputManager->clearEvents();
+	m_context.Window->SwapBuffers();
+	m_context.InputManager->ClearEvents();
 
 	++m_elapsedFrames;
 }
@@ -154,8 +154,8 @@ void AmberEditor::Core::Editor::UpdateCurrentEditorMode(float p_deltaTime)
 
 	{
 		PROFILER_SPY("Scene garbage collection");
-		m_context.sceneManager.GetCurrentScene()->CollectGarbage();
-		m_context.sceneManager.Update();
+		m_context.SceneManager.GetCurrentScene()->CollectGarbage();
+		m_context.SceneManager.Update();
 	}
 }
 
@@ -177,12 +177,12 @@ void AmberEditor::Core::Editor::RenderViews(float p_deltaTime)
 	{
 		PROFILER_SPY("Asset View Rendering");
 
-		m_context.simulatedLightSSBO->Bind(0);
+		m_context.SimulatedLightSSBO->Bind(0);
 		assetView.Render();
-		m_context.simulatedLightSSBO->Unbind();
+		m_context.SimulatedLightSSBO->Unbind();
 	}
 
-	m_context.lightSSBO->Bind(0);
+	m_context.LightSSBO->Bind(0);
 
 	if (gameView.IsOpened())
 	{
@@ -198,12 +198,12 @@ void AmberEditor::Core::Editor::RenderViews(float p_deltaTime)
 		sceneView.Render();
 	}
 
-	m_context.lightSSBO->Unbind();
+	m_context.LightSSBO->Unbind();
 }
 
 void AmberEditor::Core::Editor::PostRenderUI() const
 {
-	m_context.uiManager->PostRender();
+	m_context.UIManager->PostRender();
 }
 
 void AmberEditor::Core::Editor::InitializeUI()
@@ -213,7 +213,7 @@ void AmberEditor::Core::Editor::InitializeUI()
 	settings.Dockable = true;
 
 	m_panelsManager.CreatePanel<AmberEditor::Panels::MenuBar>(Data::EditorConstants::EDITOR_PANEL_MENU_BAR_TITLE);
-	m_panelsManager.CreatePanel<AmberEditor::Panels::AssetBrowser>("Asset Browser", true, settings, m_context.engineAssetsPath, m_context.projectAssetsPath, m_context.projectScriptsPath);
+	m_panelsManager.CreatePanel<AmberEditor::Panels::AssetBrowser>("Asset Browser", true, settings, m_context.EngineAssetsPath, m_context.ProjectAssetsPath, m_context.ProjectScriptsPath);
 	m_panelsManager.CreatePanel<AmberEditor::Panels::SceneView>(Data::EditorConstants::EDITOR_PANEL_SCENE_VIEW_TITLE, true, settings);
 	m_panelsManager.CreatePanel<AmberEditor::Panels::GameView>("Game View", true, settings);
 	m_panelsManager.CreatePanel<AmberEditor::Panels::Hierarchy>(Data::EditorConstants::EDITOR_PANEL_HIERARCHY_TITLE, true, settings);
@@ -235,7 +235,7 @@ void AmberEditor::Core::Editor::InitializeUI()
 
 	hierarchy.SelectActorEvent += [&](AmberCore::ECS::Actor& p_actor)
 	{
-		if (EDITOR_CONTEXT(inputManager)->GetKey(AmberWindowing::Inputs::EKey::KEY_LEFT_CONTROL) == AmberWindowing::Inputs::EKeyState::KEY_DOWN)
+		if (EDITOR_CONTEXT(InputManager)->GetKey(AmberWindowing::Inputs::EKey::KEY_LEFT_CONTROL) == AmberWindowing::Inputs::EKeyState::KEY_DOWN)
 		{
 			EDITOR_EXEC(ToggleActorSelection(p_actor));
 		}
@@ -246,22 +246,22 @@ void AmberEditor::Core::Editor::InitializeUI()
 	};
 
 	m_canvas.MakeDockspace(true);
-	m_context.uiManager->SetCanvas(m_canvas);
+	m_context.UIManager->SetCanvas(m_canvas);
 
-	if (!Settings::EditorSettings::LatestLayout.Get().empty())
+	if (!Settings::EditorSettings::LATEST_LAYOUT.Get().empty())
 	{
-		m_context.uiManager->SetIniLayout(Settings::EditorSettings::LatestLayout.Get());
+		m_context.UIManager->SetIniLayout(Settings::EditorSettings::LATEST_LAYOUT.Get());
 	}
 }
 
 void AmberEditor::Core::Editor::UpdatePlayMode(float p_deltaTime)
 {
-	AmberCore::SceneSystem::Scene* currentScene = m_context.sceneManager.GetCurrentScene();
+	AmberCore::SceneSystem::Scene* currentScene = m_context.SceneManager.GetCurrentScene();
 	bool simulationApplied = false;
 
 	{
 		PROFILER_SPY("Physics Update");
-		simulationApplied = m_context.physicsEngine->Update(p_deltaTime);
+		simulationApplied = m_context.PhysicsEngine->Update(p_deltaTime);
 	}
 
 	if (simulationApplied)
@@ -282,17 +282,17 @@ void AmberEditor::Core::Editor::UpdatePlayMode(float p_deltaTime)
 
 	{
 		PROFILER_SPY("Audio Update");
-		m_context.audioEngine->Update();
+		m_context.AudioEngine->Update();
 	}
 
-	ImGui::GetIO().DisableMouseUpdate = m_context.window->GetCursorMode() == AmberWindowing::Context::ECursorMode::DISABLED;
+	ImGui::GetIO().DisableMouseUpdate = m_context.Window->GetCursorMode() == AmberWindowing::Context::ECursorMode::DISABLED;
 
 	if (m_editorActions.GetCurrentEditorMode() == EditorAction::EEditorMode::FRAME_BY_FRAME)
 	{
 		m_editorActions.PauseGame();
 	}
 
-	if (m_context.inputManager->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_ESCAPE))
+	if (m_context.InputManager->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_ESCAPE))
 	{
 		m_editorActions.StopPlaying();
 	}
@@ -300,7 +300,7 @@ void AmberEditor::Core::Editor::UpdatePlayMode(float p_deltaTime)
 
 void AmberEditor::Core::Editor::UpdateEditMode(float p_deltaTime)
 {
-	if (m_context.inputManager->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_F5))
+	if (m_context.InputManager->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_F5))
 	{
 		m_editorActions.StartPlaying();
 	}

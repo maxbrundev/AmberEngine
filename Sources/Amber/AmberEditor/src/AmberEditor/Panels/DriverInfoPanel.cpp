@@ -9,7 +9,7 @@
 AmberEditor::Panels::DriverInfoPanel::DriverInfoPanel(const std::string& p_title, bool p_opened, AmberUI::Panels::PanelSettings p_panelSettings) :
 AmberUI::Panels::APanelWindow(p_title, p_opened, p_panelSettings)
 {
-	AmberRendering::Context::Driver& driver = *AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().driver.get();
+	AmberRendering::Context::Driver& driver = *AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().Driver.get();
 
 	CreateWidget<AmberUI::Widgets::Text>("Vendor: " + driver.GetString(GL_VENDOR));
 	CreateWidget<AmberUI::Widgets::Text>("Hardware: " + driver.GetString(GL_RENDERER));

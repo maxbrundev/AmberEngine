@@ -84,9 +84,9 @@ static void TryRun(const std::string& p_projectPath, const std::string& p_projec
 
 	try
 	{
-		uint64_t listenerId = AmberWindowing::Context::Device::ErrorEvent += errorEvent;
+		uint64_t listenerId = AmberWindowing::Context::Device::ERROR_EVENT += errorEvent;
 		app = std::make_unique<AmberEditor::Core::Application>(p_projectPath, p_projectName);
-		AmberWindowing::Context::Device::ErrorEvent -= listenerId;
+		AmberWindowing::Context::Device::ERROR_EVENT -= listenerId;
 	}
 	catch (...)
 	{

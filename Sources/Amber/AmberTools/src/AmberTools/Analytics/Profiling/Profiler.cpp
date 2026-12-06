@@ -3,45 +3,45 @@
 #include "AmberTools/Analytics/Profiling/Profiler.h"
 #include "AmberTools/Analytics/Profiling/ProfilerSpy.h"
 
-bool											AmberTools::Analytics::Profiling::Profiler::__ENABLED;
-std::mutex										AmberTools::Analytics::Profiling::Profiler::__SAVE_MUTEX;
-std::unordered_map<std::string, double>			AmberTools::Analytics::Profiling::Profiler::__ELAPSED_HISTORY;
-std::unordered_map<std::string, uint64_t>		AmberTools::Analytics::Profiling::Profiler::__CALLS_COUNTER;
-std::vector<std::thread::id>					AmberTools::Analytics::Profiling::Profiler::__WORKING_THREADS;
-uint32_t										AmberTools::Analytics::Profiling::Profiler::__ELAPSED_FRAMES;
+bool											AmberTools::Analytics::Profiling::Profiler::ENABLED;
+std::mutex										AmberTools::Analytics::Profiling::Profiler::SAVE_MUTEX;
+std::unordered_map<std::string, double>			AmberTools::Analytics::Profiling::Profiler::ELAPSED_HISTORY;
+std::unordered_map<std::string, uint64_t>		AmberTools::Analytics::Profiling::Profiler::CALLS_COUNTER;
+std::vector<std::thread::id>					AmberTools::Analytics::Profiling::Profiler::WORKING_THREADS;
+uint32_t										AmberTools::Analytics::Profiling::Profiler::ELAPSED_FRAMES;
 
 AmberTools::Analytics::Profiling::Profiler::Profiler()
 {
 	m_lastTime = std::chrono::high_resolution_clock::now();
-	__ENABLED = false;
+	ENABLED = false;
 }
 
 AmberTools::Analytics::Profiling::ProfilerReport AmberTools::Analytics::Profiling::Profiler::GenerateReport()
 {
 	ProfilerReport report;
 
-	if (__ELAPSED_FRAMES == 0)
+	if (ELAPSED_FRAMES == 0)
 	{
 		return report;
 	}
 
 	std::chrono::duration<double> elapsed = std::chrono::high_resolution_clock::now() - m_lastTime;
 
-	report.workingThreads = static_cast<uint16_t>(__WORKING_THREADS.empty() ? 0 : (__WORKING_THREADS.size() - 1) / __ELAPSED_FRAMES);
-	report.elapsedFrames = __ELAPSED_FRAMES;
-	report.elaspedTime = elapsed.count();
+	report.WorkingThreads = static_cast<uint16_t>(WORKING_THREADS.empty() ? 0 : (WORKING_THREADS.size() - 1) / ELAPSED_FRAMES);
+	report.ElapsedFrames = ELAPSED_FRAMES;
+	report.ElapsedTime = elapsed.count();
 
 	std::multimap<double, std::string, std::greater<double>> sortedHistory;
 
 	// The multimap sorts the history by descending duration on insertion.
-	for (auto& data : __ELAPSED_HISTORY)
+	for (auto& data : ELAPSED_HISTORY)
 	{
 		sortedHistory.insert(std::pair<double, std::string>(data.second, data.first));
 	}
 
 	for (auto& data : sortedHistory)
 	{
-		report.actions.push_back({ data.second, data.first, (data.first / elapsed.count()) * 100.0, __CALLS_COUNTER[data.second] });
+		report.Actions.push_back({ data.second, data.first, (data.first / elapsed.count()) * 100.0, CALLS_COUNTER[data.second] });
 	}
 
 	return report;
@@ -49,10 +49,10 @@ AmberTools::Analytics::Profiling::ProfilerReport AmberTools::Analytics::Profilin
 
 void AmberTools::Analytics::Profiling::Profiler::ClearHistory()
 {
-	__ELAPSED_HISTORY.clear();
-	__CALLS_COUNTER.clear();
-	__WORKING_THREADS.clear();
-	__ELAPSED_FRAMES = 0;
+	ELAPSED_HISTORY.clear();
+	CALLS_COUNTER.clear();
+	WORKING_THREADS.clear();
+	ELAPSED_FRAMES = 0;
 
 	m_lastTime = std::chrono::high_resolution_clock::now();
 }
@@ -61,57 +61,57 @@ void AmberTools::Analytics::Profiling::Profiler::Update(float p_deltaTime)
 {
 	if (IsEnabled())
 	{
-		++__ELAPSED_FRAMES;
+		++ELAPSED_FRAMES;
 	}
 }
 
 void AmberTools::Analytics::Profiling::Profiler::Save(ProfilerSpy& p_spy)
 {
-	__SAVE_MUTEX.lock();
+	SAVE_MUTEX.lock();
 
 	// Register the calling thread if it isn't registered yet.
-	if (std::find(__WORKING_THREADS.begin(), __WORKING_THREADS.end(), std::this_thread::get_id()) == __WORKING_THREADS.end())
+	if (std::find(WORKING_THREADS.begin(), WORKING_THREADS.end(), std::this_thread::get_id()) == WORKING_THREADS.end())
 	{
-		__WORKING_THREADS.push_back(std::this_thread::get_id());
+		WORKING_THREADS.push_back(std::this_thread::get_id());
 	}
 
-	if (__ELAPSED_HISTORY.find(p_spy.name) != __ELAPSED_HISTORY.end())
+	if (ELAPSED_HISTORY.find(p_spy.Name) != ELAPSED_HISTORY.end())
 	{
-		__ELAPSED_HISTORY[p_spy.name] += std::chrono::duration<double>(p_spy.end - p_spy.start).count();
+		ELAPSED_HISTORY[p_spy.Name] += std::chrono::duration<double>(p_spy.End - p_spy.Start).count();
 	}
 	else
 	{
-		__ELAPSED_HISTORY[p_spy.name] = std::chrono::duration<double>(p_spy.end - p_spy.start).count();
+		ELAPSED_HISTORY[p_spy.Name] = std::chrono::duration<double>(p_spy.End - p_spy.Start).count();
 	}
 
-	if (__CALLS_COUNTER.find(p_spy.name) != __CALLS_COUNTER.end())
+	if (CALLS_COUNTER.find(p_spy.Name) != CALLS_COUNTER.end())
 	{
-		++__CALLS_COUNTER[p_spy.name];
+		++CALLS_COUNTER[p_spy.Name];
 	}
 	else
 	{
-		__CALLS_COUNTER[p_spy.name] = 1;
+		CALLS_COUNTER[p_spy.Name] = 1;
 	}
 
-	__SAVE_MUTEX.unlock();
+	SAVE_MUTEX.unlock();
 }
 
 bool AmberTools::Analytics::Profiling::Profiler::IsEnabled()
 {
-	return __ENABLED;
+	return ENABLED;
 }
 
 void AmberTools::Analytics::Profiling::Profiler::ToggleEnable()
 {
-	__ENABLED = !__ENABLED;
+	ENABLED = !ENABLED;
 }
 
 void AmberTools::Analytics::Profiling::Profiler::Enable()
 {
-	__ENABLED = true;
+	ENABLED = true;
 }
 
 void AmberTools::Analytics::Profiling::Profiler::Disable()
 {
-	__ENABLED = false;
+	ENABLED = false;
 }

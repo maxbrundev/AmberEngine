@@ -1,13 +1,13 @@
 #include "Amberpch.h"
 
-#include "AmberUI/Widgets/GroupCollapsable.h"
+#include "AmberUI/Widgets/GroupCollapsible.h"
 
-AmberUI::Widgets::GroupCollapsable::GroupCollapsable(const std::string& p_name) :
+AmberUI::Widgets::GroupCollapsible::GroupCollapsible(const std::string& p_name) :
 Name(p_name)
 {
 }
 
-void AmberUI::Widgets::GroupCollapsable::DrawImplementation()
+void AmberUI::Widgets::GroupCollapsible::DrawImplementation()
 {
 	const bool previouslyOpened = Opened;
 

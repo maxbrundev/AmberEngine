@@ -50,8 +50,8 @@ namespace AmberAudio::Entities
 		void Setup();
 
 	public:
-		static AmberTools::Eventing::Event<AudioSource&> CreatedEvent;
-		static AmberTools::Eventing::Event<AudioSource&> DestroyedEvent;
+		static AmberTools::Eventing::Event<AudioSource&> CREATED_EVENT;
+		static AmberTools::Eventing::Event<AudioSource&> DESTROYED_EVENT;
 
 	private:
 		Core::AudioPlayer& m_audioPlayer;

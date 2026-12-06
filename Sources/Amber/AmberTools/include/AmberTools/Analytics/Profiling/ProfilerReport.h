@@ -8,15 +8,15 @@ namespace AmberTools::Analytics::Profiling
 	{
 		struct Action final
 		{
-			std::string name;
-			double duration;
-			double percentage;
-			uint64_t calls;
+			std::string Name;
+			double Duration;
+			double Percentage;
+			uint64_t Calls;
 		};
 
-		double				elaspedTime		= 0.0;
-		uint16_t			workingThreads	= 0u;
-		uint32_t			elapsedFrames	= 0u;
-		std::vector<Action> actions;
+		double				ElapsedTime		= 0.0;
+		uint16_t			WorkingThreads	= 0u;
+		uint32_t			ElapsedFrames	= 0u;
+		std::vector<Action> Actions;
 	};
 }

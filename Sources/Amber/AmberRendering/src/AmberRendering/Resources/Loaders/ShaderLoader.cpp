@@ -7,11 +7,11 @@
 #include "AmberDebug/Logger.h"
 #include "AmberTools/Utils/String.h"
 
-std::string AmberRendering::Resources::Loaders::ShaderLoader::__FILE_TRACE;
+std::string AmberRendering::Resources::Loaders::ShaderLoader::FILE_TRACE;
 
 AmberRendering::Resources::Shader* AmberRendering::Resources::Loaders::ShaderLoader::Create(std::string p_filePath)
 {
-	__FILE_TRACE = p_filePath;
+	FILE_TRACE = p_filePath;
 
 	const std::pair<std::string, std::string> source = ParseShader(p_filePath);
 
@@ -24,7 +24,7 @@ AmberRendering::Resources::Shader* AmberRendering::Resources::Loaders::ShaderLoa
 
 AmberRendering::Resources::Shader* AmberRendering::Resources::Loaders::ShaderLoader::CreateFromSource(const std::string& p_vertexShader, const std::string& p_fragmentShader, const std::string& p_name)
 {
-	__FILE_TRACE = p_name;
+	FILE_TRACE = p_name;
 
 	const uint32_t programID = CreateShader(p_vertexShader, p_fragmentShader);
 
@@ -37,7 +37,7 @@ AmberRendering::Resources::Shader* AmberRendering::Resources::Loaders::ShaderLoa
 
 void AmberRendering::Resources::Loaders::ShaderLoader::Recompile(Shader& p_shader, const std::string& p_filePath)
 {
-	__FILE_TRACE = p_filePath;
+	FILE_TRACE = p_filePath;
 
 	const std::pair<std::string, std::string> source = ParseShader(p_filePath);
 
@@ -50,11 +50,11 @@ void AmberRendering::Resources::Loaders::ShaderLoader::Recompile(Shader& p_shade
 
 		p_shader.QueryUniforms();
 
-		AB_LOG_INFO("[COMPILE] \"" + __FILE_TRACE + "\": Success!");
+		AB_LOG_INFO("[COMPILE] \"" + FILE_TRACE + "\": Success!");
 	}
 	else
 	{
-		AB_LOG_ERROR("[COMPILE] \"" + __FILE_TRACE + "\": Failed! Previous shader version kept");
+		AB_LOG_ERROR("[COMPILE] \"" + FILE_TRACE + "\": Failed! Previous shader version kept");
 	}
 }
 
@@ -162,7 +162,7 @@ uint32_t AmberRendering::Resources::Loaders::ShaderLoader::CreateShader(const st
 		std::string errorLog(maxLength, ' ');
 		glGetProgramInfoLog(program, maxLength, &maxLength, errorLog.data());
 
-		std::cout << "[LINK] \"" + __FILE_TRACE + "\":\n" + errorLog << std::endl;
+		std::cout << "[LINK] \"" + FILE_TRACE + "\":\n" + errorLog << std::endl;
 
 		glDetachShader(program, vs);
 		glDetachShader(program, fs);
@@ -210,7 +210,7 @@ uint32_t AmberRendering::Resources::Loaders::ShaderLoader::CompileShader(uint32_
 		const std::string shaderTypeString = p_type == GL_VERTEX_SHADER ? "VERTEX SHADER" : "FRAGMENT SHADER";
 		const std::string errorHeader = "[" + shaderTypeString + "] \"";
 
-		std::cout << errorHeader + __FILE_TRACE + "\":\n" + errorLog << std::endl;
+		std::cout << errorHeader + FILE_TRACE + "\":\n" + errorLog << std::endl;
 
 		glDetachShader(p_program, id);
 		glDeleteShader(id);

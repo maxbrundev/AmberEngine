@@ -6,8 +6,8 @@
 
 #include "AmberAudio/Core/AudioPlayer.h"
 
-AmberTools::Eventing::Event<AmberAudio::Entities::AudioSource&> AmberAudio::Entities::AudioSource::CreatedEvent;
-AmberTools::Eventing::Event<AmberAudio::Entities::AudioSource&> AmberAudio::Entities::AudioSource::DestroyedEvent;
+AmberTools::Eventing::Event<AmberAudio::Entities::AudioSource&> AmberAudio::Entities::AudioSource::CREATED_EVENT;
+AmberTools::Eventing::Event<AmberAudio::Entities::AudioSource&> AmberAudio::Entities::AudioSource::DESTROYED_EVENT;
 
 AmberAudio::Entities::AudioSource::AudioSource(Core::AudioPlayer& p_audioPlayer) :
 m_audioPlayer(p_audioPlayer),
@@ -27,7 +27,7 @@ m_internalTransform(false)
 
 AmberAudio::Entities::AudioSource::~AudioSource()
 {
-	DestroyedEvent.Invoke(*this);
+	DESTROYED_EVENT.Invoke(*this);
 
 	StopAndDestroyTrackedSound();
 
@@ -39,7 +39,7 @@ AmberAudio::Entities::AudioSource::~AudioSource()
 
 void AmberAudio::Entities::AudioSource::Setup()
 {
-	CreatedEvent.Invoke(*this);
+	CREATED_EVENT.Invoke(*this);
 }
 
 void AmberAudio::Entities::AudioSource::UpdateTrackedSoundPosition()

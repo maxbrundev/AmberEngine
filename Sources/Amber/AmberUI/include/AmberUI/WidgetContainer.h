@@ -20,7 +20,7 @@ namespace AmberUI
 		template <typename T, typename ... Args>
 		T& CreateWidget(Args&&... p_args)
 		{
-			auto& destination = m_isDrawing ? m_pendingWidgets : m_widgets;
+			auto& destination = m_isDrawing ? m_pendingWidgets : Widgets;
 			destination.emplace_back(std::make_unique<T>(p_args...));
 			T& instance = *static_cast<T*>(destination.back().get());
 			instance.SetParent(this);
@@ -37,9 +37,9 @@ namespace AmberUI
 		void FlushPendingOperations();
 
 	public:
-		std::vector<std::unique_ptr<Widgets::AWidget>> m_widgets;
+		std::vector<std::unique_ptr<Widgets::AWidget>> Widgets;
 
-		bool m_isReversedDrawOrder = false;
+		bool IsReversedDrawOrder = false;
 
 	private:
 		std::vector<std::unique_ptr<Widgets::AWidget>> m_pendingWidgets;

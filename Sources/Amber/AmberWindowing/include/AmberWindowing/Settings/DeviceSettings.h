@@ -4,9 +4,9 @@ namespace AmberWindowing::Settings
 {
 	struct DeviceSettings
 	{
-		uint8_t contextVersionMajor = 4;
-		uint8_t contextVersionMinor = 3;
+		uint8_t ContextVersionMajor = 4;
+		uint8_t ContextVersionMinor = 3;
 
-		bool debugProfile = true;
+		bool DebugProfile = true;
 	};
 }

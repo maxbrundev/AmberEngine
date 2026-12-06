@@ -4,10 +4,10 @@
 
 #include "AmberPhysics/Tools/Conversion.h"
 
-AmberTools::Eventing::Event<AmberPhysics::Entities::PhysicalObject&> AmberPhysics::Entities::PhysicalObject::CreatedEvent;
-AmberTools::Eventing::Event<AmberPhysics::Entities::PhysicalObject&> AmberPhysics::Entities::PhysicalObject::DestroyedEvent;
-AmberTools::Eventing::Event<btRigidBody&> AmberPhysics::Entities::PhysicalObject::ConsiderEvent;
-AmberTools::Eventing::Event<btRigidBody&> AmberPhysics::Entities::PhysicalObject::UnconsiderEvent;
+AmberTools::Eventing::Event<AmberPhysics::Entities::PhysicalObject&> AmberPhysics::Entities::PhysicalObject::CREATED_EVENT;
+AmberTools::Eventing::Event<AmberPhysics::Entities::PhysicalObject&> AmberPhysics::Entities::PhysicalObject::DESTROYED_EVENT;
+AmberTools::Eventing::Event<btRigidBody&> AmberPhysics::Entities::PhysicalObject::CONSIDER_EVENT;
+AmberTools::Eventing::Event<btRigidBody&> AmberPhysics::Entities::PhysicalObject::UNCONSIDER_EVENT;
 
 AmberPhysics::Entities::PhysicalObject::PhysicalObject() :
 m_transform(new AmberMaths::Transform()),
@@ -32,7 +32,7 @@ m_internalTransform(false)
 AmberPhysics::Entities::PhysicalObject::~PhysicalObject()
 {
 	DestroyBody();
-	DestroyedEvent.Invoke(*this);
+	DESTROYED_EVENT.Invoke(*this);
 
 	if (m_internalTransform)
 	{
@@ -42,7 +42,7 @@ AmberPhysics::Entities::PhysicalObject::~PhysicalObject()
 
 void AmberPhysics::Entities::PhysicalObject::Init()
 {
-	CreatedEvent.Invoke(*this);
+	CREATED_EVENT.Invoke(*this);
 	CreateBody({});
 }
 
@@ -93,22 +93,22 @@ float AmberPhysics::Entities::PhysicalObject::GetFriction() const
 
 glm::vec3 AmberPhysics::Entities::PhysicalObject::GetLinearVelocity() const
 {
-	return Tools::Conversion::ToOvVector3(m_body->getLinearVelocity());
+	return Tools::Conversion::ToVector3(m_body->getLinearVelocity());
 }
 
 glm::vec3 AmberPhysics::Entities::PhysicalObject::GetAngularVelocity() const
 {
-	return Tools::Conversion::ToOvVector3(m_body->getAngularVelocity());
+	return Tools::Conversion::ToVector3(m_body->getAngularVelocity());
 }
 
 glm::vec3 AmberPhysics::Entities::PhysicalObject::GetLinearFactor() const
 {
-	return Tools::Conversion::ToOvVector3(m_body->getLinearFactor());
+	return Tools::Conversion::ToVector3(m_body->getLinearFactor());
 }
 
 glm::vec3 AmberPhysics::Entities::PhysicalObject::GetAngularFactor() const
 {
-	return Tools::Conversion::ToOvVector3(m_body->getAngularFactor());
+	return Tools::Conversion::ToVector3(m_body->getAngularFactor());
 }
 
 bool AmberPhysics::Entities::PhysicalObject::IsTrigger() const
@@ -253,8 +253,8 @@ void AmberPhysics::Entities::PhysicalObject::UpdateFTransform()
 	if (!m_kinematic)
 	{
 		const btTransform& result = m_body->getWorldTransform();
-		m_transform->SetLocalPosition(Tools::Conversion::ToOvVector3(result.getOrigin()));
-		m_transform->SetLocalRotation(Tools::Conversion::ToOvQuaternion(result.getRotation()));
+		m_transform->SetLocalPosition(Tools::Conversion::ToVector3(result.getOrigin()));
+		m_transform->SetLocalRotation(Tools::Conversion::ToQuaternion(result.getRotation()));
 	}
 }
 
@@ -273,7 +273,7 @@ void AmberPhysics::Entities::PhysicalObject::Consider()
 	if (!m_considered)
 	{
 		m_considered = true;
-		ConsiderEvent.Invoke(*m_body);
+		CONSIDER_EVENT.Invoke(*m_body);
 	}
 }
 
@@ -282,7 +282,7 @@ void AmberPhysics::Entities::PhysicalObject::Unconsider()
 	if (m_considered)
 	{
 		m_considered = false;
-		UnconsiderEvent.Invoke(*m_body);
+		UNCONSIDER_EVENT.Invoke(*m_body);
 	}
 }
 
@@ -294,17 +294,17 @@ void AmberPhysics::Entities::PhysicalObject::CreateBody(const Settings::BodySett
 
 	ApplyInertia();
 
-	m_body->setRestitution(p_bodySettings.restitution);
-	m_body->setFriction(p_bodySettings.friction);
-	m_body->setLinearVelocity(p_bodySettings.linearVelocity);
-	m_body->setAngularVelocity(p_bodySettings.angularVelocity);
-	m_body->setLinearFactor(p_bodySettings.linearFactor);
-	m_body->setAngularFactor(p_bodySettings.angularFactor);
+	m_body->setRestitution(p_bodySettings.Restitution);
+	m_body->setFriction(p_bodySettings.Friction);
+	m_body->setLinearVelocity(p_bodySettings.LinearVelocity);
+	m_body->setAngularVelocity(p_bodySettings.AngularVelocity);
+	m_body->setLinearFactor(p_bodySettings.LinearFactor);
+	m_body->setAngularFactor(p_bodySettings.AngularFactor);
 	m_body->setUserPointer(this);
 
 	AddFlag(btCollisionObject::CF_CUSTOM_MATERIAL_CALLBACK);
 
-	if (p_bodySettings.isTrigger)
+	if (p_bodySettings.IsTrigger)
 	{
 		AddFlag(btCollisionObject::CF_NO_CONTACT_RESPONSE);
 	}

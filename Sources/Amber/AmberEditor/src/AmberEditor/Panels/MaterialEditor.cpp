@@ -10,7 +10,7 @@
 #include "AmberUI/Widgets/Button.h"
 #include "AmberUI/Widgets/ColorEdit.h"
 #include "AmberUI/Widgets/DragMultipleScalars.h"
-#include "AmberUI/Widgets/GroupCollapsable.h"
+#include "AmberUI/Widgets/GroupCollapsible.h"
 #include "AmberUI/Widgets/Separator.h"
 
 AmberEditor::Panels::MaterialEditor::MaterialEditor(const std::string& p_title, bool p_opened, const AmberUI::Panels::PanelSettings& p_windowSettings) :
@@ -42,7 +42,7 @@ void AmberEditor::Panels::MaterialEditor::Refresh()
 void AmberEditor::Panels::MaterialEditor::SetTarget(AmberCore::Resources::Material& p_newTarget)
 {
 	m_target = &p_newTarget;
-	m_targetMaterialText->Content = m_target->path;
+	m_targetMaterialText->Content = m_target->Path;
 	OnMaterialDropped();
 }
 
@@ -132,7 +132,7 @@ void AmberEditor::Panels::MaterialEditor::CreateHeaderButtons()
 	{
 		if (m_target)
 		{
-			AmberCore::Resources::Loaders::MaterialLoader::Save(*m_target, EDITOR_EXEC(GetRealPath(m_target->path)));
+			AmberCore::Resources::Loaders::MaterialLoader::Save(*m_target, EDITOR_EXEC(GetRealPath(m_target->Path)));
 		}
 	};
 
@@ -144,7 +144,7 @@ void AmberEditor::Panels::MaterialEditor::CreateHeaderButtons()
 	{
 		if (m_target)
 		{
-			AmberCore::Resources::Loaders::MaterialLoader::Reload(*m_target, EDITOR_EXEC(GetRealPath(m_target->path)));
+			AmberCore::Resources::Loaders::MaterialLoader::Reload(*m_target, EDITOR_EXEC(GetRealPath(m_target->Path)));
 		}
 
 		OnMaterialDropped();
@@ -178,14 +178,14 @@ void AmberEditor::Panels::MaterialEditor::CreateShaderSelector()
 
 void AmberEditor::Panels::MaterialEditor::CreateMaterialSettings()
 {
-	m_materialSettings = &m_settings->CreateWidget<AmberUI::Widgets::GroupCollapsable>("Material Settings");
+	m_materialSettings = &m_settings->CreateWidget<AmberUI::Widgets::GroupCollapsible>("Material Settings");
 	m_materialSettingsColumns = &m_materialSettings->CreateWidget<AmberUI::Widgets::Columns<2>>();
 	m_materialSettingsColumns->Widths[0] = 150;
 }
 
 void AmberEditor::Panels::MaterialEditor::CreateShaderSettings()
 {
-	m_shaderSettings = &m_settings->CreateWidget<AmberUI::Widgets::GroupCollapsable>("Shader Settings");
+	m_shaderSettings = &m_settings->CreateWidget<AmberUI::Widgets::GroupCollapsible>("Shader Settings");
 	m_shaderSettingsColumns = &m_shaderSettings->CreateWidget<AmberUI::Widgets::Columns<2>>();
 	m_shaderSettingsColumns->Widths[0] = 150;
 }
@@ -369,7 +369,7 @@ void AmberEditor::Panels::MaterialEditor::GenerateShaderSettingsContent()
 
 		if (uniformData)
 		{
-			switch (uniformData->type)
+			switch (uniformData->Type)
 			{
 			case AmberRendering::Resources::EUniformType::UNIFORM_SAMPLER_2D:	orderID = 0; break;
 			case AmberRendering::Resources::EUniformType::UNIFORM_FLOAT_VEC4:	orderID = 1; break;
@@ -390,7 +390,7 @@ void AmberEditor::Panels::MaterialEditor::GenerateShaderSettingsContent()
 
 		if (uniformData)
 		{
-			switch (uniformData->type)
+			switch (uniformData->Type)
 			{
 			case AmberRendering::Resources::EUniformType::UNIFORM_BOOL:			AmberCore::Helpers::GUIDrawer::DrawBoolean(*m_shaderSettingsColumns, UniformFormat(info.first), reinterpret_cast<bool&>(*info.second));																	break;
 			case AmberRendering::Resources::EUniformType::UNIFORM_INT:			AmberCore::Helpers::GUIDrawer::DrawScalar<int>(*m_shaderSettingsColumns, UniformFormat(info.first), reinterpret_cast<int&>(*info.second));																break;
@@ -414,5 +414,5 @@ void AmberEditor::Panels::MaterialEditor::GenerateMaterialSettingsContent()
 	AmberCore::Helpers::GUIDrawer::DrawBoolean(*m_materialSettingsColumns, "Depth Test", std::bind(&AmberCore::Resources::Material::HasDepthTest, m_target), std::bind(&AmberCore::Resources::Material::SetDepthTest, m_target, std::placeholders::_1));
 	AmberCore::Helpers::GUIDrawer::DrawBoolean(*m_materialSettingsColumns, "Depth Writing", std::bind(&AmberCore::Resources::Material::HasDepthWriting, m_target), std::bind(&AmberCore::Resources::Material::SetDepthWriting, m_target, std::placeholders::_1));
 	AmberCore::Helpers::GUIDrawer::DrawBoolean(*m_materialSettingsColumns, "Color Writing", std::bind(&AmberCore::Resources::Material::HasColorWriting, m_target), std::bind(&AmberCore::Resources::Material::SetColorWriting, m_target, std::placeholders::_1));
-	AmberCore::Helpers::GUIDrawer::DrawScalar<int>(*m_materialSettingsColumns, "GPU Instances", m_target->m_gpuInstances, 1.0f, 0, 100000);
+	AmberCore::Helpers::GUIDrawer::DrawScalar<int>(*m_materialSettingsColumns, "GPU Instances", std::bind(&AmberCore::Resources::Material::GetGPUInstances, m_target), std::bind(&AmberCore::Resources::Material::SetGPUInstances, m_target, std::placeholders::_1), 1.0f, 0, 100000);
 }

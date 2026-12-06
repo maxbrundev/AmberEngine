@@ -4,16 +4,16 @@ namespace AmberWindowing::Settings
 {
 	struct WindowSettings
 	{
-		const char* title;
+		const char* Title;
 
-		uint16_t width;
-		uint16_t height;
+		uint16_t Width;
+		uint16_t Height;
 
-		bool fullScreen = false;
-		bool resizable = true;
-		bool vsync = true;
-		bool decorated = true;
+		bool FullScreen = false;
+		bool Resizable = true;
+		bool Vsync = true;
+		bool Decorated = true;
 
-		uint8_t samples = 4;
+		uint8_t Samples = 4;
 	};
 }

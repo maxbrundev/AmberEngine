@@ -21,9 +21,9 @@ namespace AmberDebug
 
 	struct LogData
 	{
-		ELogLevel logLevel;
-		std::string message;
-		std::string date;
+		ELogLevel LogLevel;
+		std::string Message;
+		std::string Date;
 	};
 
 	class ILogHandler

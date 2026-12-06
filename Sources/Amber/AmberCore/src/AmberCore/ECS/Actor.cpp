@@ -18,18 +18,18 @@
 #include "AmberCore/ECS/Components/CSpotLight.h"
 #include "AmberCore/Helpers/Serializer.h"
 
-AmberTools::Eventing::Event<AmberCore::ECS::Actor&> AmberCore::ECS::Actor::CreatedEvent;
-AmberTools::Eventing::Event<AmberCore::ECS::Actor&> AmberCore::ECS::Actor::DestroyEvent;
-AmberTools::Eventing::Event<AmberCore::ECS::Actor&, AmberCore::ECS::Actor&> AmberCore::ECS::Actor::AttachEvent;
-AmberTools::Eventing::Event<AmberCore::ECS::Actor&, AmberCore::ECS::Actor*> AmberCore::ECS::Actor::DettachEvent;
+AmberTools::Eventing::Event<AmberCore::ECS::Actor&> AmberCore::ECS::Actor::CREATED_EVENT;
+AmberTools::Eventing::Event<AmberCore::ECS::Actor&> AmberCore::ECS::Actor::DESTROY_EVENT;
+AmberTools::Eventing::Event<AmberCore::ECS::Actor&, AmberCore::ECS::Actor&> AmberCore::ECS::Actor::ATTACH_EVENT;
+AmberTools::Eventing::Event<AmberCore::ECS::Actor&, AmberCore::ECS::Actor*> AmberCore::ECS::Actor::DETACH_EVENT;
 
 AmberCore::ECS::Actor::Actor(int64_t p_actorID, const std::string& p_name, const std::string& p_tag) :
 m_name(p_name),
 m_tag(p_tag),
 m_actorID(p_actorID),
-transform(AddComponent<Components::CTransform>())
+Transform(AddComponent<Components::CTransform>())
 {
-	CreatedEvent.Invoke(*this);
+	CREATED_EVENT.Invoke(*this);
 }
 
 AmberCore::ECS::Actor::~Actor()
@@ -41,13 +41,13 @@ AmberCore::ECS::Actor::~Actor()
 			OnDisable();
 		}
 
-		if (m_awaked && m_started)
+		if (m_awake && m_started)
 		{
 			OnDestroy();
 		}
 	}
 
-	DestroyEvent.Invoke(*this);
+	DESTROY_EVENT.Invoke(*this);
 
 	std::vector<Actor*> toDetach = m_children;
 
@@ -175,15 +175,15 @@ void AmberCore::ECS::Actor::SetParent(Actor& p_parent)
 
 	m_parent = &p_parent;
 	m_parentID = p_parent.m_actorID;
-	transform.SetParent(p_parent.transform);
+	Transform.SetParent(p_parent.Transform);
 	p_parent.m_children.push_back(this);
 
-	AttachEvent.Invoke(*this, p_parent);
+	ATTACH_EVENT.Invoke(*this, p_parent);
 }
 
 void AmberCore::ECS::Actor::RemoveParent()
 {
-	DettachEvent.Invoke(*this, m_parent);
+	DETACH_EVENT.Invoke(*this, m_parent);
 
 	if (m_parent)
 	{
@@ -196,7 +196,7 @@ void AmberCore::ECS::Actor::RemoveParent()
 	m_parent = nullptr;
 	m_parentID = 0;
 
-	transform.RemoveParent();
+	Transform.RemoveParent();
 }
 
 bool AmberCore::ECS::Actor::HasParent() const
@@ -284,7 +284,7 @@ void AmberCore::ECS::Actor::RecursiveActiveUpdate()
 	{
 		if (!m_wasActive && isActive)
 		{
-			if (!m_awaked)
+			if (!m_awake)
 			{
 				OnAwake();
 			}
@@ -336,7 +336,7 @@ void AmberCore::ECS::Actor::SetSleeping(bool p_sleeping)
 
 void AmberCore::ECS::Actor::OnAwake()
 {
-	m_awaked = true;
+	m_awake = true;
 	std::for_each(m_components.begin(), m_components.end(), [](auto element) { element->OnAwake(); });
 	std::for_each(m_behaviours.begin(), m_behaviours.end(), [](auto& element) { element.second.OnAwake(); });
 }
@@ -501,7 +501,7 @@ void AmberCore::ECS::Actor::OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2
 				// TODO: Use the component name instead of typeid, which is unsafe.
 				if (componentType == typeid(Components::CTransform).name())
 				{
-					component = &transform;
+					component = &Transform;
 				}
 				else if (componentType == typeid(Components::CPhysicalBox).name())
 				{

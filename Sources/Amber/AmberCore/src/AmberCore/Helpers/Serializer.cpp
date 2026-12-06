@@ -181,7 +181,7 @@ void AmberCore::Helpers::Serializer::DeserializeBoolean(tinyxml2::XMLDocument& p
 
 void AmberCore::Helpers::Serializer::SerializeMaterial(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node, const std::string& p_name, AmberCore::Resources::Material* p_value)
 {
-	SerializeString(p_doc, p_node, p_name.c_str(), p_value ? p_value->path : "?");
+	SerializeString(p_doc, p_node, p_name.c_str(), p_value ? p_value->Path : "?");
 }
 
 void AmberCore::Helpers::Serializer::DeserializeString(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node, const std::string& p_name, std::string& p_out)

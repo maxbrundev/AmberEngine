@@ -3,16 +3,16 @@
 #include <iostream>
 #include <windows.h>
 
-#define COLOR_BLUE    AmberDebug::blue
-#define COLOR_RED     AmberDebug::red
-#define COLOR_GREEN   AmberDebug::green
-#define COLOR_YELLOW  AmberDebug::yellow
-#define COLOR_WHITE   AmberDebug::white
-#define COLOR_DEFAULT AmberDebug::grey
+#define COLOR_BLUE    AmberDebug::Blue
+#define COLOR_RED     AmberDebug::Red
+#define COLOR_GREEN   AmberDebug::Green
+#define COLOR_YELLOW  AmberDebug::Yellow
+#define COLOR_WHITE   AmberDebug::White
+#define COLOR_DEFAULT AmberDebug::Grey
 
 namespace AmberDebug
 {
-	inline std::ostream& blue(std::ostream& p_stream)
+	inline std::ostream& Blue(std::ostream& p_stream)
 	{
 		HANDLE hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(hStdout,
@@ -21,7 +21,7 @@ namespace AmberDebug
 		return p_stream;
 	}
 
-	inline std::ostream& red(std::ostream& p_stream)
+	inline std::ostream& Red(std::ostream& p_stream)
 	{
 		HANDLE hStdout = GetStdHandle(STD_ERROR_HANDLE);
 		SetConsoleTextAttribute(hStdout,
@@ -29,7 +29,7 @@ namespace AmberDebug
 		return p_stream;
 	}
 
-	inline std::ostream& green(std::ostream& p_stream)
+	inline std::ostream& Green(std::ostream& p_stream)
 	{
 		HANDLE hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(hStdout,
@@ -37,7 +37,7 @@ namespace AmberDebug
 		return p_stream;
 	}
 
-	inline std::ostream& yellow(std::ostream& p_stream)
+	inline std::ostream& Yellow(std::ostream& p_stream)
 	{
 		HANDLE hStdout = GetStdHandle(STD_ERROR_HANDLE);
 		SetConsoleTextAttribute(hStdout,
@@ -46,7 +46,7 @@ namespace AmberDebug
 		return p_stream;
 	}
 
-	inline std::ostream& white(std::ostream& p_stream)
+	inline std::ostream& White(std::ostream& p_stream)
 	{
 		HANDLE hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(hStdout,
@@ -55,7 +55,7 @@ namespace AmberDebug
 		return p_stream;
 	}
 
-	inline std::ostream& grey(std::ostream& p_stream)
+	inline std::ostream& Grey(std::ostream& p_stream)
 	{
 		HANDLE hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(hStdout,
@@ -64,21 +64,21 @@ namespace AmberDebug
 		return p_stream;
 	}
 
-	struct color
+	struct Color
 	{
-		color(WORD p_attribute) :
-		m_color(p_attribute)
+		Color(WORD p_attribute) :
+		Attribute(p_attribute)
 		{
 		}
 
-		WORD m_color;
+		WORD Attribute;
 	};
 
-	template <class _Elem, class _Traits>
-	std::basic_ostream<_Elem, _Traits>& operator<<(std::basic_ostream<_Elem, _Traits>& p_stream, color& p_color)
+	template <class Elem, class Traits>
+	std::basic_ostream<Elem, Traits>& operator<<(std::basic_ostream<Elem, Traits>& p_stream, Color& p_color)
 	{
 		HANDLE hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
-		SetConsoleTextAttribute(hStdout, p_color.m_color);
+		SetConsoleTextAttribute(hStdout, p_color.Attribute);
 		return p_stream;
 	}
 }

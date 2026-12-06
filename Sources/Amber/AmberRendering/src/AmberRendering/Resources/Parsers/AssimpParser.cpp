@@ -101,12 +101,12 @@ void AmberRendering::Resources::Parsers::AssimpParser::ProcessMaterials(const ai
 
 			if (material->GetTexture(aiTextureType_DIFFUSE, 0, &str) == aiReturn_SUCCESS && str.C_Str()[0] != '\0')
 			{
-				textureData[i].emplace_back(ETextureType::DIFFUSE_MAP, str.C_Str());
+				TextureData[i].emplace_back(ETextureType::DIFFUSE_MAP, str.C_Str());
 			}
 
 			if (material->GetTexture(aiTextureType_SPECULAR, 0, &str) == aiReturn_SUCCESS && str.C_Str()[0] != '\0')
 			{
-				textureData[i].emplace_back(ETextureType::SPECULAR_MAP, str.C_Str());
+				TextureData[i].emplace_back(ETextureType::SPECULAR_MAP, str.C_Str());
 			}
 		}
 	}

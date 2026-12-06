@@ -34,5 +34,5 @@ void AmberEditor::Core::Application::Run()
 
 bool AmberEditor::Core::Application::IsRunning() const
 {
-	return m_isRunning && m_context.window->IsActive();
+	return m_isRunning && m_context.Window->IsActive();
 }

@@ -164,7 +164,7 @@ const AmberRendering::Resources::UniformInfo* AmberRendering::Resources::Shader:
 {
 	auto predicate = [p_name](const UniformInfo& p_element)
 	{
-		return p_name == p_element.name;
+		return p_name == p_element.Name;
 	};
 
 	const auto result = std::find_if(Uniforms.begin(), Uniforms.end(), predicate);

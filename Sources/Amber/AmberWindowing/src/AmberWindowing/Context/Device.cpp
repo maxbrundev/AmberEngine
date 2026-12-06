@@ -2,7 +2,7 @@
 
 #include "AmberWindowing/Context/Device.h"
 
-AmberTools::Eventing::Event<AmberWindowing::Context::EDeviceError, std::string> AmberWindowing::Context::Device::ErrorEvent;
+AmberTools::Eventing::Event<AmberWindowing::Context::EDeviceError, std::string> AmberWindowing::Context::Device::ERROR_EVENT;
 
 AmberWindowing::Context::Device::Device(const AmberWindowing::Settings::DeviceSettings& p_deviceSettings)
 {
@@ -10,14 +10,14 @@ AmberWindowing::Context::Device::Device(const AmberWindowing::Settings::DeviceSe
 
 	m_isAlive = true;
 
-	if (p_deviceSettings.debugProfile)
+	if (p_deviceSettings.DebugProfile)
 	{
 		BindErrorCallback();
 	}
 
-	glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, p_deviceSettings.debugProfile);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, p_deviceSettings.contextVersionMajor);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, p_deviceSettings.contextVersionMinor);
+	glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, p_deviceSettings.DebugProfile);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, p_deviceSettings.ContextVersionMajor);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, p_deviceSettings.ContextVersionMinor);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 }
 
@@ -88,7 +88,7 @@ void AmberWindowing::Context::Device::BindErrorCallback()
 {
 	auto errorCallback = [](int p_code, const char* p_description)
 	{
-		ErrorEvent.Invoke(static_cast<EDeviceError>(p_code), p_description);
+		ERROR_EVENT.Invoke(static_cast<EDeviceError>(p_code), p_description);
 	};
 
 	glfwSetErrorCallback(errorCallback);

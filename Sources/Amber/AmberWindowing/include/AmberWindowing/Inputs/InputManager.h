@@ -14,7 +14,7 @@ namespace AmberWindowing::Inputs
 		InputManager(AmberWindowing::Context::Window& p_window);
 		~InputManager();
 
-		void clearEvents();
+		void ClearEvents();
 
 		EKeyState GetKey(EKey p_key) const;
 		EMouseButtonState GetMouseButton(EMouseButton p_button) const;

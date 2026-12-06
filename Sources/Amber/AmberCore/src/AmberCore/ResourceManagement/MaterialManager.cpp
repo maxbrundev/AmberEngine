@@ -11,7 +11,7 @@ AmberCore::Resources::Material* AmberCore::ResourceManagement::MaterialManager::
 	AmberCore::Resources::Material* material = AmberCore::Resources::Loaders::MaterialLoader::Create(p_isRealPathRequired ? realPath : p_path);
 	if (material)
 	{
-		const_cast<std::string&>(material->path) = p_path; // Force the resource path to match the given path.
+		const_cast<std::string&>(material->Path) = p_path; // Force the resource path to match the given path.
 	}
 
 	return material;

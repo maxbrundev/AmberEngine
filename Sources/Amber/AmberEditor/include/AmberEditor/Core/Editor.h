@@ -34,7 +34,7 @@ namespace AmberEditor::Core
 		void UpdateEditMode(float p_deltaTime);
 		EditorRenderer& GetRenderer();
 
-	public:
+	private:
 		Context& m_context;
 		EditorRenderer m_editorRenderer;
 		PanelsManager m_panelsManager;

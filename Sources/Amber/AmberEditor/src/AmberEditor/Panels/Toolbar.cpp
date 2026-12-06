@@ -8,13 +8,13 @@
 AmberEditor::Panels::Toolbar::Toolbar(const std::string& p_title, bool p_opened, const AmberUI::Panels::PanelSettings& p_windowSettings) :
 AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings)
 {
-	m_playButton = &CreateWidget<AmberUI::Widgets::ButtonImage>(EDITOR_CONTEXT(editorResources)->GetTexture("Button_Play")->ID, glm::vec2{ 20, 20 });
-	m_pauseButton = &CreateWidget<AmberUI::Widgets::ButtonImage>(EDITOR_CONTEXT(editorResources)->GetTexture("Button_Pause")->ID, glm::vec2{ 20, 20 });
-	m_stopButton = &CreateWidget<AmberUI::Widgets::ButtonImage>(EDITOR_CONTEXT(editorResources)->GetTexture("Button_Stop")->ID, glm::vec2{ 20, 20 });
-	m_nextButton = &CreateWidget<AmberUI::Widgets::ButtonImage>(EDITOR_CONTEXT(editorResources)->GetTexture("Button_Next")->ID, glm::vec2{ 20, 20 });
+	m_playButton = &CreateWidget<AmberUI::Widgets::ButtonImage>(EDITOR_CONTEXT(EditorResources)->GetTexture("Button_Play")->ID, glm::vec2{ 20, 20 });
+	m_pauseButton = &CreateWidget<AmberUI::Widgets::ButtonImage>(EDITOR_CONTEXT(EditorResources)->GetTexture("Button_Pause")->ID, glm::vec2{ 20, 20 });
+	m_stopButton = &CreateWidget<AmberUI::Widgets::ButtonImage>(EDITOR_CONTEXT(EditorResources)->GetTexture("Button_Stop")->ID, glm::vec2{ 20, 20 });
+	m_nextButton = &CreateWidget<AmberUI::Widgets::ButtonImage>(EDITOR_CONTEXT(EditorResources)->GetTexture("Button_Next")->ID, glm::vec2{ 20, 20 });
 
 	CreateWidget<AmberUI::Widgets::Spacing>(0).LineBreak = false;
-	auto& refreshButton = CreateWidget<AmberUI::Widgets::ButtonImage>(EDITOR_CONTEXT(editorResources)->GetTexture("Button_Refresh")->ID, glm::vec2{ 20, 20 });
+	auto& refreshButton = CreateWidget<AmberUI::Widgets::ButtonImage>(EDITOR_CONTEXT(EditorResources)->GetTexture("Button_Refresh")->ID, glm::vec2{ 20, 20 });
 
 	m_playButton->LineBreak = false;
 	m_pauseButton->LineBreak = false;

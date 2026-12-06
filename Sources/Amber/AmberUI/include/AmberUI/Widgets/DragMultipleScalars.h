@@ -5,10 +5,10 @@
 
 namespace AmberUI::Widgets
 {
-	template <typename T, size_t _Size>
-	class DragMultipleScalars : public DataWidget<std::array<T, _Size>>
+	template <typename T, size_t Size>
+	class DragMultipleScalars : public DataWidget<std::array<T, Size>>
 	{
-		static_assert(_Size > 1, "Invalid DragMultipleScalars _Size (2 or more required)");
+		static_assert(Size > 1, "Invalid DragMultipleScalars Size (2 or more required)");
 
 	public:
 		DragMultipleScalars
@@ -21,7 +21,7 @@ namespace AmberUI::Widgets
 			const std::string& p_label,
 			const std::string& p_format
 		) :
-		DataWidget<std::array<T, _Size>>(Values),
+		DataWidget<std::array<T, Size>>(Values),
 		Min(p_min),
 		Max(p_max),
 		Speed(p_speed),
@@ -42,7 +42,7 @@ namespace AmberUI::Widgets
 				Max = Min;
 			}
 
-			for (size_t i = 0; i < _Size; ++i)
+			for (size_t i = 0; i < Size; ++i)
 			{
 				if (Values[i] < Min)
 				{
@@ -54,7 +54,7 @@ namespace AmberUI::Widgets
 				}
 			}
 
-			if (ImGui::DragScalarN((Label + this->m_widgetID).c_str(), m_dataType, Values.data(), _Size, Speed, &Min, &Max, Format.c_str()))
+			if (ImGui::DragScalarN((Label + this->m_widgetID).c_str(), m_dataType, Values.data(), Size, Speed, &Min, &Max, Format.c_str()))
 			{
 				ValueChangedEvent.Invoke(Values);
 				this->NotifyChange();
@@ -65,10 +65,10 @@ namespace AmberUI::Widgets
 		T Min;
 		T Max;
 		float Speed;
-		std::array<T, _Size> Values;
+		std::array<T, Size> Values;
 		std::string Label;
 		std::string Format;
-		AmberTools::Eventing::Event<std::array<T, _Size>&> ValueChangedEvent;
+		AmberTools::Eventing::Event<std::array<T, Size>&> ValueChangedEvent;
 
 	protected:
 		ImGuiDataType_ m_dataType;

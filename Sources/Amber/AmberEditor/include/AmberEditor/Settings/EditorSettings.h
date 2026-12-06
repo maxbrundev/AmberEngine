@@ -51,14 +51,14 @@ namespace AmberEditor::Settings
 		static void Save();
 		static void Load();
 
-		inline static Property<bool> ShowGeometryBounds = { false };
-		inline static Property<bool> ShowLightBounds = { false };
-		inline static Property<bool> ShowGeometryFrustumCullingInSceneView = { false };
-		inline static Property<bool> ShowLightFrustumCullingInSceneView = { false };
-		inline static Property<float> LightBillboardScale = { 0.5f };
-		inline static Property<float> TranslationSnapUnit = { 1.0f };
-		inline static Property<float> RotationSnapUnit = { 15.0f };
-		inline static Property<float> ScalingSnapUnit = { 1.0f };
-		inline static Property<std::string> LatestLayout = { "" };
+		inline static Property<bool> SHOW_GEOMETRY_BOUNDS = { false };
+		inline static Property<bool> SHOW_LIGHT_BOUNDS = { false };
+		inline static Property<bool> SHOW_GEOMETRY_FRUSTUM_CULLING_IN_SCENE_VIEW = { false };
+		inline static Property<bool> SHOW_LIGHT_FRUSTUM_CULLING_IN_SCENE_VIEW = { false };
+		inline static Property<float> LIGHT_BILLBOARD_SCALE = { 0.5f };
+		inline static Property<float> TRANSLATION_SNAP_UNIT = { 1.0f };
+		inline static Property<float> ROTATION_SNAP_UNIT = { 15.0f };
+		inline static Property<float> SCALING_SNAP_UNIT = { 1.0f };
+		inline static Property<std::string> LATEST_LAYOUT = { "" };
 	};
 }

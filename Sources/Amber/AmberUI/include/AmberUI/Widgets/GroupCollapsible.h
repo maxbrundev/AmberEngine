@@ -5,11 +5,11 @@
 
 namespace AmberUI::Widgets
 {
-	class GroupCollapsable : public Group
+	class GroupCollapsible : public Group
 	{
 	public:
-		GroupCollapsable(const std::string& p_name = "");
-		virtual ~GroupCollapsable() override = default;
+		GroupCollapsible(const std::string& p_name = "");
+		virtual ~GroupCollapsible() override = default;
 
 	protected:
 		virtual void DrawImplementation() override;

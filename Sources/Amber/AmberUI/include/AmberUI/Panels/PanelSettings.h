@@ -14,7 +14,7 @@ namespace AmberUI::Panels
 		bool ForceVerticalScrollbar = false;
 		bool AllowHorizontalScrollbar = false;
 		bool BringToFrontOnFocus = true;
-		bool Collapsable = false;
+		bool Collapsible = false;
 		bool AllowInputs = true;
 		bool TitleBar = true;
 		bool AutoSize = false;

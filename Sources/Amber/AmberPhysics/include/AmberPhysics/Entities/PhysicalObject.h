@@ -123,10 +123,10 @@ namespace AmberPhysics::Entities
 
 		std::any m_userData;
 		glm::vec3 m_previousScale = { 0.0f, 0.0f, 0.0f };
-		static AmberTools::Eventing::Event<PhysicalObject&> CreatedEvent;
-		static AmberTools::Eventing::Event<PhysicalObject&> DestroyedEvent;
-		static AmberTools::Eventing::Event<btRigidBody&> ConsiderEvent;
-		static AmberTools::Eventing::Event<btRigidBody&> UnconsiderEvent;
+		static AmberTools::Eventing::Event<PhysicalObject&> CREATED_EVENT;
+		static AmberTools::Eventing::Event<PhysicalObject&> DESTROYED_EVENT;
+		static AmberTools::Eventing::Event<btRigidBody&> CONSIDER_EVENT;
+		static AmberTools::Eventing::Event<btRigidBody&> UNCONSIDER_EVENT;
 
 		std::unique_ptr<btMotionState> m_motion;
 		std::unique_ptr<btRigidBody> m_body;
