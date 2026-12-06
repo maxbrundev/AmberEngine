@@ -5,20 +5,23 @@
 #include "AmberUI/Tools/Converter.h"
 
 AmberUI::Panels::APanelWindow::APanelWindow(const std::string& p_title, bool p_opened, const PanelSettings p_panelSettings) :
-	Title(p_title),
-	Settings(p_panelSettings), m_size(256, 144), Resizable(p_panelSettings.Resizable),
-	Closable(p_panelSettings.Closable),
-	Movable(p_panelSettings.Movable),
-	Scrollable(p_panelSettings.Scrollable),
-	Dockable(p_panelSettings.Dockable),
-	HideBackground(p_panelSettings.HideBackground),
-	ForceHorizontalScrollbar(p_panelSettings.ForceHorizontalScrollbar),
-	ForceVerticalScrollbar(p_panelSettings.ForceVerticalScrollbar),
-	AllowHorizontalScrollbar(p_panelSettings.AllowHorizontalScrollbar),
-	BringToFrontOnFocus(p_panelSettings.BringToFrontOnFocus),
-	Collapsable(p_panelSettings.Collapsable),
-	AllowInputs(p_panelSettings.AllowInputs),
-	m_opened(p_opened)
+Title(p_title),
+Settings(p_panelSettings),
+m_size(256, 144),
+Resizable(p_panelSettings.Resizable),
+Closable(p_panelSettings.Closable),
+Movable(p_panelSettings.Movable),
+Scrollable(p_panelSettings.Scrollable),
+Dockable(p_panelSettings.Dockable),
+HideBackground(p_panelSettings.HideBackground),
+ForceHorizontalScrollbar(p_panelSettings.ForceHorizontalScrollbar),
+ForceVerticalScrollbar(p_panelSettings.ForceVerticalScrollbar),
+AllowHorizontalScrollbar(p_panelSettings.AllowHorizontalScrollbar),
+BringToFrontOnFocus(p_panelSettings.BringToFrontOnFocus),
+Collapsable(p_panelSettings.Collapsable),
+AllowInputs(p_panelSettings.AllowInputs),
+TitleBar(p_panelSettings.TitleBar),
+m_opened(p_opened)
 {
 	AutoSize = p_panelSettings.AutoSize;
 }
@@ -28,7 +31,10 @@ void AmberUI::Panels::APanelWindow::Update()
 	if (!m_firstFrame)
 	{
 		if (!Settings.AutoSize)
+		{
 			UpdateSize();
+		}
+
 		CopyImGuiSize();
 
 		UpdatePosition();
@@ -49,17 +55,17 @@ void AmberUI::Panels::APanelWindow::UpdateSize()
 
 void AmberUI::Panels::APanelWindow::UpdatePosition()
 {
-	if (m_defaultPosition.x != -1.f && m_defaultPosition.y != 1.f)
+	if (m_defaultPosition.x != -1.f && m_defaultPosition.y != -1.f)
 	{
-		glm::vec2 offsettedDefaultPos = m_defaultPosition + CalculatePositionAlignmentOffset(true);
-		ImGui::SetWindowPos(AmberUI::Tools::Converter::ToImVec2(offsettedDefaultPos), m_ignoreConfigFile ? ImGuiCond_Once : ImGuiCond_FirstUseEver);
+		glm::vec2 offsetDefaultPosition = m_defaultPosition + CalculatePositionAlignmentOffset(true);
+		ImGui::SetWindowPos(Tools::Converter::ToImVec2(offsetDefaultPosition), m_ignoreConfigFile ? ImGuiCond_Once : ImGuiCond_FirstUseEver);
 	}
 
 	if (m_positionChanged || m_alignmentChanged)
 	{
 		glm::vec2 offset = CalculatePositionAlignmentOffset(false);
-		glm::vec2 offsettedPos(m_position.x + offset.x, m_position.y + offset.y);
-		ImGui::SetWindowPos(AmberUI::Tools::Converter::ToImVec2(offsettedPos), ImGuiCond_Always);
+		glm::vec2 offsetPosition(m_position.x + offset.x, m_position.y + offset.y);
+		ImGui::SetWindowPos(Tools::Converter::ToImVec2(offsetPosition), ImGuiCond_Always);
 		m_positionChanged = false;
 		m_alignmentChanged = false;
 	}
@@ -67,7 +73,7 @@ void AmberUI::Panels::APanelWindow::UpdatePosition()
 
 void AmberUI::Panels::APanelWindow::CopyImGuiPosition()
 {
-	m_position = AmberUI::Tools::Converter::ToFVector2(ImGui::GetWindowPos());
+	m_position = Tools::Converter::ToFVector2(ImGui::GetWindowPos());
 }
 
 void AmberUI::Panels::APanelWindow::Open()
@@ -95,16 +101,19 @@ void AmberUI::Panels::APanelWindow::SetOpened(bool p_value)
 		m_opened = p_value;
 
 		if (m_opened)
+		{
 			OpenEvent.Invoke();
+		}
 		else
+		{
 			CloseEvent.Invoke();
+		}
 	}
 }
 
 void AmberUI::Panels::APanelWindow::Focus()
 {
-	//TODO:
-	//ImGui::SetWindowFocus((Title + ).c_str());
+	// TODO: Implement window focus.
 }
 
 bool AmberUI::Panels::APanelWindow::IsHovered() const
@@ -156,7 +165,7 @@ void AmberUI::Panels::APanelWindow::CopyImGuiSize()
 
 std::pair<uint16_t, uint16_t> AmberUI::Panels::APanelWindow::GetSafeSize() const
 {
-	const auto result = GetSize() - glm::vec2(0.0f, ImGui::GetFontSize() + ImGui::GetStyle().FramePadding.y * 2);
+	const glm::vec2 result = GetSize() - glm::vec2(0.0f, ImGui::GetFontSize() + ImGui::GetStyle().FramePadding.y * 2);
 	return { static_cast<uint16_t>(result.x), static_cast<uint16_t>(result.y) };
 }
 
@@ -183,28 +192,79 @@ void AmberUI::Panels::APanelWindow::DrawImplementation()
 	{
 		int windowFlags = ImGuiWindowFlags_None;
 
-		if (!Resizable)					windowFlags |= ImGuiWindowFlags_NoResize;
-		if (!Movable)					windowFlags |= ImGuiWindowFlags_NoMove;
-		if (!Dockable)					windowFlags |= ImGuiWindowFlags_NoDocking;
-		if (HideBackground)				windowFlags |= ImGuiWindowFlags_NoBackground;
-		if (ForceHorizontalScrollbar)	windowFlags |= ImGuiWindowFlags_AlwaysHorizontalScrollbar;
-		if (ForceVerticalScrollbar)		windowFlags |= ImGuiWindowFlags_AlwaysVerticalScrollbar;
-		if (AllowHorizontalScrollbar)	windowFlags |= ImGuiWindowFlags_HorizontalScrollbar;
-		if (!BringToFrontOnFocus)		windowFlags |= ImGuiWindowFlags_NoBringToFrontOnFocus;
-		if (!Collapsable)				windowFlags |= ImGuiWindowFlags_NoCollapse;
-		if (!AllowInputs)				windowFlags |= ImGuiWindowFlags_NoInputs;
-		if (!Scrollable)                windowFlags |= ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoScrollbar;
-		if (!TitleBar)					windowFlags |= ImGuiWindowFlags_NoTitleBar;
+		if (!Resizable)
+		{
+			windowFlags |= ImGuiWindowFlags_NoResize;
+		}
 
-		ImVec2 minSizeConstraint = AmberUI::Tools::Converter::ToImVec2(MinSize);
-		ImVec2 maxSizeConstraint = AmberUI::Tools::Converter::ToImVec2(MaxSize);
+		if (!Movable)
+		{
+			windowFlags |= ImGuiWindowFlags_NoMove;
+		}
 
-		/* Cancel constraint if x or y is <= 0.f */
+		if (!Dockable)
+		{
+			windowFlags |= ImGuiWindowFlags_NoDocking;
+		}
+
+		if (HideBackground)
+		{
+			windowFlags |= ImGuiWindowFlags_NoBackground;
+		}
+
+		if (ForceHorizontalScrollbar)
+		{
+			windowFlags |= ImGuiWindowFlags_AlwaysHorizontalScrollbar;
+		}
+
+		if (ForceVerticalScrollbar)
+		{
+			windowFlags |= ImGuiWindowFlags_AlwaysVerticalScrollbar;
+		}
+
+		if (AllowHorizontalScrollbar)
+		{
+			windowFlags |= ImGuiWindowFlags_HorizontalScrollbar;
+		}
+
+		if (!BringToFrontOnFocus)
+		{
+			windowFlags |= ImGuiWindowFlags_NoBringToFrontOnFocus;
+		}
+
+		if (!Collapsable)
+		{
+			windowFlags |= ImGuiWindowFlags_NoCollapse;
+		}
+
+		if (!AllowInputs)
+		{
+			windowFlags |= ImGuiWindowFlags_NoInputs;
+		}
+
+		if (!Scrollable)
+		{
+			windowFlags |= ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoScrollbar;
+		}
+
+		if (!TitleBar)
+		{
+			windowFlags |= ImGuiWindowFlags_NoTitleBar;
+		}
+
+		ImVec2 minSizeConstraint = Tools::Converter::ToImVec2(MinSize);
+		ImVec2 maxSizeConstraint = Tools::Converter::ToImVec2(MaxSize);
+
+		// A constraint is disabled if any of its components is <= 0.
 		if (minSizeConstraint.x <= 0.f || minSizeConstraint.y <= 0.f)
+		{
 			minSizeConstraint = { 0.0f, 0.0f };
+		}
 
 		if (maxSizeConstraint.x <= 0.f || maxSizeConstraint.y <= 0.f)
+		{
 			maxSizeConstraint = { 10000.f, 10000.f };
+		}
 
 		ImGui::SetNextWindowSizeConstraints(minSizeConstraint, maxSizeConstraint);
 
@@ -213,13 +273,15 @@ void AmberUI::Panels::APanelWindow::DrawImplementation()
 			m_hovered = ImGui::IsWindowHovered();
 			m_focused = ImGui::IsWindowFocused();
 
-			auto scrollY = ImGui::GetScrollY();
+			float scrollY = ImGui::GetScrollY();
 
 			m_scrolledToBottom = scrollY == ImGui::GetScrollMaxY();
 			m_scrolledToTop = scrollY == 0.0f;
 
 			if (!m_opened)
+			{
 				CloseEvent.Invoke();
+			}
 
 			ImVec2 viewportPanelSize = ImGui::GetContentRegionAvail();
 			m_viewportSize = { viewportPanelSize.x, viewportPanelSize.y };
@@ -241,6 +303,7 @@ void AmberUI::Panels::APanelWindow::DrawImplementation()
 			DrawWidgets();
 			DrawContextualMenu();
 		}
+
 		ImGui::End();
 	}
 }

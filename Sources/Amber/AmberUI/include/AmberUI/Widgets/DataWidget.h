@@ -8,7 +8,8 @@ namespace AmberUI::Widgets
 	class DataWidget : public AWidget
 	{
 	public:
-		DataWidget(T& p_dataHolder) : m_data(p_dataHolder)
+		DataWidget(T& p_dataHolder) :
+		m_data(p_dataHolder)
 		{
 		}
 

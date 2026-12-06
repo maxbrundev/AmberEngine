@@ -4,7 +4,7 @@
 
 void AmberUI::Panels::PanelUndecorated::DrawImplementation()
 {
-	auto& style = ImGui::GetStyle();
+	ImGuiStyle& style = ImGui::GetStyle();
 	ImVec2 previousPadding = style.WindowPadding;
 	ImVec2 previousMinSize = style.WindowMinSize;
 	style.WindowPadding = { 0, 0 };
@@ -18,14 +18,14 @@ void AmberUI::Panels::PanelUndecorated::DrawImplementation()
 		Update();
 
 		DrawWidgets();
-
-		ImGui::End();
 	}
 	else
 	{
 		style.WindowPadding = previousPadding;
 		style.WindowMinSize = previousMinSize;
 	}
+
+	ImGui::End();
 }
 
 int AmberUI::Panels::PanelUndecorated::CollectFlags()
@@ -40,7 +40,10 @@ int AmberUI::Panels::PanelUndecorated::CollectFlags()
 		ImGuiWindowFlags_NoTitleBar |
 		ImGuiWindowFlags_NoBackground;
 
-	if (AutoSize) flags |= ImGuiWindowFlags_AlwaysAutoResize;
+	if (AutoSize)
+	{
+		flags |= ImGuiWindowFlags_AlwaysAutoResize;
+	}
 
 	return flags;
 }

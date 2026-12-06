@@ -11,14 +11,14 @@ m_isArrowClickToOpen(p_arrowClickToOpen)
 
 void AmberUI::Widgets::TreeNode::Open()
 {
-	m_isShouldOpen = true;
-	m_isShouldClose = false;
+	m_shouldOpen = true;
+	m_shouldClose = false;
 }
 
 void AmberUI::Widgets::TreeNode::Close()
 {
-	m_isShouldClose = true;
-	m_isShouldOpen = false;
+	m_shouldClose = true;
+	m_shouldOpen = false;
 }
 
 bool AmberUI::Widgets::TreeNode::IsOpened() const
@@ -30,21 +30,34 @@ void AmberUI::Widgets::TreeNode::DrawImplementation()
 {
 	const bool prevOpened = m_isOpened;
 
-	if (m_isShouldOpen)
+	if (m_shouldOpen)
 	{
 		ImGui::SetNextTreeNodeOpen(true);
-		m_isShouldOpen = false;
+		m_shouldOpen = false;
 	}
-	else if (m_isShouldClose)
+	else if (m_shouldClose)
 	{
 		ImGui::SetNextTreeNodeOpen(false);
-		m_isShouldClose = false;
+		m_shouldClose = false;
 	}
 
 	ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_None;
-	if (m_isArrowClickToOpen) flags |= ImGuiTreeNodeFlags_OpenOnArrow;
-	if (IsSelected)			flags |= ImGuiTreeNodeFlags_Selected;
-	if (IsLeaf)				flags |= ImGuiTreeNodeFlags_Leaf;
+
+	if (m_isArrowClickToOpen)
+	{
+		flags |= ImGuiTreeNodeFlags_OpenOnArrow;
+	}
+
+	if (IsSelected)
+	{
+		flags |= ImGuiTreeNodeFlags_Selected;
+	}
+
+	if (IsLeaf)
+	{
+		flags |= ImGuiTreeNodeFlags_Leaf;
+	}
+
 	flags |= ImGuiTreeNodeFlags_AllowItemOverlap;
 
 	const bool opened = ImGui::TreeNodeEx(Name.c_str(), flags);
@@ -59,11 +72,12 @@ void AmberUI::Widgets::TreeNode::DrawImplementation()
 		}
 	}
 
-
 	if (opened)
 	{
 		if (!prevOpened)
+		{
 			OpenedEvent.Invoke();
+		}
 
 		m_isOpened = true;
 
@@ -74,12 +88,13 @@ void AmberUI::Widgets::TreeNode::DrawImplementation()
 		DrawWidgets();
 
 		ImGui::TreePop();
-
 	}
 	else
 	{
 		if (prevOpened)
+		{
 			ClosedEvent.Invoke();
+		}
 
 		m_isOpened = false;
 

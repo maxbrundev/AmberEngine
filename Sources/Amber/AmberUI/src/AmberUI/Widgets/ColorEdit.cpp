@@ -7,7 +7,6 @@ DataWidget<AmberRendering::Data::Color>(Color),
 EnableAlpha(p_enableAlpha),
 Color(p_defaultColor)
 {
-
 }
 
 void AmberUI::Widgets::ColorEdit::DrawImplementation()
@@ -16,9 +15,13 @@ void AmberUI::Widgets::ColorEdit::DrawImplementation()
 	bool valueChanged = false;
 
 	if (EnableAlpha)
+	{
 		valueChanged = ImGui::ColorEdit4(m_widgetID.c_str(), &Color.r, flags);
+	}
 	else
+	{
 		valueChanged = ImGui::ColorEdit3(m_widgetID.c_str(), &Color.r, flags);
+	}
 
 	if (valueChanged)
 	{

@@ -1,8 +1,7 @@
 #pragma once
 
-#include "AmberUI/Widgets/AWidget.h"
-
 #include "AmberUI/WidgetContainer.h"
+#include "AmberUI/Widgets/AWidget.h"
 
 namespace AmberUI::Widgets
 {
@@ -35,7 +34,9 @@ namespace AmberUI::Widgets
 				if (it != m_widgets.end())
 				{
 					if (Widths[counter] != -1.0f)
+					{
 						ImGui::SetColumnWidth(counter, Widths[counter]);
+					}
 
 					ImGui::NextColumn();
 				}
@@ -43,10 +44,13 @@ namespace AmberUI::Widgets
 				++counter;
 
 				if (counter == _Size)
+				{
 					counter = 0;
+				}
 			}
 
-			ImGui::Columns(1); // Necessary to not break the layout for following widget
+			// Reset to a single column so the layout of the following widgets is not broken.
+			ImGui::Columns(1);
 		}
 
 	public:

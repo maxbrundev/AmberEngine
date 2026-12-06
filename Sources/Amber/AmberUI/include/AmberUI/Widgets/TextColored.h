@@ -1,8 +1,7 @@
 #pragma once
 
-#include "AmberUI/Widgets/Text.h"
-
 #include "AmberRendering/Data/Color.h"
+#include "AmberUI/Widgets/Text.h"
 
 namespace AmberUI::Widgets
 {

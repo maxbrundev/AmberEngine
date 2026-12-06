@@ -22,7 +22,9 @@ void AmberUI::Widgets::AWidget::Draw()
 		}
 
 		if (!LineBreak)
+		{
 			ImGui::SameLine();
+		}
 	}
 }
 
@@ -77,7 +79,9 @@ void AmberUI::Widgets::AWidget::ClearDragDrop()
 void AmberUI::Widgets::AWidget::DrawDragDrop()
 {
 	if (m_dragDropSource)
+	{
 		m_dragDropSource->Draw();
+	}
 
 	for (const std::unique_ptr<DragDropTarget>& target : m_dragDropTargets)
 	{

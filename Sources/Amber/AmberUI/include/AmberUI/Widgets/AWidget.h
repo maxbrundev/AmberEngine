@@ -39,7 +39,7 @@ namespace AmberUI::Widgets
 		AmberTools::Eventing::Event<> DrawnEvent;
 
 	protected:
-		WidgetContainer* m_parent;
+		WidgetContainer* m_parent = nullptr;
 		std::string m_widgetID = "?";
 		bool m_autoExecuteDragDrop = true;
 

@@ -13,10 +13,10 @@ AmberUI::Panels::APanelTransformable::APanelTransformable
 	EHorizontalAlignment p_defaultHorizontalAlignment,
 	EVerticalAlignment p_defaultVerticalAlignment
 ) :
-	m_defaultPosition(p_defaultPosition),
-	m_defaultSize(p_defaultSize),
-	m_defaultHorizontalAlignment(p_defaultHorizontalAlignment),
-	m_defaultVerticalAlignment(p_defaultVerticalAlignment)
+m_defaultPosition(p_defaultPosition),
+m_defaultSize(p_defaultSize),
+m_defaultHorizontalAlignment(p_defaultHorizontalAlignment),
+m_defaultVerticalAlignment(p_defaultVerticalAlignment)
 {
 	m_panelID = "##" + std::to_string(PANEL_ID_INCREMENT++);
 }
@@ -65,7 +65,10 @@ void AmberUI::Panels::APanelTransformable::Update()
 	if (!m_firstFrame)
 	{
 		if (!AutoSize)
+		{
 			UpdateSize();
+		}
+
 		CopyImGuiSize();
 
 		UpdatePosition();
@@ -106,15 +109,15 @@ void AmberUI::Panels::APanelTransformable::UpdatePosition()
 {
 	if (m_defaultPosition.x != -1.f && m_defaultPosition.y != -1.f)
 	{
-		glm::vec2 offsettedDefaultPosition = m_defaultPosition + CalculatePositionAlignmentOffset(true);
-		ImGui::SetWindowPos(Tools::Converter::ToImVec2(offsettedDefaultPosition), ImGuiCond_FirstUseEver);
+		glm::vec2 offsetDefaultPosition = m_defaultPosition + CalculatePositionAlignmentOffset(true);
+		ImGui::SetWindowPos(Tools::Converter::ToImVec2(offsetDefaultPosition), ImGuiCond_FirstUseEver);
 	}
 
 	if (m_positionChanged || m_alignmentChanged)
 	{
 		glm::vec2 offset = CalculatePositionAlignmentOffset(false);
-		glm::vec2 offsettedPosition(m_position.x + offset.x, m_position.y + offset.y);
-		ImGui::SetWindowPos(Tools::Converter::ToImVec2(offsettedPosition), ImGuiCond_Always);
+		glm::vec2 offsetPosition(m_position.x + offset.x, m_position.y + offset.y);
+		ImGui::SetWindowPos(Tools::Converter::ToImVec2(offsetPosition), ImGuiCond_Always);
 		m_positionChanged = false;
 		m_alignmentChanged = false;
 	}

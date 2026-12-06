@@ -1,10 +1,9 @@
 #pragma once
 
+#include "AmberTools/Eventing/Event.h"
 #include "AmberUI/Panels/APanel.h"
 #include "AmberUI/Panels/PanelSettings.h"
 #include "AmberUI/Settings/EAlignment.h"
-
-#include "AmberTools/Eventing/Event.h"
 
 namespace AmberUI::Panels
 {
@@ -48,24 +47,24 @@ namespace AmberUI::Panels
 		AmberTools::Eventing::Event<> CloseEvent;
 
 	protected:
-		glm::vec2 m_defaultPosition;
+		glm::vec2 m_defaultPosition = glm::vec2(-1.0f, -1.0f);
 		glm::vec2 m_defaultSize;
-		
-		bool m_ignoreConfigFile;
+
+		bool m_ignoreConfigFile = false;
 
 		glm::vec2 m_position = glm::vec2(0.0f, 0.0f);
 		glm::vec2 m_size = glm::vec2(0.0f, 0.0f);
 
 		bool m_positionChanged = false;
 		bool m_sizeChanged = false;
-		EHorizontalAlignment m_defaultHorizontalAlignment;
-		EVerticalAlignment m_defaultVerticalAlignment;
+		EHorizontalAlignment m_defaultHorizontalAlignment = EHorizontalAlignment::LEFT;
+		EVerticalAlignment m_defaultVerticalAlignment = EVerticalAlignment::TOP;
 		EHorizontalAlignment m_horizontalAlignment = EHorizontalAlignment::LEFT;
 		EVerticalAlignment m_verticalAlignment = EVerticalAlignment::TOP;
 		bool m_alignmentChanged = false;
 		bool m_firstFrame = true;
 
-		glm::vec2 m_viewportSize;
+		glm::vec2 m_viewportSize = glm::vec2(0.0f, 0.0f);
 
 		bool Resizable = true;
 		bool Closable = false;
@@ -81,10 +80,11 @@ namespace AmberUI::Panels
 		bool AllowInputs = true;
 		bool TitleBar = true;
 		bool AutoSize = true;
+
 	private:
 		bool m_opened;
-		bool m_hovered;
-		bool m_focused;
+		bool m_hovered = false;
+		bool m_focused = false;
 		bool m_mustScrollToBottom = false;
 		bool m_mustScrollToTop = false;
 		bool m_scrolledToBottom = false;

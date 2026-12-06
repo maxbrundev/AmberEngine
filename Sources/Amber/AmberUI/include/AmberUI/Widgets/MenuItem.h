@@ -1,9 +1,9 @@
 #pragma once
 
-#include "AmberUI/Widgets/DataWidget.h"
 #include "AmberTools/Eventing/Event.h"
 #include "AmberUI/ContextualMenuContainer.h"
 #include "AmberUI/WidgetContainer.h"
+#include "AmberUI/Widgets/DataWidget.h"
 
 namespace AmberUI::Widgets
 {
@@ -23,7 +23,5 @@ namespace AmberUI::Widgets
 		bool Checked;
 		bool Clickable;
 		AmberTools::Eventing::Event<> ClickedEvent;
-
-	private:
 	};
 }

@@ -1,7 +1,6 @@
 #pragma once
 
-#include "DataWidget.h"
-
+#include "AmberUI/Widgets/DataWidget.h"
 
 namespace AmberUI::Widgets
 {
@@ -11,7 +10,7 @@ namespace AmberUI::Widgets
 		APlot
 		(
 			const std::vector<float>& p_data = std::vector<float>(),
-			float p_minScale = std::numeric_limits<float>::min(),
+			float p_minScale = 0.0f,
 			float p_maxScale = std::numeric_limits<float>::max(),
 			const glm::vec2& p_size = { 0.0f, 0.0f },
 			const std::string& p_overlay = "",

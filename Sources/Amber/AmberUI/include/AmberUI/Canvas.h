@@ -1,6 +1,5 @@
 #pragma once
 
-
 #include "AmberUI/Panels/APanel.h"
 
 namespace AmberUI
@@ -11,10 +10,10 @@ namespace AmberUI
 		Canvas() = default;
 		~Canvas();
 
-		Canvas(const Canvas& other) = delete;
-		Canvas(Canvas&& other) = delete;
-		Canvas& operator=(const Canvas& other) = delete;
-		Canvas& operator=(Canvas&& other) = delete;
+		Canvas(const Canvas& p_other) = delete;
+		Canvas(Canvas&& p_other) = delete;
+		Canvas& operator=(const Canvas& p_other) = delete;
+		Canvas& operator=(Canvas&& p_other) = delete;
 
 		void AddPanel(Panels::APanel& p_panel);
 		void RemovePanel(Panels::APanel& p_panel);

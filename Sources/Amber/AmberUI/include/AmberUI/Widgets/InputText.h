@@ -1,8 +1,7 @@
 #pragma once
 
-#include "AmberUI/Widgets/DataWidget.h"
-
 #include "AmberTools/Eventing/Event.h"
+#include "AmberUI/Widgets/DataWidget.h"
 
 namespace AmberUI::Widgets
 {

@@ -2,9 +2,9 @@
 
 #include "AmberUI/Widgets/Spacing.h"
 
-AmberUI::Widgets::Spacing::Spacing(uint16_t p_spaces) : Spaces(p_spaces)
+AmberUI::Widgets::Spacing::Spacing(uint16_t p_spaces) :
+Spaces(p_spaces)
 {
-
 }
 
 void AmberUI::Widgets::Spacing::DrawImplementation()
@@ -14,6 +14,8 @@ void AmberUI::Widgets::Spacing::DrawImplementation()
 		ImGui::Spacing();
 
 		if (i + 1 < Spaces)
+		{
 			ImGui::SameLine();
+		}
 	}
 }

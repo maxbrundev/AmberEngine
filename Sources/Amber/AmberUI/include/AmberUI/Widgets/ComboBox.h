@@ -1,5 +1,6 @@
 #pragma once
-#include "DataWidget.h"
+
+#include "AmberUI/Widgets/DataWidget.h"
 
 namespace AmberUI::Widgets
 {
@@ -14,7 +15,5 @@ namespace AmberUI::Widgets
 	public:
 		std::map<int, std::string> Choices;
 		int CurrentChoice;
-
-	public:
 	};
 }

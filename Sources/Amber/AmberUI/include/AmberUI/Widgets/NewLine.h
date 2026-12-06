@@ -1,5 +1,6 @@
 #pragma once
-#include "AWidget.h"
+
+#include "AmberUI/Widgets/AWidget.h"
 
 namespace AmberUI::Widgets
 {

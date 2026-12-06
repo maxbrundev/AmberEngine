@@ -1,8 +1,8 @@
 #pragma once
 
 #include "AmberUI/ContextualMenuContainer.h"
-#include "AmberUI/Widgets/AWidget.h"
 #include "AmberUI/WidgetContainer.h"
+#include "AmberUI/Widgets/AWidget.h"
 
 namespace AmberUI::Widgets
 {
@@ -25,7 +25,7 @@ namespace AmberUI::Widgets
 		std::string Name;
 
 		bool IsSelected = false;
-		bool IsLeaf     = false;
+		bool IsLeaf = false;
 
 		AmberTools::Eventing::Event<> ClickedEvent;
 		AmberTools::Eventing::Event<> DoubleClickedEvent;
@@ -34,8 +34,8 @@ namespace AmberUI::Widgets
 
 	private:
 		bool m_isArrowClickToOpen = false;
-		bool m_isShouldOpen       = false;
-		bool m_isShouldClose      = false;
-		bool m_isOpened           = false;
+		bool m_shouldOpen = false;
+		bool m_shouldClose = false;
+		bool m_isOpened = false;
 	};
 }

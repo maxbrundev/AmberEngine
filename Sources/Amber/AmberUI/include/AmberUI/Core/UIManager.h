@@ -1,6 +1,5 @@
 #pragma once
 
-
 #include "imgui.h"
 
 namespace AmberUI
@@ -16,10 +15,10 @@ namespace AmberUI::Core
 		UIManager(GLFWwindow* p_glfwWindow, const std::string& p_glslVersion = "#version 150");
 		~UIManager();
 
-		UIManager(const UIManager& other) = delete;
-		UIManager(UIManager&& other) = delete;
-		UIManager& operator=(const UIManager& other) = delete;
-		UIManager& operator=(UIManager&& other) = delete;
+		UIManager(const UIManager& p_other) = delete;
+		UIManager(UIManager&& p_other) = delete;
+		UIManager& operator=(const UIManager& p_other) = delete;
+		UIManager& operator=(UIManager&& p_other) = delete;
 
 		bool LoadFont(const std::string& p_id, const std::string& p_path, float p_fontSize);
 		bool UnloadFont(const std::string& p_id);
@@ -38,12 +37,12 @@ namespace AmberUI::Core
 		float GetEditorLayoutAutosaveFrequency();
 
 		void LoadConfigLayoutSettings() const;
-		void SaveLayout(const std::string & p_fileName);
+		void SaveLayout(const std::string& p_fileName);
 		void SaveCurrentLayout();
 		void SetDefaultLayout();
-		void SetIniLayout(const std::string & p_fileName);
-		void SetLayout(const std::string & p_fileName);
-		void DeleteLayout(const std::string & p_fileName);
+		void SetIniLayout(const std::string& p_fileName);
+		void SetLayout(const std::string& p_fileName);
+		void DeleteLayout(const std::string& p_fileName);
 		void RenameLayout(const std::string& p_fileName, const std::string& p_newFileName);
 
 		const std::string& GetLayoutsPath() const;
@@ -53,7 +52,7 @@ namespace AmberUI::Core
 
 	private:
 		bool m_dockingState;
-		Canvas* m_canvas;
+		Canvas* m_canvas = nullptr;
 		std::unordered_map<std::string, ImFont*> m_fonts;
 		std::string m_layoutSaveFilename = "imgui.ini";
 		const std::string m_defaultLayout;

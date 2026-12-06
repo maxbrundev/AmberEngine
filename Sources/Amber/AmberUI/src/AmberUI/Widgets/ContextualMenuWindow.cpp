@@ -13,5 +13,4 @@ void AmberUI::Widgets::ContextualMenuWindow::Draw()
 
 void AmberUI::Widgets::ContextualMenuWindow::DrawImplementation()
 {
-
 }

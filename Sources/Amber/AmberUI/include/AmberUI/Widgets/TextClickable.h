@@ -1,10 +1,9 @@
 #pragma once
 
-
-#include "Text.h"
 #include "AmberTools/Eventing/Event.h"
-#include "AmberUI/WidgetContainer.h"
 #include "AmberUI/ContextualMenuContainer.h"
+#include "AmberUI/WidgetContainer.h"
+#include "AmberUI/Widgets/Text.h"
 
 namespace AmberUI::Widgets
 {
@@ -13,7 +12,7 @@ namespace AmberUI::Widgets
 	public:
 		TextClickable(const std::string& p_content = "");
 		virtual ~TextClickable() override = default;
-		
+
 	protected:
 		virtual void DrawImplementation() override;
 

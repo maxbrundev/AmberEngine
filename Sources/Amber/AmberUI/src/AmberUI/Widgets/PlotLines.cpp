@@ -13,11 +13,12 @@ AmberUI::Widgets::PlotLines::PlotLines
 	const std::string& p_overlay,
 	const std::string& p_label,
 	int p_forceHover
-) : APlot(p_data, p_minScale, p_maxScale, p_size, p_overlay, p_label, p_forceHover)
+) :
+APlot(p_data, p_minScale, p_maxScale, p_size, p_overlay, p_label, p_forceHover)
 {
 }
 
 void AmberUI::Widgets::PlotLines::DrawImplementation()
 {
-	ImGui::PlotLines((Label + m_widgetID).c_str(), Data.data(), static_cast<int>(Data.size()), 0, Overlay.c_str(), MinScale, MaxScale, AmberUI::Tools::Converter::ToImVec2(Size), sizeof(float));
+	ImGui::PlotLines((Label + m_widgetID).c_str(), Data.data(), static_cast<int>(Data.size()), 0, Overlay.c_str(), MinScale, MaxScale, Tools::Converter::ToImVec2(Size), sizeof(float));
 }

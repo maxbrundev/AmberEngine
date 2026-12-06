@@ -2,7 +2,9 @@
 
 #include "AmberUI/Widgets/Image.h"
 
-AmberUI::Widgets::Image::Image(uint32_t p_textureID, const glm::vec2& p_size) : TextureID{ p_textureID }, Size(p_size)
+AmberUI::Widgets::Image::Image(uint32_t p_textureID, const glm::vec2& p_size) :
+TextureID{ p_textureID },
+Size(p_size)
 {
 }
 

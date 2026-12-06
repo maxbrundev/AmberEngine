@@ -4,13 +4,19 @@
 
 #include "AmberUI/Canvas.h"
 
-AmberUI::Core::UIManager::UIManager(GLFWwindow* p_glfwWindow, const std::string& p_glslVersion) : m_dockingState(false), m_defaultLayout("Config\\layout.ini"), m_layoutsPath(std::string(getenv("APPDATA")) + "\\AmberEngine\\Editor\\Layouts\\"), m_defaultLayoutSaveFilename(std::string(getenv("APPDATA")) + "\\AmberEngine\\Editor\\layout.ini")
+AmberUI::Core::UIManager::UIManager(GLFWwindow* p_glfwWindow, const std::string& p_glslVersion) :
+m_dockingState(false),
+m_defaultLayout("Config\\layout.ini"),
+m_layoutsPath(std::string(getenv("APPDATA")) + "\\AmberEngine\\Editor\\Layouts\\"),
+m_defaultLayoutSaveFilename(std::string(getenv("APPDATA")) + "\\AmberEngine\\Editor\\layout.ini")
 {
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
 
-	auto& IO = ImGui::GetIO();
-	IO.ConfigWindowsMoveFromTitleBarOnly = true; /* Disable moving windows by dragging another thing than the title bar */
+	ImGuiIO& io = ImGui::GetIO();
+
+	// Windows can only be moved by dragging their title bar.
+	io.ConfigWindowsMoveFromTitleBarOnly = true;
 
 	EnableDocking(false);
 
@@ -35,7 +41,7 @@ bool AmberUI::Core::UIManager::LoadFont(const std::string& p_id, const std::stri
 {
 	if (m_fonts.find(p_id) == m_fonts.end())
 	{
-		auto& io = ImGui::GetIO();
+		ImGuiIO& io = ImGui::GetIO();
 		ImFont* fontInstance = io.Fonts->AddFontFromFileTTF(p_path.c_str(), p_fontSize);
 
 		if (fontInstance)
@@ -77,17 +83,21 @@ void AmberUI::Core::UIManager::UseDefaultFont()
 	ImGui::GetIO().FontDefault = nullptr;
 }
 
-void AmberUI::Core::UIManager::EnableDocking(bool p_value) 
+void AmberUI::Core::UIManager::EnableDocking(bool p_value)
 {
 	m_dockingState = p_value;
 
 	if (p_value)
+	{
 		ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+	}
 	else
+	{
 		ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_DockingEnable;
+	}
 }
 
-void AmberUI::Core::UIManager::SetCanvas(AmberUI::Canvas& p_canvas)
+void AmberUI::Core::UIManager::SetCanvas(Canvas& p_canvas)
 {
 	RemoveCanvas();
 	m_canvas = &p_canvas;
@@ -119,9 +129,13 @@ void AmberUI::Core::UIManager::PostRender() const
 void AmberUI::Core::UIManager::EnableEditorLayoutSave(bool p_value)
 {
 	if (p_value)
+	{
 		ImGui::GetIO().IniFilename = m_layoutSaveFilename.c_str();
+	}
 	else
+	{
 		ImGui::GetIO().IniFilename = nullptr;
+	}
 }
 
 bool AmberUI::Core::UIManager::IsEditorLayoutSaveEnabled() const
@@ -134,7 +148,9 @@ void AmberUI::Core::UIManager::SetEditorLayoutSaveFilename(const std::string& p_
 	m_layoutSaveFilename = p_filename;
 
 	if (IsEditorLayoutSaveEnabled())
+	{
 		ImGui::GetIO().IniFilename = m_layoutSaveFilename.c_str();
+	}
 }
 
 void AmberUI::Core::UIManager::SetEditorLayoutAutosaveFrequency(float p_frequency)
@@ -144,7 +160,7 @@ void AmberUI::Core::UIManager::SetEditorLayoutAutosaveFrequency(float p_frequenc
 
 float AmberUI::Core::UIManager::GetEditorLayoutAutosaveFrequency()
 {
-	return ImGui::GetIO().IniSavingRate; 
+	return ImGui::GetIO().IniSavingRate;
 }
 
 void AmberUI::Core::UIManager::LoadConfigLayoutSettings() const
@@ -161,10 +177,11 @@ void AmberUI::Core::UIManager::SaveLayout(const std::string& p_fileName)
 
 void AmberUI::Core::UIManager::SaveCurrentLayout()
 {
-	if(!std::filesystem::exists(m_layoutSaveFilename))
+	if (!std::filesystem::exists(m_layoutSaveFilename))
 	{
 		SetEditorLayoutSaveFilename(m_defaultLayoutSaveFilename);
 	}
+
 	ImGui::SaveIniSettingsToDisk(m_layoutSaveFilename.c_str());
 }
 
@@ -186,7 +203,7 @@ void AmberUI::Core::UIManager::SetIniLayout(const std::string& p_fileName)
 {
 	const std::string iniLayoutPath = m_layoutsPath + p_fileName + ".ini";
 
-	if(std::filesystem::exists(iniLayoutPath))
+	if (std::filesystem::exists(iniLayoutPath))
 	{
 		SetLayout(iniLayoutPath);
 	}
@@ -203,7 +220,7 @@ void AmberUI::Core::UIManager::DeleteLayout(const std::string& p_fileName)
 {
 	std::filesystem::remove(p_fileName);
 
-	if(m_layoutSaveFilename == p_fileName)
+	if (m_layoutSaveFilename == p_fileName)
 	{
 		SetEditorLayoutSaveFilename(m_defaultLayoutSaveFilename);
 	}
@@ -213,7 +230,7 @@ void AmberUI::Core::UIManager::RenameLayout(const std::string& p_fileName, const
 {
 	std::filesystem::rename(p_fileName, p_newFileName);
 
-	if(m_layoutSaveFilename == p_fileName)
+	if (m_layoutSaveFilename == p_fileName)
 	{
 		SetEditorLayoutSaveFilename(p_newFileName);
 	}

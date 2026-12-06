@@ -126,12 +126,16 @@ void AmberUI::WidgetContainer::DrawWidgets()
 	if (m_isReversedDrawOrder)
 	{
 		for (auto it = m_widgets.crbegin(); it != m_widgets.crend(); ++it)
+		{
 			it->get()->Draw();
+		}
 	}
 	else
 	{
 		for (const auto& widget : m_widgets)
+		{
 			widget->Draw();
+		}
 	}
 
 	m_isDrawing = false;

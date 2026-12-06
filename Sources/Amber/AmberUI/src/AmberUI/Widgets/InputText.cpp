@@ -3,7 +3,9 @@
 #include "AmberUI/Widgets/InputText.h"
 
 AmberUI::Widgets::InputText::InputText(const std::string& p_content, const std::string& p_label) :
-DataWidget<std::string>(Content), Content(p_content), Label(p_label)
+DataWidget<std::string>(Content),
+Content(p_content),
+Label(p_label)
 {
 }
 

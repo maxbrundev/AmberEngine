@@ -9,6 +9,7 @@ namespace AmberUI::Widgets
 	public:
 		Group() = default;
 		virtual ~Group() override = default;
+
 	protected:
 		virtual void DrawImplementation() override;
 	};

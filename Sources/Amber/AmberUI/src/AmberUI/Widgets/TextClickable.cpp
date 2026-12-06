@@ -2,11 +2,11 @@
 
 #include "AmberUI/Widgets/TextClickable.h"
 
-AmberUI::Widgets::TextClickable::TextClickable(const std::string& p_content) : Text(p_content)
+AmberUI::Widgets::TextClickable::TextClickable(const std::string& p_content) :
+Text(p_content)
 {
 	m_autoExecuteDragDrop = false;
 }
-
 
 void AmberUI::Widgets::TextClickable::DrawImplementation()
 {
@@ -23,7 +23,6 @@ void AmberUI::Widgets::TextClickable::DrawImplementation()
 			ClickedEvent.Invoke();
 		}
 	}
-
 
 	DrawContextualMenu();
 

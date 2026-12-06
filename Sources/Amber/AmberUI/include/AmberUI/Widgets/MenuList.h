@@ -1,8 +1,7 @@
 #pragma once
 
-#include "AmberUI/Widgets/Group.h"
-
 #include "AmberTools/Eventing/Event.h"
+#include "AmberUI/Widgets/Group.h"
 
 namespace AmberUI::Widgets
 {
@@ -25,5 +24,4 @@ namespace AmberUI::Widgets
 	private:
 		bool m_opened = false;
 	};
-
 }

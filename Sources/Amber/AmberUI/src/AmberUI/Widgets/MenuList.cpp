@@ -5,7 +5,8 @@
 #include "imgui_internal.h"
 
 AmberUI::Widgets::MenuList::MenuList(const std::string& p_name, bool p_locked) :
-Name(p_name), Locked(p_locked)
+Name(p_name),
+Locked(p_locked)
 {
 }
 

@@ -1,8 +1,7 @@
 #pragma once
 
-#include "AmberUI/Widgets/AButton.h"
-
 #include "AmberRendering/Data/Color.h"
+#include "AmberUI/Widgets/AButton.h"
 
 namespace AmberUI::Widgets
 {
