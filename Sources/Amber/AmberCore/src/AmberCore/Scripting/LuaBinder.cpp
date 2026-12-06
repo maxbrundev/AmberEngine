@@ -2,10 +2,10 @@
 
 #include "AmberCore/Scripting/LuaBinder.h"
 
-#include "AmberCore/Scripting/LuaMathsBinder.h"
 #include "AmberCore/Scripting/LuaActorBinder.h"
 #include "AmberCore/Scripting/LuaComponentBinder.h"
 #include "AmberCore/Scripting/LuaGlobalsBinder.h"
+#include "AmberCore/Scripting/LuaMathsBinder.h"
 
 void AmberCore::Scripting::LuaBinder::CallBinders(sol::state& p_luaState)
 {

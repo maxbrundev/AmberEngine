@@ -1,10 +1,8 @@
 #pragma once
 
 #include "AmberRendering/Data/Color.h"
-
 #include "AmberRendering/Resources/Model.h"
 #include "AmberRendering/Resources/Texture.h"
-
 #include "AmberUI/WidgetContainer.h"
 #include "AmberUI/Widgets/DragSingleScalar.h"
 #include "AmberUI/Widgets/Image.h"
@@ -54,8 +52,8 @@ namespace AmberCore::Helpers
 		static void DrawVec3(AmberUI::WidgetContainer& p_root, const std::string& p_title, const std::function<glm::vec3(void)>& p_gatherer, const std::function<void(glm::vec3)>& p_provider, float p_step = 1.0f, float p_min = MIN_FLOAT, float p_max = MAX_FLOAT);
 		static void DrawColor(AmberUI::WidgetContainer& p_root, const std::string& p_name, std::function<AmberRendering::Data::Color(void)> p_gatherer, std::function<void(AmberRendering::Data::Color)> p_provider, bool p_hasAlpha = false);
 		static AmberUI::Widgets::Text& DrawMesh(AmberUI::WidgetContainer& p_root, const std::string& p_title, AmberRendering::Resources::Model*& p_data, AmberTools::Eventing::Event<>* p_updateNotifier = nullptr);
-		static AmberUI::Widgets::Image& DrawTexture(AmberUI::WidgetContainer& p_root, const std::string& p_name, AmberRendering::Resources::Texture*& p_data,  AmberTools::Eventing::Event<>* p_updateNotifier = nullptr);
-		static AmberUI::Widgets::Text& DrawShader(AmberUI::WidgetContainer& p_root, const std::string& p_name, AmberRendering::Resources::Shader*& p_data,   AmberTools::Eventing::Event<>* p_updateNotifier = nullptr);
+		static AmberUI::Widgets::Image& DrawTexture(AmberUI::WidgetContainer& p_root, const std::string& p_name, AmberRendering::Resources::Texture*& p_data, AmberTools::Eventing::Event<>* p_updateNotifier = nullptr);
+		static AmberUI::Widgets::Text& DrawShader(AmberUI::WidgetContainer& p_root, const std::string& p_name, AmberRendering::Resources::Shader*& p_data, AmberTools::Eventing::Event<>* p_updateNotifier = nullptr);
 		static AmberUI::Widgets::Text& DrawMaterial(AmberUI::WidgetContainer& p_root, const std::string& p_name, AmberCore::Resources::Material*& p_data, AmberTools::Eventing::Event<>* p_updateNotifier = nullptr);
 		static AmberUI::Widgets::Text& DrawSound(AmberUI::WidgetContainer& p_root, const std::string& p_name, AmberAudio::Resources::Sound*& p_data, AmberTools::Eventing::Event<>* p_updateNotifier = nullptr);
 		static AmberUI::Widgets::Text& DrawAsset(AmberUI::WidgetContainer& p_root, const std::string& p_name, std::string& p_data, AmberTools::Eventing::Event<>* p_updateNotifier = nullptr);

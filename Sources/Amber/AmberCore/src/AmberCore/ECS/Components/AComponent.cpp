@@ -4,6 +4,7 @@
 
 #include "AmberCore/ECS/Actor.h"
 
-AmberCore::ECS::Components::AComponent::AComponent(AmberCore::ECS::Actor& p_owner) : Owner(p_owner)
+AmberCore::ECS::Components::AComponent::AComponent(AmberCore::ECS::Actor& p_owner) :
+Owner(p_owner)
 {
 }

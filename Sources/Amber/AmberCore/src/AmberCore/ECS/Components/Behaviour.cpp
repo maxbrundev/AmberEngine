@@ -2,19 +2,17 @@
 
 #include "AmberCore/ECS/Components/Behaviour.h"
 
-#include "AmberDebug/Logger.h"
-
-#include "AmberUI/Widgets/TextColored.h"
-
 #include "AmberCore/ECS/Actor.h"
 #include "AmberCore/ECS/Components/CPhysicalObject.h"
+#include "AmberDebug/Logger.h"
+#include "AmberUI/Widgets/TextColored.h"
 
 AmberTools::Eventing::Event<AmberCore::ECS::Components::Behaviour*> AmberCore::ECS::Components::Behaviour::CreatedEvent;
 AmberTools::Eventing::Event<AmberCore::ECS::Components::Behaviour*> AmberCore::ECS::Components::Behaviour::DestroyedEvent;
 
 AmberCore::ECS::Components::Behaviour::Behaviour(ECS::Actor& p_owner, const std::string& p_name) :
-	AComponent(p_owner),
-	Name(p_name)
+AComponent(p_owner),
+Name(p_name)
 {
 	CreatedEvent.Invoke(this);
 }
@@ -31,7 +29,7 @@ std::string AmberCore::ECS::Components::Behaviour::GetName()
 
 bool AmberCore::ECS::Components::Behaviour::RegisterToLuaContext(sol::state& p_luaState, const std::string& p_scriptFolder)
 {
-	auto result = p_luaState.safe_script_file(p_scriptFolder + Name + ".lua", &sol::script_pass_on_error);
+	sol::protected_function_result result = p_luaState.safe_script_file(p_scriptFolder + Name + ".lua", &sol::script_pass_on_error);
 
 	if (!result.valid())
 	{
@@ -49,7 +47,7 @@ bool AmberCore::ECS::Components::Behaviour::RegisterToLuaContext(sol::state& p_l
 		}
 		else
 		{
-			AB_LOG_ERROR("'" + Name + ".lua' missing return expression");
+			AB_LOG_ERROR("'" + Name + ".lua' is missing a return expression");
 			return false;
 		}
 	}
@@ -152,7 +150,7 @@ void AmberCore::ECS::Components::Behaviour::OnInspector(AmberUI::WidgetContainer
 	if (m_object.valid())
 	{
 		p_root.CreateWidget<AmberUI::Widgets::TextColored>("Ready", AmberRendering::Data::Color::Green);
-		p_root.CreateWidget<AmberUI::Widgets::TextColored>("Your script gets interpreted by the engine with success", AmberRendering::Data::Color::White);
+		p_root.CreateWidget<AmberUI::Widgets::TextColored>("Your script was successfully interpreted by the engine", AmberRendering::Data::Color::White);
 	}
 	else
 	{

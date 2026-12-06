@@ -1,7 +1,6 @@
 #pragma once
 
 #include "AmberAudio/Entities/AudioListener.h"
-
 #include "AmberCore/ECS/Components/AComponent.h"
 
 namespace AmberCore::ECS { class Actor; }

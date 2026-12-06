@@ -1,10 +1,7 @@
 #pragma once
 
-
 #include "AmberCore/ECS/Components/AComponent.h"
-
 #include "AmberCore/Resources/Material.h"
-
 #include "AmberTools/Eventing/Event.h"
 
 constexpr uint8_t MAX_MATERIAL_COUNT = 255;

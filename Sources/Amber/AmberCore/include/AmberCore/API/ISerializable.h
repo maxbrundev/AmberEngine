@@ -9,7 +9,7 @@ namespace AmberCore::API
 	public:
 
 		virtual ~ISerializable() = default;
-		
+
 		virtual void OnSerialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node) = 0;
 		virtual void OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node) = 0;
 	};

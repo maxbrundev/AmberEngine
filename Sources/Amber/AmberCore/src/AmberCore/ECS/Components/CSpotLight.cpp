@@ -2,13 +2,13 @@
 
 #include "AmberCore/ECS/Components/CSpotLight.h"
 
-#include "AmberCore/Helpers/Serializer.h"
-
 #include "AmberCore/Helpers/GUIDrawer.h"
+#include "AmberCore/Helpers/Serializer.h"
 #include "AmberUI/Widgets/Button.h"
 #include "AmberUI/Widgets/Group.h"
 
-AmberCore::ECS::Components::CSpotLight::CSpotLight(Actor& p_owner) : CLight(p_owner, AmberRendering::Settings::ELightType::SPOT)
+AmberCore::ECS::Components::CSpotLight::CSpotLight(Actor& p_owner) :
+CLight(p_owner, AmberRendering::Settings::ELightType::SPOT)
 {
 	m_data.Type = static_cast<float>(AmberRendering::Settings::ELightType::SPOT);
 }
@@ -68,8 +68,7 @@ std::string AmberCore::ECS::Components::CSpotLight::GetName()
 	return "Spot Light";
 }
 
-void AmberCore::ECS::Components::CSpotLight::OnSerialize(tinyxml2::XMLDocument& p_doc,
-	tinyxml2::XMLNode* p_node)
+void AmberCore::ECS::Components::CSpotLight::OnSerialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
 	CLight::OnSerialize(p_doc, p_node);
 
@@ -80,8 +79,7 @@ void AmberCore::ECS::Components::CSpotLight::OnSerialize(tinyxml2::XMLDocument& 
 	Helpers::Serializer::SerializeFloat(p_doc, p_node, "outercutoff", m_data.OuterCutoff);
 }
 
-void AmberCore::ECS::Components::CSpotLight::OnDeserialize(tinyxml2::XMLDocument& p_doc,
-	tinyxml2::XMLNode* p_node)
+void AmberCore::ECS::Components::CSpotLight::OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
 	CLight::OnDeserialize(p_doc, p_node);
 

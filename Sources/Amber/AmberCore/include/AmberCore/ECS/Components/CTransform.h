@@ -1,8 +1,6 @@
 #pragma once
 
-
 #include "AmberCore/ECS/Components/AComponent.h"
-
 #include "AmberMaths/Transform.h"
 #include "AmberUI/WidgetContainer.h"
 
@@ -24,7 +22,7 @@ namespace AmberCore::ECS::Components
 		bool HasParent() const;
 		void SetLocalPosition(glm::vec3 p_newPosition);
 		void SetLocalRotationEuler(glm::vec3 p_newRotation);
-		void SetLocalRotation(glm::quat	p_newRotation);
+		void SetLocalRotation(glm::quat p_newRotation);
 		void SetLocalScale(glm::vec3 p_newScale);
 		void SetWorldPosition(glm::vec3 p_newPosition);
 		void SetWorldRotationEuler(glm::vec3 p_newRotation);
@@ -43,7 +41,7 @@ namespace AmberCore::ECS::Components
 		const glm::vec3& GetWorldScale() const;
 		const glm::mat4& GetLocalMatrix() const;
 		const glm::mat4& GetWorldMatrix() const;
-		
+
 		glm::vec3 GetWorldForward() const;
 		glm::vec3 GetWorldUp() const;
 		glm::vec3 GetWorldRight() const;
@@ -59,7 +57,6 @@ namespace AmberCore::ECS::Components
 		virtual void OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node) override;
 
 		virtual void OnInspector(AmberUI::WidgetContainer& p_root) override;
-		
 
 	private:
 		AmberMaths::Transform m_transform;

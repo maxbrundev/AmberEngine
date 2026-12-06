@@ -3,16 +3,13 @@
 #include "AmberCore/Helpers/GUIDrawer.h"
 
 #include "AmberAudio/Resources/Sound.h"
-
 #include "AmberCore/ResourceManagement/MaterialManager.h"
-#include "AmberCore/ResourceManagement/SoundManager.h"
 #include "AmberCore/ResourceManagement/ModelManager.h"
 #include "AmberCore/ResourceManagement/ShaderManager.h"
+#include "AmberCore/ResourceManagement/SoundManager.h"
 #include "AmberCore/ResourceManagement/TextureManager.h"
-
 #include "AmberTools/Global/ServiceLocator.h"
 #include "AmberTools/Utils/PathParser.h"
-
 #include "AmberUI/Widgets/Button.h"
 #include "AmberUI/Widgets/ButtonSmall.h"
 #include "AmberUI/Widgets/CheckBox.h"
@@ -74,11 +71,11 @@ void AmberCore::Helpers::GUIDrawer::DrawVec2(AmberUI::WidgetContainer& p_root, c
 
 	auto& dragMultipleScalars = p_root.CreateWidget<AmberUI::Widgets::DragMultipleScalars<float, 2>>(GetDataType<float>(), p_min, p_max, 0.0f, p_step, "", GetFormat<float>());
 
-	dragMultipleScalars.ValueChangedEvent += [&p_data](std::array<float, 2>& array)
+	dragMultipleScalars.ValueChangedEvent += [&p_data](std::array<float, 2>& p_array)
 	{
 		auto& arrayData = reinterpret_cast<std::array<float, 2>&>(p_data);
 
-		arrayData = array;
+		arrayData = p_array;
 	};
 }
 
@@ -105,24 +102,22 @@ void AmberCore::Helpers::GUIDrawer::DrawVec3(AmberUI::WidgetContainer& p_root, c
 
 	auto& dragMultipleScalars = p_root.CreateWidget<AmberUI::Widgets::DragMultipleScalars<float, 3>>(GetDataType<float>(), p_min, p_max, 0.f, p_step, "", GetFormat<float>());
 
-	auto RegisterGatherer([p_gatherer]()
+	auto registerGatherer([p_gatherer]()
 	{
 		const glm::vec3 value = p_gatherer();
 		return reinterpret_cast<const std::array<float, 3>&>(value);
 	});
 
-	auto RegisterProvider([p_provider](std::array<float, 3> p_value)
+	auto registerProvider([p_provider](std::array<float, 3> p_value)
 	{
 		p_provider(reinterpret_cast<glm::vec3&>(p_value));
 	});
 
-	dragMultipleScalars.SetGathererAndProvider(RegisterGatherer, RegisterProvider);
+	dragMultipleScalars.SetGathererAndProvider(registerGatherer, registerProvider);
 }
 
-void AmberCore::Helpers::GUIDrawer::DrawColor(AmberUI::WidgetContainer& p_root, const std::string& p_name,
-	std::function<AmberRendering::Data::Color()> p_gatherer, std::function<void(AmberRendering::Data::Color)> p_provider, bool p_hasAlpha)
+void AmberCore::Helpers::GUIDrawer::DrawColor(AmberUI::WidgetContainer& p_root, const std::string& p_name, std::function<AmberRendering::Data::Color()> p_gatherer, std::function<void(AmberRendering::Data::Color)> p_provider, bool p_hasAlpha)
 {
-
 	CreateTitle(p_root, p_name);
 	auto& widget = p_root.CreateWidget<AmberUI::Widgets::ColorEdit>(p_hasAlpha);
 	widget.SetGathererAndProvider(p_gatherer, p_provider);
@@ -140,14 +135,16 @@ AmberUI::Widgets::Text& AmberCore::Helpers::GUIDrawer::DrawMesh(AmberUI::WidgetC
 	{
 		if (AmberTools::Utils::PathParser::GetFileType(p_receivedData.first) == AmberTools::Utils::PathParser::EFileType::MODEL)
 		{
-			if (auto* resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::ModelManager>().GetResource(p_receivedData.first); resource)
+			if (AmberRendering::Resources::Model* resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::ModelManager>().GetResource(p_receivedData.first); resource)
 			{
 				p_data = resource;
 
 				pathText.Content = p_receivedData.first;
 
 				if (p_updateNotifier)
+				{
 					p_updateNotifier->Invoke();
+				}
 			}
 		}
 	};
@@ -163,7 +160,9 @@ AmberUI::Widgets::Text& AmberCore::Helpers::GUIDrawer::DrawMesh(AmberUI::WidgetC
 		pathText.Content = "Empty";
 
 		if (p_updateNotifier)
+		{
 			p_updateNotifier->Invoke();
+		}
 	};
 
 	return pathText;
@@ -182,14 +181,16 @@ AmberUI::Widgets::Image& AmberCore::Helpers::GUIDrawer::DrawTexture(AmberUI::Wid
 	{
 		if (AmberTools::Utils::PathParser::GetFileType(p_receivedData.first) == AmberTools::Utils::PathParser::EFileType::TEXTURE)
 		{
-			if (auto resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::TextureManager>().GetResource(p_receivedData.first); resource)
+			if (AmberRendering::Resources::Texture* resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::TextureManager>().GetResource(p_receivedData.first); resource)
 			{
 				p_data = resource;
 
 				image.TextureID.id = resource->ID;
 
 				if (p_updateNotifier)
+				{
 					p_updateNotifier->Invoke();
+				}
 			}
 		}
 	};
@@ -205,7 +206,9 @@ AmberUI::Widgets::Image& AmberCore::Helpers::GUIDrawer::DrawTexture(AmberUI::Wid
 		image.TextureID.id = (S_EMPTY_TEXTURE ? S_EMPTY_TEXTURE->ID : 0);
 
 		if (p_updateNotifier)
+		{
 			p_updateNotifier->Invoke();
+		}
 	};
 
 	return image;
@@ -224,14 +227,16 @@ AmberUI::Widgets::Text& AmberCore::Helpers::GUIDrawer::DrawShader(AmberUI::Widge
 	{
 		if (AmberTools::Utils::PathParser::GetFileType(p_receivedData.first) == AmberTools::Utils::PathParser::EFileType::SHADER)
 		{
-			if (auto resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::ShaderManager>().GetResource(p_receivedData.first); resource)
+			if (AmberRendering::Resources::Shader* resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::ShaderManager>().GetResource(p_receivedData.first); resource)
 			{
 				p_data = resource;
 
 				pathText.Content = p_receivedData.first;
 
 				if (p_updateNotifier)
+				{
 					p_updateNotifier->Invoke();
+				}
 			}
 		}
 	};
@@ -247,7 +252,9 @@ AmberUI::Widgets::Text& AmberCore::Helpers::GUIDrawer::DrawShader(AmberUI::Widge
 		pathText.Content = "Empty";
 
 		if (p_updateNotifier)
+		{
 			p_updateNotifier->Invoke();
+		}
 	};
 
 	return pathText;
@@ -266,14 +273,16 @@ AmberUI::Widgets::Text& AmberCore::Helpers::GUIDrawer::DrawMaterial(AmberUI::Wid
 	{
 		if (AmberTools::Utils::PathParser::GetFileType(p_receivedData.first) == AmberTools::Utils::PathParser::EFileType::MATERIAL)
 		{
-			if (auto resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>().GetResource(p_receivedData.first); resource)
+			if (AmberCore::Resources::Material* resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>().GetResource(p_receivedData.first); resource)
 			{
 				p_data = resource;
 
 				pathText.Content = p_receivedData.first;
 
 				if (p_updateNotifier)
+				{
 					p_updateNotifier->Invoke();
+				}
 			}
 		}
 	};
@@ -289,14 +298,15 @@ AmberUI::Widgets::Text& AmberCore::Helpers::GUIDrawer::DrawMaterial(AmberUI::Wid
 		pathText.Content = "Empty";
 
 		if (p_updateNotifier)
+		{
 			p_updateNotifier->Invoke();
+		}
 	};
 
 	return pathText;
 }
 
-AmberUI::Widgets::Text& AmberCore::Helpers::GUIDrawer::DrawAsset(AmberUI::WidgetContainer& p_root,
-	const std::string& p_name, std::string& p_data, AmberTools::Eventing::Event<>* p_updateNotifier)
+AmberUI::Widgets::Text& AmberCore::Helpers::GUIDrawer::DrawAsset(AmberUI::WidgetContainer& p_root, const std::string& p_name, std::string& p_data, AmberTools::Eventing::Event<>* p_updateNotifier)
 {
 	CreateTitle(p_root, p_name);
 
@@ -310,7 +320,9 @@ AmberUI::Widgets::Text& AmberCore::Helpers::GUIDrawer::DrawAsset(AmberUI::Widget
 		p_data = p_receivedData.first;
 		widget.Content = p_receivedData.first;
 		if (p_updateNotifier)
+		{
 			p_updateNotifier->Invoke();
+		}
 	};
 
 	widget.LineBreak = false;
@@ -322,15 +334,15 @@ AmberUI::Widgets::Text& AmberCore::Helpers::GUIDrawer::DrawAsset(AmberUI::Widget
 		p_data = "";
 		widget.Content = "Empty";
 		if (p_updateNotifier)
+		{
 			p_updateNotifier->Invoke();
+		}
 	};
 
 	return widget;
 }
 
-void AmberCore::Helpers::GUIDrawer::DrawDDString(AmberUI::WidgetContainer& p_root, const std::string& p_name,
-	std::function<std::string()> p_gatherer, std::function<void(std::string)> p_provider,
-	const std::string& p_identifier)
+void AmberCore::Helpers::GUIDrawer::DrawDDString(AmberUI::WidgetContainer& p_root, const std::string& p_name, std::function<std::string()> p_gatherer, std::function<void(std::string)> p_provider, const std::string& p_identifier)
 {
 	CreateTitle(p_root, p_name);
 	auto& widget = p_root.CreateWidget<AmberUI::Widgets::InputText>("");
@@ -358,14 +370,16 @@ AmberUI::Widgets::Text& AmberCore::Helpers::GUIDrawer::DrawSound(AmberUI::Widget
 	{
 		if (AmberTools::Utils::PathParser::GetFileType(p_receivedData.first) == AmberTools::Utils::PathParser::EFileType::SOUND)
 		{
-			if (auto resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::SoundManager>().GetResource(p_receivedData.first); resource)
+			if (AmberAudio::Resources::Sound* resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::SoundManager>().GetResource(p_receivedData.first); resource)
 			{
 				p_data = resource;
 
 				pathText.Content = p_receivedData.first;
 
 				if (p_updateNotifier)
+				{
 					p_updateNotifier->Invoke();
+				}
 			}
 		}
 	};
@@ -381,7 +395,9 @@ AmberUI::Widgets::Text& AmberCore::Helpers::GUIDrawer::DrawSound(AmberUI::Widget
 		pathText.Content = "Empty";
 
 		if (p_updateNotifier)
+		{
 			p_updateNotifier->Invoke();
+		}
 	};
 
 	return pathText;

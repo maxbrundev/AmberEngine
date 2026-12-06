@@ -2,27 +2,24 @@
 
 #include "AmberCore/Scripting/LuaGlobalsBinder.h"
 
-#include "AmberDebug/Logger.h"
-
-#include "AmberTools/Global/ServiceLocator.h"
-#include "AmberTools/Utils/Random.h"
-
 #include "AmberCore/ECS/Actor.h"
 #include "AmberCore/ECS/PhysicsWrapper.h"
-#include "AmberCore/SceneSystem/Scene.h"
-#include "AmberCore/SceneSystem/SceneManager.h"
+#include "AmberCore/ResourceManagement/MaterialManager.h"
 #include "AmberCore/ResourceManagement/ModelManager.h"
 #include "AmberCore/ResourceManagement/ShaderManager.h"
-#include "AmberCore/ResourceManagement/TextureManager.h"
-#include "AmberCore/ResourceManagement/MaterialManager.h"
 #include "AmberCore/ResourceManagement/SoundManager.h"
-
+#include "AmberCore/ResourceManagement/TextureManager.h"
+#include "AmberCore/SceneSystem/Scene.h"
+#include "AmberCore/SceneSystem/SceneManager.h"
+#include "AmberDebug/Logger.h"
+#include "AmberTools/Global/ServiceLocator.h"
+#include "AmberTools/Utils/Random.h"
 #include "AmberWindowing/Context/Window.h"
 #include "AmberWindowing/Inputs/InputManager.h"
 
 void AmberCore::Scripting::LuaGlobalsBinder::BindGlobals(sol::state& p_luaState)
 {
-	auto CreateActorOverload = sol::overload
+	auto createActorOverload = sol::overload
 	(
 		sol::resolve<ECS::Actor&(void)>(&SceneSystem::Scene::CreateActor),
 		sol::resolve<ECS::Actor&(const std::string&, const std::string&)>(&SceneSystem::Scene::CreateActor)
@@ -33,7 +30,7 @@ void AmberCore::Scripting::LuaGlobalsBinder::BindGlobals(sol::state& p_luaState)
 		"FindActorByTag", &SceneSystem::Scene::FindActorByTag,
 		"FindActorsByName", &SceneSystem::Scene::FindActorsByName,
 		"FindActorsByTag", &SceneSystem::Scene::FindActorsByTag,
-		"CreateActor", CreateActorOverload
+		"CreateActor", createActorOverload
 		);
 
 	p_luaState.new_enum<AmberWindowing::Inputs::EKey>("Key",

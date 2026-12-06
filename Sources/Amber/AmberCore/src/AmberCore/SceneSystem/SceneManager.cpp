@@ -2,15 +2,14 @@
 
 #include "AmberCore/SceneSystem/SceneManager.h"
 
-#include "AmberCore/SceneSystem/Scene.h"
-
 #include "AmberCore/ECS/Actor.h"
 #include "AmberCore/ECS/Components/CAmbientSphereLight.h"
 #include "AmberCore/ECS/Components/CDirectionalLight.h"
-
+#include "AmberCore/SceneSystem/Scene.h"
 #include "AmberWindowing/Dialogs/MessageBox.h"
 
-AmberCore::SceneSystem::SceneManager::SceneManager(const std::string& p_sceneRootFolder) : m_sceneRootFolder(p_sceneRootFolder)
+AmberCore::SceneSystem::SceneManager::SceneManager(const std::string& p_sceneRootFolder) :
+m_sceneRootFolder(p_sceneRootFolder)
 {
 	LoadEmptyScene();
 }
@@ -57,18 +56,23 @@ void AmberCore::SceneSystem::SceneManager::LoadEmptyLightedScene()
 
 	SceneLoadEvent.Invoke();
 
-	auto& directionalLight = m_currentScene->CreateActor("Directional Light");
+	CreateDefaultActors(*m_currentScene);
+}
+
+void AmberCore::SceneSystem::SceneManager::CreateDefaultActors(Scene& p_scene)
+{
+	ECS::Actor& directionalLight = p_scene.CreateActor("Directional Light");
 	directionalLight.AddComponent<ECS::Components::CDirectionalLight>().SetIntensity(0.75f);
 	directionalLight.transform.SetLocalPosition({ 0.0f, 10.0f, 0.0f });
 	directionalLight.transform.SetLocalRotationEuler({ 120.0f, -40.0f, 0.0f });
 
-	auto& ambientLight = m_currentScene->CreateActor("Ambient Light");
+	ECS::Actor& ambientLight = p_scene.CreateActor("Ambient Light");
 	ambientLight.AddComponent<ECS::Components::CAmbientSphereLight>().SetRadius(10000.0f);
 
-	auto& camera = m_currentScene->CreateActor("Main Camera");
+	ECS::Actor& camera = p_scene.CreateActor("Main Camera");
 	camera.AddComponent<ECS::Components::CCamera>();
 	camera.transform.SetLocalPosition({ 0.0f, 3.0f, 8.0f });
-	camera.transform.SetLocalRotation(glm::quat(glm::radians(glm::vec3( 20.0f, 180.0f, 0.0f ))));
+	camera.transform.SetLocalRotation(glm::quat(glm::radians(glm::vec3(20.0f, 180.0f, 0.0f))));
 }
 
 bool AmberCore::SceneSystem::SceneManager::LoadScene(const std::string& p_path, bool p_isAbsolute)
@@ -110,7 +114,7 @@ bool AmberCore::SceneSystem::SceneManager::LoadSceneFromMemory(tinyxml2::XMLDocu
 		}
 	}
 
-	AmberWindowing::Dialogs::MessageBox message("Scene loading failed", "The scene you are trying to load was not found or corrupted", AmberWindowing::Dialogs::MessageBox::EMessageType::ERROR, AmberWindowing::Dialogs::MessageBox::EButtonLayout::OK, true);
+	AmberWindowing::Dialogs::MessageBox message("Scene loading failed", "The scene you are trying to load was not found or is corrupted", AmberWindowing::Dialogs::MessageBox::EMessageType::ERROR, AmberWindowing::Dialogs::MessageBox::EButtonLayout::OK, true);
 
 	return false;
 }

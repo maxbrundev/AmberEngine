@@ -3,18 +3,16 @@
 #include "AmberCore/SceneSystem/Scene.h"
 
 #include "AmberCore/ECS/Actor.h"
-
-#include "AmberCore/ECS/Components/CModelRenderer.h"
 #include "AmberCore/ECS/Components/CLight.h"
+#include "AmberCore/ECS/Components/CModelRenderer.h"
 
 AmberTools::Eventing::Event<bool> AmberCore::SceneSystem::Scene::DirtyEvent;
 
-
 AmberCore::SceneSystem::Scene::~Scene()
 {
-	std::for_each(m_actors.begin(), m_actors.end(), [](ECS::Actor* element)
+	std::for_each(m_actors.begin(), m_actors.end(), [](ECS::Actor* p_element)
 	{
-		delete element;
+		delete p_element;
 	});
 
 	m_actors.clear();
@@ -24,12 +22,30 @@ void AmberCore::SceneSystem::Scene::Play()
 {
 	m_isPlaying = true;
 
-	/* Wake up actors to allow them to react to OnEnable, OnDisable and OnDestroy, */
-	std::for_each(m_actors.begin(), m_actors.end(), [](ECS::Actor * p_element) { p_element->SetSleeping(false); });
+	// Wake up actors so they can react to OnEnable, OnDisable and OnDestroy.
+	std::for_each(m_actors.begin(), m_actors.end(), [](ECS::Actor* p_element) { p_element->SetSleeping(false); });
 
-	std::for_each(m_actors.begin(), m_actors.end(), [](ECS::Actor * p_element) { if (p_element->IsActive()) p_element->OnAwake(); });
-	std::for_each(m_actors.begin(), m_actors.end(), [](ECS::Actor * p_element) { if (p_element->IsActive()) p_element->OnEnable(); });
-	std::for_each(m_actors.begin(), m_actors.end(), [](ECS::Actor * p_element) { if (p_element->IsActive()) p_element->OnStart(); });
+	std::for_each(m_actors.begin(), m_actors.end(), [](ECS::Actor* p_element)
+	{
+		if (p_element->IsActive())
+		{
+			p_element->OnAwake();
+		}
+	});
+	std::for_each(m_actors.begin(), m_actors.end(), [](ECS::Actor* p_element)
+	{
+		if (p_element->IsActive())
+		{
+			p_element->OnEnable();
+		}
+	});
+	std::for_each(m_actors.begin(), m_actors.end(), [](ECS::Actor* p_element)
+	{
+		if (p_element->IsActive())
+		{
+			p_element->OnStart();
+		}
+	});
 }
 
 bool AmberCore::SceneSystem::Scene::IsPlaying() const
@@ -39,19 +55,19 @@ bool AmberCore::SceneSystem::Scene::IsPlaying() const
 
 void AmberCore::SceneSystem::Scene::Update(float p_deltaTime)
 {
-	auto actors = m_actors;
+	std::vector<ECS::Actor*> actors = m_actors;
 	std::for_each(actors.begin(), actors.end(), std::bind(std::mem_fn(&ECS::Actor::OnUpdate), std::placeholders::_1, p_deltaTime));
 }
 
 void AmberCore::SceneSystem::Scene::FixedUpdate(float p_deltaTime)
 {
-	auto actors = m_actors;
+	std::vector<ECS::Actor*> actors = m_actors;
 	std::for_each(actors.begin(), actors.end(), std::bind(std::mem_fn(&ECS::Actor::OnFixedUpdate), std::placeholders::_1, p_deltaTime));
 }
 
 void AmberCore::SceneSystem::Scene::LateUpdate(float p_deltaTime)
 {
-	auto actors = m_actors;
+	std::vector<ECS::Actor*> actors = m_actors;
 	std::for_each(actors.begin(), actors.end(), std::bind(std::mem_fn(&ECS::Actor::OnLateUpdate), std::placeholders::_1, p_deltaTime));
 }
 
@@ -61,17 +77,22 @@ void AmberCore::SceneSystem::Scene::AddActor(ECS::Actor* p_actor)
 
 	ECS::Actor& instance = *m_actors.back();
 
-	if (const auto result = instance.GetComponent<ECS::Components::CModelRenderer>(); result != nullptr)
+	if (ECS::Components::CModelRenderer* const result = instance.GetComponent<ECS::Components::CModelRenderer>(); result != nullptr)
 	{
 		m_fastAccessComponents.modelRenderers.push_back(result);
 	}
 
-	if (const auto result = instance.GetComponent<ECS::Components::CLight>(); result != nullptr)
+	if (ECS::Components::CCamera* const result = instance.GetComponent<ECS::Components::CCamera>(); result != nullptr)
+	{
+		m_fastAccessComponents.cameras.push_back(result);
+	}
+
+	if (ECS::Components::CLight* const result = instance.GetComponent<ECS::Components::CLight>(); result != nullptr)
 	{
 		m_fastAccessComponents.lights.push_back(result);
 	}
 
-	instance.ComponentAddedEvent   += std::bind(&Scene::OnComponentAdded, this, std::placeholders::_1);
+	instance.ComponentAddedEvent += std::bind(&Scene::OnComponentAdded, this, std::placeholders::_1);
 	instance.ComponentRemovedEvent += std::bind(&Scene::OnComponentRemoved, this, std::placeholders::_1);
 }
 
@@ -112,7 +133,7 @@ void AmberCore::SceneSystem::Scene::OnSerialize(tinyxml2::XMLDocument& p_doc, ti
 	tinyxml2::XMLNode* actorsNode = p_doc.NewElement("actors");
 	sceneNode->InsertEndChild(actorsNode);
 
-	for (auto& actor : m_actors)
+	for (ECS::Actor* actor : m_actors)
 	{
 		actor->OnSerialize(p_doc, actorsNode);
 	}
@@ -130,7 +151,7 @@ void AmberCore::SceneSystem::Scene::OnDeserialize(tinyxml2::XMLDocument& p_doc, 
 
 		while (currentActor)
 		{
-			auto& actor = CreateActor();
+			ECS::Actor& actor = CreateActor();
 			actor.OnDeserialize(p_doc, currentActor);
 			maxID = std::max(actor.GetID() + 1, maxID);
 			currentActor = currentActor->NextSiblingElement("actor");
@@ -138,13 +159,15 @@ void AmberCore::SceneSystem::Scene::OnDeserialize(tinyxml2::XMLDocument& p_doc, 
 
 		m_availableID = maxID;
 
-		/* We recreate the hierarchy of the scene by attaching children to their parents */
-		for (auto actor : m_actors)
+		// Recreate the scene hierarchy by attaching children to their parents.
+		for (ECS::Actor* actor : m_actors)
 		{
 			if (actor->GetParentID() > 0)
 			{
-				if (auto found = FindActorByID(actor->GetParentID()); found)
+				if (ECS::Actor* found = FindActorByID(actor->GetParentID()); found)
+				{
 					actor->SetParent(*found);
+				}
 			}
 		}
 	}
@@ -152,9 +175,9 @@ void AmberCore::SceneSystem::Scene::OnDeserialize(tinyxml2::XMLDocument& p_doc, 
 
 bool AmberCore::SceneSystem::Scene::DestroyActor(ECS::Actor& p_target)
 {
-	auto found = std::find_if(m_actors.begin(), m_actors.end(), [&p_target](ECS::Actor* element)
+	auto found = std::find_if(m_actors.begin(), m_actors.end(), [&p_target](ECS::Actor* p_element)
 	{
-		return element == &p_target;
+		return p_element == &p_target;
 	});
 
 	if (found != m_actors.end())
@@ -172,51 +195,65 @@ bool AmberCore::SceneSystem::Scene::DestroyActor(ECS::Actor& p_target)
 
 AmberCore::ECS::Actor* AmberCore::SceneSystem::Scene::FindActorByID(int64_t p_id)
 {
-	auto result = std::find_if(m_actors.begin(), m_actors.end(), [p_id](ECS::Actor* element)
+	auto result = std::find_if(m_actors.begin(), m_actors.end(), [p_id](ECS::Actor* p_element)
 	{
-		return element->GetID() == p_id;
+		return p_element->GetID() == p_id;
 	});
 
 	if (result != m_actors.end())
+	{
 		return *result;
+	}
 	else
+	{
 		return nullptr;
+	}
 }
 
 AmberCore::ECS::Actor* AmberCore::SceneSystem::Scene::FindActorByName(const std::string& p_name)
 {
-	auto result = std::find_if(m_actors.begin(), m_actors.end(), [p_name](ECS::Actor* element)
+	auto result = std::find_if(m_actors.begin(), m_actors.end(), [p_name](ECS::Actor* p_element)
 	{
-		return element->GetName() == p_name;
+		return p_element->GetName() == p_name;
 	});
 
 	if (result != m_actors.end())
+	{
 		return *result;
+	}
 	else
+	{
 		return nullptr;
+	}
 }
 
 AmberCore::ECS::Actor* AmberCore::SceneSystem::Scene::FindActorByTag(const std::string& p_tag)
 {
-	auto result = std::find_if(m_actors.begin(), m_actors.end(), [p_tag](ECS::Actor* element)
+	auto result = std::find_if(m_actors.begin(), m_actors.end(), [p_tag](ECS::Actor* p_element)
 	{
-		return element->GetTag() == p_tag;
+		return p_element->GetTag() == p_tag;
 	});
 
 	if (result != m_actors.end())
+	{
 		return *result;
+	}
 	else
+	{
 		return nullptr;
+	}
 }
 
 std::vector<std::reference_wrapper<AmberCore::ECS::Actor>> AmberCore::SceneSystem::Scene::FindActorsByName(const std::string& p_name)
 {
 	std::vector<std::reference_wrapper<ECS::Actor>> actors;
 
-	for (auto actor : m_actors)
+	for (ECS::Actor* actor : m_actors)
 	{
 		if (actor->GetName() == p_name)
+		{
 			actors.push_back(std::ref(*actor));
+		}
 	}
 
 	return actors;
@@ -226,10 +263,12 @@ std::vector<std::reference_wrapper<AmberCore::ECS::Actor>> AmberCore::SceneSyste
 {
 	std::vector<std::reference_wrapper<ECS::Actor>> actors;
 
-	for (auto actor : m_actors)
+	for (ECS::Actor* actor : m_actors)
 	{
 		if (actor->GetTag() == p_tag)
+		{
 			actors.push_back(std::ref(*actor));
+		}
 	}
 
 	return actors;
@@ -237,12 +276,12 @@ std::vector<std::reference_wrapper<AmberCore::ECS::Actor>> AmberCore::SceneSyste
 
 void AmberCore::SceneSystem::Scene::CollectGarbage()
 {
-	m_actors.erase(std::remove_if(m_actors.begin(), m_actors.end(), [this](ECS::Actor* element)
+	m_actors.erase(std::remove_if(m_actors.begin(), m_actors.end(), [this](ECS::Actor* p_element)
 	{
-		bool isGarbage = !element->IsAlive();
+		bool isGarbage = !p_element->IsAlive();
 		if (isGarbage)
 		{
-			delete element;
+			delete p_element;
 		}
 		return isGarbage;
 	}), m_actors.end());
@@ -253,26 +292,38 @@ void AmberCore::SceneSystem::Scene::SetDirty(bool p_isDirty)
 	m_isDirty = p_isDirty;
 }
 
-void AmberCore::SceneSystem::Scene::OnComponentAdded(ECS::Components::AComponent& p_compononent)
+void AmberCore::SceneSystem::Scene::OnComponentAdded(ECS::Components::AComponent& p_component)
 {
-	if(auto result = dynamic_cast<ECS::Components::CModelRenderer*>(&p_compononent))
+	if (auto result = dynamic_cast<ECS::Components::CModelRenderer*>(&p_component))
+	{
 		m_fastAccessComponents.modelRenderers.push_back(result);
+	}
 
-	if (auto result = dynamic_cast<ECS::Components::CCamera*>(&p_compononent))
+	if (auto result = dynamic_cast<ECS::Components::CCamera*>(&p_component))
+	{
 		m_fastAccessComponents.cameras.push_back(result);
+	}
 
-	if (auto result = dynamic_cast<ECS::Components::CLight*>(&p_compononent))
+	if (auto result = dynamic_cast<ECS::Components::CLight*>(&p_component))
+	{
 		m_fastAccessComponents.lights.push_back(result);
+	}
 }
 
-void AmberCore::SceneSystem::Scene::OnComponentRemoved(ECS::Components::AComponent& p_compononent)
+void AmberCore::SceneSystem::Scene::OnComponentRemoved(ECS::Components::AComponent& p_component)
 {
-	if (auto result = dynamic_cast<ECS::Components::CModelRenderer*>(&p_compononent))
+	if (auto result = dynamic_cast<ECS::Components::CModelRenderer*>(&p_component))
+	{
 		m_fastAccessComponents.modelRenderers.erase(std::remove(m_fastAccessComponents.modelRenderers.begin(), m_fastAccessComponents.modelRenderers.end(), result), m_fastAccessComponents.modelRenderers.end());
+	}
 
-	if (auto result = dynamic_cast<ECS::Components::CCamera*>(&p_compononent))
+	if (auto result = dynamic_cast<ECS::Components::CCamera*>(&p_component))
+	{
 		m_fastAccessComponents.cameras.erase(std::remove(m_fastAccessComponents.cameras.begin(), m_fastAccessComponents.cameras.end(), result), m_fastAccessComponents.cameras.end());
+	}
 
-	if (auto result = dynamic_cast<ECS::Components::CLight*>(&p_compononent))
+	if (auto result = dynamic_cast<ECS::Components::CLight*>(&p_component))
+	{
 		m_fastAccessComponents.lights.erase(std::remove(m_fastAccessComponents.lights.begin(), m_fastAccessComponents.lights.end(), result), m_fastAccessComponents.lights.end());
+	}
 }

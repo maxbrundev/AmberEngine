@@ -2,9 +2,8 @@
 
 #include "AmberCore/ECS/Components/CAmbientSphereLight.h"
 
-#include "AmberCore/Helpers/Serializer.h"
-
 #include "AmberCore/Helpers/GUIDrawer.h"
+#include "AmberCore/Helpers/Serializer.h"
 
 AmberCore::ECS::Components::CAmbientSphereLight::CAmbientSphereLight(Actor& p_owner) :
 CLight(p_owner, AmberRendering::Settings::ELightType::AMBIENT_SPHERE)

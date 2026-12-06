@@ -1,10 +1,8 @@
 #pragma once
 
-
-#include "AmberRendering/Resources/Texture.h"
-#include "AmberRendering/Resources/Shader.h"
-
 #include "AmberCore/API/ISerializable.h"
+#include "AmberRendering/Resources/Shader.h"
+#include "AmberRendering/Resources/Texture.h"
 
 namespace AmberCore::Resources
 {
@@ -19,12 +17,14 @@ namespace AmberCore::Resources
 
 		bool HasShader() const;
 		void FillUniform();
-	
+
 		template<typename T>
 		void SetUniform(const std::string p_key, const T& p_value)
 		{
 			if (m_uniformsData.find(p_key) != m_uniformsData.end())
+			{
 				m_uniformsData[p_key] = std::any(p_value);
+			}
 		}
 
 		template<typename T>
@@ -70,8 +70,9 @@ namespace AmberCore::Resources
 
 		const std::string path;
 		int m_gpuInstances = 1;
+
 	private:
-		AmberRendering::Resources::Shader* m_shader         = nullptr;
+		AmberRendering::Resources::Shader* m_shader = nullptr;
 
 		std::map<std::string, std::any> m_uniformsData;
 
@@ -81,9 +82,6 @@ namespace AmberCore::Resources
 		bool m_depthTest        = true;
 		bool m_depthWriting     = true;
 		bool m_colorWriting     = true;
-		bool hasSpecularMap     = true;
-
-		
 
 		std::string m_name;
 	};

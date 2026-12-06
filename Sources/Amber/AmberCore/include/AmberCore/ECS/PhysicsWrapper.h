@@ -2,9 +2,8 @@
 
 #include <vector>
 
-#include "AmberPhysics/Entities/RaycastHit.h"
-
 #include "AmberCore/ECS/Components/CPhysicalObject.h"
+#include "AmberPhysics/Entities/RaycastHit.h"
 
 namespace AmberCore::ECS
 {

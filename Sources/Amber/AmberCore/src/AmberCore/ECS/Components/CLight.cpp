@@ -3,9 +3,8 @@
 #include "AmberCore/ECS/Components/CLight.h"
 
 #include "AmberCore/ECS/Actor.h"
-#include "AmberCore/Helpers/Serializer.h"
-
 #include "AmberCore/Helpers/GUIDrawer.h"
+#include "AmberCore/Helpers/Serializer.h"
 
 AmberCore::ECS::Components::CLight::CLight(Actor& p_owner, AmberRendering::Settings::ELightType p_type) :
 AComponent(p_owner),

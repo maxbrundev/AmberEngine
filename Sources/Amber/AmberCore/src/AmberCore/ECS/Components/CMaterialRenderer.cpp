@@ -4,15 +4,12 @@
 
 #include "AmberCore/ECS/Actor.h"
 #include "AmberCore/ECS/Components/CModelRenderer.h"
+#include "AmberCore/Helpers/GUIDrawer.h"
 #include "AmberCore/Helpers/Serializer.h"
-
 #include "AmberCore/ResourceManagement/MaterialManager.h"
 #include "AmberCore/ResourceManagement/TextureManager.h"
-
 #include "AmberTools/Global/ServiceLocator.h"
 #include "AmberTools/Utils/PathParser.h"
-
-#include "AmberCore/Helpers/GUIDrawer.h"
 #include "AmberUI/Widgets/ButtonSmall.h"
 #include "AmberUI/Widgets/Group.h"
 #include "AmberUI/Widgets/Text.h"
@@ -20,19 +17,22 @@
 
 AmberTools::Eventing::Event<const std::string&, const std::string&> AmberCore::ECS::Components::CMaterialRenderer::MaterialFilesGenerationRequestedEvent;
 
-AmberCore::ECS::Components::CMaterialRenderer::CMaterialRenderer(Actor& p_owner) : AComponent(p_owner)
+AmberCore::ECS::Components::CMaterialRenderer::CMaterialRenderer(Actor& p_owner) :
+AComponent(p_owner)
 {
 	m_materials.fill(nullptr);
 
 	for (uint8_t i = 0; i < MAX_MATERIAL_COUNT; i++)
+	{
 		m_materialFields[i].fill(nullptr);
+	}
 
 	UpdateMaterialList();
 }
 
 void AmberCore::ECS::Components::CMaterialRenderer::GenerateModelMaterials(const std::string& p_shaderPath)
 {
-	if (auto modelRenderer = Owner.GetComponent<CModelRenderer>(); modelRenderer && modelRenderer->GetModel())
+	if (CModelRenderer* modelRenderer = Owner.GetComponent<CModelRenderer>(); modelRenderer && modelRenderer->GetModel())
 	{
 		uint8_t materialIndex = 0;
 
@@ -59,12 +59,12 @@ void AmberCore::ECS::Components::CMaterialRenderer::GenerateModelMaterials(const
 
 			MaterialFilesGenerationRequestedEvent.Invoke(materialPath, p_shaderPath);
 
-			auto mat = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>()[materialPath];
+			AmberCore::Resources::Material* mat = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>()[materialPath];
 			m_materials[materialIndex] = mat;
 
-			for (auto[type, path] : modelRenderer->GetModel()->LoadedTextureData[materialIndex])
+			for (auto [type, path] : modelRenderer->GetModel()->LoadedTextureData[materialIndex])
 			{
-				auto texture = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::TextureManager>().GetResource(modelFolder + path);
+				AmberRendering::Resources::Texture* texture = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::TextureManager>().GetResource(modelFolder + path);
 
 				switch (type)
 				{
@@ -86,13 +86,17 @@ void AmberCore::ECS::Components::CMaterialRenderer::GenerateModelMaterials(const
 void AmberCore::ECS::Components::CMaterialRenderer::FillWithMaterial(AmberCore::Resources::Material& p_material)
 {
 	for (uint8_t i = 0; i < m_materials.size(); i++)
+	{
 		m_materials[i] = &p_material;
+	}
 }
 
 void AmberCore::ECS::Components::CMaterialRenderer::FillWithMaterials(const MaterialList& p_materialList)
 {
 	for (uint8_t i = 0; i < m_materials.size(); i++)
+	{
 		m_materials[i] = p_materialList[i];
+	}
 }
 
 void AmberCore::ECS::Components::CMaterialRenderer::SetMaterialAtIndex(uint8_t p_index, AmberCore::Resources::Material& p_material)
@@ -116,19 +120,25 @@ void AmberCore::ECS::Components::CMaterialRenderer::RemoveMaterialAtIndex(uint8_
 void AmberCore::ECS::Components::CMaterialRenderer::RemoveMaterialByInstance(AmberCore::Resources::Material& p_instance)
 {
 	for (uint8_t i = 0; i < m_materials.size(); i++)
+	{
 		if (m_materials[i] == &p_instance)
+		{
 			m_materials[i] = nullptr;
+		}
+	}
 }
 
 void AmberCore::ECS::Components::CMaterialRenderer::RemoveAllMaterials()
 {
 	for (uint8_t i = 0; i < m_materials.size(); i++)
+	{
 		m_materials[i] = nullptr;
+	}
 }
 
 void AmberCore::ECS::Components::CMaterialRenderer::UpdateMaterialList()
 {
-	if (auto modelRenderer = Owner.GetComponent<CModelRenderer>(); modelRenderer && modelRenderer->GetModel())
+	if (CModelRenderer* modelRenderer = Owner.GetComponent<CModelRenderer>(); modelRenderer && modelRenderer->GetModel())
 	{
 		uint8_t materialIndex = 0;
 
@@ -138,7 +148,9 @@ void AmberCore::ECS::Components::CMaterialRenderer::UpdateMaterialList()
 		}
 
 		for (uint8_t i = materialIndex; i < MAX_MATERIAL_COUNT; i++)
+		{
 			m_materialNames[i] = "";
+		}
 	}
 
 	for (uint8_t i = 0; i < m_materialFields.size(); i++)
@@ -157,20 +169,22 @@ void AmberCore::ECS::Components::CMaterialRenderer::UpdateMaterialList()
 void AmberCore::ECS::Components::CMaterialRenderer::SetUserMatrixElement(uint32_t p_row, uint32_t p_column, float p_value)
 {
 	if (p_row < 4 && p_column < 4)
+	{
 		m_userMatrix[p_row][p_column] = p_value;
+	}
 }
 
-float AmberCore::ECS::Components::CMaterialRenderer::GetUserMatrixElement(uint32_t p_row,
-	uint32_t p_column) const
+float AmberCore::ECS::Components::CMaterialRenderer::GetUserMatrixElement(uint32_t p_row, uint32_t p_column) const
 {
 	if (p_row < 4 && p_column < 4)
+	{
 		return m_userMatrix[p_row][p_column];
-	
+	}
+
 	return 0.0f;
 }
 
-const AmberCore::ECS::Components::CMaterialRenderer::MaterialList& AmberCore::ECS::Components::
-CMaterialRenderer::GetMaterials() const
+const AmberCore::ECS::Components::CMaterialRenderer::MaterialList& AmberCore::ECS::Components::CMaterialRenderer::GetMaterials() const
 {
 	return m_materials;
 }
@@ -190,8 +204,8 @@ void AmberCore::ECS::Components::CMaterialRenderer::OnSerialize(tinyxml2::XMLDoc
 	tinyxml2::XMLNode* materialsNode = p_doc.NewElement("materials");
 	p_node->InsertEndChild(materialsNode);
 
-	auto modelRenderer = Owner.GetComponent<CModelRenderer>();
-	uint8_t elementsToSerialize = modelRenderer->GetModel() ? (uint8_t)std::min(modelRenderer->GetModel()->GetMaterialNames().size(), (size_t)MAX_MATERIAL_COUNT) : 0;
+	CModelRenderer* modelRenderer = Owner.GetComponent<CModelRenderer>();
+	uint8_t elementsToSerialize = modelRenderer && modelRenderer->GetModel() ? (uint8_t)std::min(modelRenderer->GetModel()->GetMaterialNames().size(), (size_t)MAX_MATERIAL_COUNT) : 0;
 
 	for (uint8_t i = 0; i < elementsToSerialize; ++i)
 	{
@@ -208,10 +222,12 @@ void AmberCore::ECS::Components::CMaterialRenderer::OnDeserialize(tinyxml2::XMLD
 
 		uint8_t materialIndex = 0;
 
-		while (currentMaterial)
+		while (currentMaterial && materialIndex < MAX_MATERIAL_COUNT)
 		{
-			if (auto material = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>()[currentMaterial->GetText()])
+			if (AmberCore::Resources::Material* material = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>()[currentMaterial->GetText()])
+			{
 				m_materials[materialIndex] = material;
+			}
 
 			currentMaterial = currentMaterial->NextSiblingElement("material");
 			++materialIndex;
@@ -228,7 +244,7 @@ std::array<AmberUI::Widgets::AWidget*, 3> CustomMaterialDrawer(AmberUI::WidgetCo
 	widgets[0] = &p_root.CreateWidget<AmberUI::Widgets::TextColored>(p_name, AmberCore::Helpers::GUIDrawer::TITLE_COLOR);
 
 	std::string displayedText = (p_data ? p_data->path : std::string("Empty"));
-	auto & rightSide = p_root.CreateWidget<AmberUI::Widgets::Group>();
+	auto& rightSide = p_root.CreateWidget<AmberUI::Widgets::Group>();
 
 	auto& widget = rightSide.CreateWidget<AmberUI::Widgets::Text>(displayedText);
 
@@ -238,7 +254,7 @@ std::array<AmberUI::Widgets::AWidget*, 3> CustomMaterialDrawer(AmberUI::WidgetCo
 	{
 		if (AmberTools::Utils::PathParser::GetFileType(p_receivedData.first) == AmberTools::Utils::PathParser::EFileType::MATERIAL)
 		{
-			if (auto resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>().GetResource(p_receivedData.first); resource)
+			if (AmberCore::Resources::Material* resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>().GetResource(p_receivedData.first); resource)
 			{
 				p_data = resource;
 				widget.Content = p_receivedData.first;
@@ -248,7 +264,7 @@ std::array<AmberUI::Widgets::AWidget*, 3> CustomMaterialDrawer(AmberUI::WidgetCo
 
 	widget.LineBreak = false;
 
-	auto & resetButton = rightSide.CreateWidget<AmberUI::Widgets::ButtonSmall>("Clear");
+	auto& resetButton = rightSide.CreateWidget<AmberUI::Widgets::ButtonSmall>("Clear");
 	resetButton.IdleBackgroundColor = AmberCore::Helpers::GUIDrawer::CLEAR_BUTTON_COLOR;
 	resetButton.ClickedEvent += [&widget, &p_data]
 	{

@@ -1,14 +1,14 @@
 #include "Amberpch.h"
 
 #include "AmberCore/ECS/Components/CPhysicalSphere.h"
-#include "AmberCore/ECS/Actor.h"
-#include "AmberCore/Helpers/Serializer.h"
 
+#include "AmberCore/ECS/Actor.h"
+#include "AmberCore/Helpers/GUIDrawer.h"
+#include "AmberCore/Helpers/Serializer.h"
 #include "AmberPhysics/Entities/PhysicalSphere.h"
 
-#include "AmberCore/Helpers/GUIDrawer.h"
-
-AmberCore::ECS::Components::CPhysicalSphere::CPhysicalSphere(ECS::Actor& p_owner) : CPhysicalObject(p_owner)
+AmberCore::ECS::Components::CPhysicalSphere::CPhysicalSphere(ECS::Actor& p_owner) :
+CPhysicalObject(p_owner)
 {
 	m_physicalObject = std::make_unique<AmberPhysics::Entities::PhysicalSphere>(p_owner.transform.GetTransform());
 
@@ -33,16 +33,14 @@ float AmberCore::ECS::Components::CPhysicalSphere::GetRadius() const
 	return GetPhysicalObjectAs<AmberPhysics::Entities::PhysicalSphere>().GetRadius();
 }
 
-void AmberCore::ECS::Components::CPhysicalSphere::OnSerialize(tinyxml2::XMLDocument& p_doc,
-	tinyxml2::XMLNode* p_node)
+void AmberCore::ECS::Components::CPhysicalSphere::OnSerialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
 	CPhysicalObject::OnSerialize(p_doc, p_node);
 
 	Helpers::Serializer::SerializeFloat(p_doc, p_node, "radius", GetRadius());
 }
 
-void AmberCore::ECS::Components::CPhysicalSphere::OnDeserialize(tinyxml2::XMLDocument& p_doc,
-	tinyxml2::XMLNode* p_node)
+void AmberCore::ECS::Components::CPhysicalSphere::OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
 	CPhysicalObject::OnDeserialize(p_doc, p_node);
 

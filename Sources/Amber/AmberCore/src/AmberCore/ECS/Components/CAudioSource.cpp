@@ -12,8 +12,8 @@
 #include "AmberUI/Widgets/PlotLines.h"
 
 AmberCore::ECS::Components::CAudioSource::CAudioSource(Actor& p_owner) :
-	AComponent(p_owner),
-	m_audioSource(AmberTools::Global::ServiceLocator::Get<AmberAudio::Core::AudioPlayer>(), Owner.transform.GetTransform())
+AComponent(p_owner),
+m_audioSource(AmberTools::Global::ServiceLocator::Get<AmberAudio::Core::AudioPlayer>(), Owner.transform.GetTransform())
 {
 }
 
@@ -110,25 +110,33 @@ float AmberCore::ECS::Components::CAudioSource::GetAttenuationThreshold() const
 void AmberCore::ECS::Components::CAudioSource::Play()
 {
 	if (Owner.IsActive() && m_sound)
+	{
 		m_audioSource.Play(*m_sound);
+	}
 }
 
 void AmberCore::ECS::Components::CAudioSource::Resume()
 {
 	if (Owner.IsActive())
+	{
 		m_audioSource.Resume();
+	}
 }
 
 void AmberCore::ECS::Components::CAudioSource::Pause()
 {
 	if (Owner.IsActive())
+	{
 		m_audioSource.Pause();
+	}
 }
 
 void AmberCore::ECS::Components::CAudioSource::Stop()
 {
 	if (Owner.IsActive())
+	{
 		m_audioSource.Stop();
+	}
 }
 
 void AmberCore::ECS::Components::CAudioSource::OnSerialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
@@ -203,7 +211,9 @@ void AmberCore::ECS::Components::CAudioSource::OnInspector(AmberUI::WidgetContai
 void AmberCore::ECS::Components::CAudioSource::OnEnable()
 {
 	if (m_autoPlay)
+	{
 		Play();
+	}
 }
 
 void AmberCore::ECS::Components::CAudioSource::OnDisable()

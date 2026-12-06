@@ -2,12 +2,12 @@
 
 #include "AmberCore/ECS/Components/CCamera.h"
 
-#include "AmberCore/Helpers/Serializer.h"
-
 #include "AmberCore/Helpers/GUIDrawer.h"
+#include "AmberCore/Helpers/Serializer.h"
 #include "AmberUI/Widgets/ComboBox.h"
 
-AmberCore::ECS::Components::CCamera::CCamera(Actor& p_owner) : AComponent(p_owner)
+AmberCore::ECS::Components::CCamera::CCamera(Actor& p_owner) :
+AComponent(p_owner)
 {
 	SetClearColor({ 0.1921569f, 0.3019608f, 0.4745098f });
 }
@@ -104,21 +104,21 @@ AmberRendering::Entities::Camera& AmberCore::ECS::Components::CCamera::GetCamera
 
 void AmberCore::ECS::Components::CCamera::OnInspector(AmberUI::WidgetContainer& p_root)
 {
-	auto currentProjectionMode = GetProjectionMode();
+	AmberRendering::Settings::EProjectionMode currentProjectionMode = GetProjectionMode();
 
 	AmberCore::Helpers::GUIDrawer::DrawScalar<float>(p_root, "Field of view", std::bind(&CCamera::GetFov, this), std::bind(&CCamera::SetFov, this, std::placeholders::_1));
-	auto& fovWidget = *p_root.GetWidgets()[p_root.GetWidgets().size() - 1];
-	auto& fovWidgetLabel = *p_root.GetWidgets()[p_root.GetWidgets().size() - 2];
+	AmberUI::Widgets::AWidget& fovWidget = *p_root.GetWidgets()[p_root.GetWidgets().size() - 1];
+	AmberUI::Widgets::AWidget& fovWidgetLabel = *p_root.GetWidgets()[p_root.GetWidgets().size() - 2];
 	fovWidget.Enabled = fovWidgetLabel.Enabled = currentProjectionMode == AmberRendering::Settings::EProjectionMode::PERSPECTIVE;
 
 	AmberCore::Helpers::GUIDrawer::DrawScalar<float>(p_root, "Size", std::bind(&CCamera::GetSize, this), std::bind(&CCamera::SetSize, this, std::placeholders::_1));
-	auto& sizeWidget = *p_root.GetWidgets()[p_root.GetWidgets().size() - 1];
-	auto& sizeWidgetLabel = *p_root.GetWidgets()[p_root.GetWidgets().size() - 2];
+	AmberUI::Widgets::AWidget& sizeWidget = *p_root.GetWidgets()[p_root.GetWidgets().size() - 1];
+	AmberUI::Widgets::AWidget& sizeWidgetLabel = *p_root.GetWidgets()[p_root.GetWidgets().size() - 2];
 	sizeWidget.Enabled = sizeWidgetLabel.Enabled = currentProjectionMode == AmberRendering::Settings::EProjectionMode::ORTHOGRAPHIC;
 
 	AmberCore::Helpers::GUIDrawer::DrawScalar<float>(p_root, "Near", std::bind(&CCamera::GetNear, this), std::bind(&CCamera::SetNear, this, std::placeholders::_1));
 	AmberCore::Helpers::GUIDrawer::DrawScalar<float>(p_root, "Far", std::bind(&CCamera::GetFar, this), std::bind(&CCamera::SetFar, this, std::placeholders::_1));
-	AmberCore::Helpers::GUIDrawer::DrawColor(p_root, "Clear color", [this]() {return reinterpret_cast<const AmberRendering::Data::Color&>(GetClearColor()); }, [this](AmberRendering::Data::Color p_color) { SetClearColor({ p_color.r, p_color.g, p_color.b }); }, false);
+	AmberCore::Helpers::GUIDrawer::DrawColor(p_root, "Clear color", [this]() { return reinterpret_cast<const AmberRendering::Data::Color&>(GetClearColor()); }, [this](AmberRendering::Data::Color p_color) { SetClearColor({ p_color.r, p_color.g, p_color.b }); }, false);
 	AmberCore::Helpers::GUIDrawer::DrawBoolean(p_root, "Frustum Geometry Culling", std::bind(&CCamera::HasFrustumGeometryCulling, this), std::bind(&CCamera::SetFrustumGeometryCulling, this, std::placeholders::_1));
 	AmberCore::Helpers::GUIDrawer::DrawBoolean(p_root, "Frustum Light Culling", std::bind(&CCamera::HasFrustumLightCulling, this), std::bind(&CCamera::SetFrustumLightCulling, this, std::placeholders::_1));
 
@@ -158,9 +158,9 @@ void AmberCore::ECS::Components::CCamera::OnDeserialize(tinyxml2::XMLDocument& p
 	m_camera.SetFrustumGeometryCulling(Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "frustum_geometry_culling"));
 	m_camera.SetFrustumLightCulling(Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "frustum_light_culling"));
 
-	// We have to make sure the "projection_mode" exists in the serialized component, otherwise we do not want to modify the default setting (Perspective).
-	// This is a bad practice to have each components calling setters in `OnDeserialize` even if no XML node hasn't been found for a given property.
-	// We should rework this system later. As it is out of the scope of the orthographic projection scope, this will be left as is for now.
+	// Only apply "projection_mode" if it exists in the serialized component, otherwise keep the default setting (Perspective).
+	// Having each component call setters in `OnDeserialize` even when no XML node has been found for a given property is bad practice.
+	// TODO: Rework this system. It was out of the scope of the orthographic projection change, so it is left as is for now.
 	if (p_node->FirstChildElement("projection_mode"))
 	{
 		m_camera.SetProjectionMode(static_cast<AmberRendering::Settings::EProjectionMode>(Helpers::Serializer::DeserializeInt(p_doc, p_node, "projection_mode")));

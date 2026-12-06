@@ -5,8 +5,8 @@
 #include "AmberCore/ECS/Actor.h"
 
 AmberCore::ECS::Components::CAudioListener::CAudioListener(Actor& p_owner) :
-	AComponent(p_owner),
-	m_audioListener(Owner.transform.GetTransform())
+AComponent(p_owner),
+m_audioListener(Owner.transform.GetTransform())
 {
 	m_audioListener.SetEnabled(false);
 }

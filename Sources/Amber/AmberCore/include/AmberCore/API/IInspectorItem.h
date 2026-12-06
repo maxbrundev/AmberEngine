@@ -1,7 +1,6 @@
 #pragma once
 
 #include <AmberCore/API/ISerializable.h>
-
 #include <AmberUI/WidgetContainer.h>
 
 namespace AmberCore::API

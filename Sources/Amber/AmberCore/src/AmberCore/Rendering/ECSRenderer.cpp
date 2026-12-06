@@ -2,26 +2,25 @@
 
 #include "AmberCore/Rendering/ECSRenderer.h"
 
-#include "AmberRendering/Resources/Model.h"
-
-#include "AmberTools/Analytics/Profiling/ProfilerSpy.h"
-#include "AmberRendering/Resources/ETextureFilteringMode.h"
-#include "AmberRendering/Resources/Loaders/TextureLoader.h"
-
-#include "AmberCore/SceneSystem/Scene.h"
 #include "AmberCore/ECS/Actor.h"
 #include "AmberCore/ECS/Components/CAmbientBoxLight.h"
 #include "AmberCore/ECS/Components/CLight.h"
 #include "AmberCore/ECS/Components/CMaterialRenderer.h"
 #include "AmberCore/ECS/Components/CModelRenderer.h"
+#include "AmberCore/SceneSystem/Scene.h"
+#include "AmberRendering/Resources/ETextureFilteringMode.h"
+#include "AmberRendering/Resources/Loaders/TextureLoader.h"
+#include "AmberRendering/Resources/Model.h"
+#include "AmberTools/Analytics/Profiling/ProfilerSpy.h"
 
-AmberCore::Rendering::ECSRenderer::ECSRenderer(AmberRendering::Context::Driver& p_driver) : Renderer(p_driver),
+AmberCore::Rendering::ECSRenderer::ECSRenderer(AmberRendering::Context::Driver& p_driver) :
+Renderer(p_driver),
 m_emptyTexture(AmberRendering::Resources::Loaders::TextureLoader::CreateColor
 (
- (255 << 24) | (255 << 16) | (255 << 8) | 255,
- AmberRendering::Resources::ETextureFilteringMode::NEAREST,
- AmberRendering::Resources::ETextureFilteringMode::NEAREST,
- false
+	(255 << 24) | (255 << 16) | (255 << 8) | 255,
+	AmberRendering::Resources::ETextureFilteringMode::NEAREST,
+	AmberRendering::Resources::ETextureFilteringMode::NEAREST,
+	false
 ))
 {
 }
@@ -41,17 +40,17 @@ AmberCore::Rendering::ECSRenderer::FindAndSortDrawables(const SceneSystem::Scene
 	{
 		if (modelRenderer->Owner.IsActive())
 		{
-			if (const auto model = modelRenderer->GetModel())
+			if (AmberRendering::Resources::Model* const model = modelRenderer->GetModel())
 			{
 				float distanceToActor = glm::distance(modelRenderer->Owner.transform.GetWorldPosition(), p_cameraPosition);
 
-				if (const auto materialRenderer = modelRenderer->Owner.GetComponent<ECS::Components::CMaterialRenderer>())
+				if (ECS::Components::CMaterialRenderer* const materialRenderer = modelRenderer->Owner.GetComponent<ECS::Components::CMaterialRenderer>())
 				{
-					const auto& transform = modelRenderer->Owner.transform.GetTransform();
+					const AmberMaths::Transform& transform = modelRenderer->Owner.transform.GetTransform();
 
 					const ECS::Components::CMaterialRenderer::MaterialList& materials = materialRenderer->GetMaterials();
 
-					for (auto mesh : model->GetMeshes())
+					for (AmberRendering::Resources::Mesh* mesh : model->GetMeshes())
 					{
 						AmberCore::Resources::Material* material = nullptr;
 
@@ -59,7 +58,9 @@ AmberCore::Rendering::ECSRenderer::FindAndSortDrawables(const SceneSystem::Scene
 						{
 							material = materials.at(mesh->GetMaterialIndex());
 							if (!material || !material->GetShader())
+							{
 								material = p_defaultMaterial;
+							}
 						}
 
 						if (material)
@@ -67,9 +68,13 @@ AmberCore::Rendering::ECSRenderer::FindAndSortDrawables(const SceneSystem::Scene
 							Drawable element = { transform.GetWorldMatrix(), mesh, material, materialRenderer->GetUserMatrix() };
 
 							if (material->IsBlendable())
+							{
 								transparentDrawables.emplace(distanceToActor, element);
+							}
 							else
+							{
 								opaqueDrawables.emplace(distanceToActor, element);
+							}
 						}
 					}
 				}
@@ -88,15 +93,15 @@ AmberCore::Rendering::ECSRenderer::FindAndSortFrustumCulledDrawables(const Scene
 
 	for (ECS::Components::CModelRenderer* modelRenderer : p_scene.GetFastAccessComponents().modelRenderers)
 	{
-		auto& owner = modelRenderer->Owner;
+		ECS::Actor& owner = modelRenderer->Owner;
 
 		if (owner.IsActive())
 		{
-			if (const auto model = modelRenderer->GetModel())
+			if (AmberRendering::Resources::Model* const model = modelRenderer->GetModel())
 			{
-				if (const auto materialRenderer = owner.GetComponent<ECS::Components::CMaterialRenderer>())
+				if (ECS::Components::CMaterialRenderer* const materialRenderer = owner.GetComponent<ECS::Components::CMaterialRenderer>())
 				{
-					auto& transform = owner.transform.GetTransform();
+					AmberMaths::Transform& transform = owner.transform.GetTransform();
 
 					AmberRendering::Settings::ECullingOptions cullingOptions = AmberRendering::Settings::ECullingOptions::NONE;
 
@@ -110,7 +115,7 @@ AmberCore::Rendering::ECSRenderer::FindAndSortFrustumCulledDrawables(const Scene
 						cullingOptions |= AmberRendering::Settings::ECullingOptions::FRUSTUM_PER_MESH;
 					}
 
-					const auto& modelBoundingSphere = modelRenderer->GetFrustumBehaviour() == ECS::Components::CModelRenderer::EFrustumBehaviour::CULL_CUSTOM ? modelRenderer->GetCustomBoundingSphere() : model->GetBoundingSphere();
+					const AmberRendering::Geometry::BoundingSphere& modelBoundingSphere = modelRenderer->GetFrustumBehaviour() == ECS::Components::CModelRenderer::EFrustumBehaviour::CULL_CUSTOM ? modelRenderer->GetCustomBoundingSphere() : model->GetBoundingSphere();
 
 					std::vector<AmberRendering::Resources::Mesh*> meshes;
 
@@ -124,7 +129,7 @@ AmberCore::Rendering::ECSRenderer::FindAndSortFrustumCulledDrawables(const Scene
 						float distanceToActor = glm::distance(transform.GetWorldPosition(), p_cameraPosition);
 						const ECS::Components::CMaterialRenderer::MaterialList& materials = materialRenderer->GetMaterials();
 
-						for (auto mesh : meshes)
+						for (AmberRendering::Resources::Mesh* mesh : meshes)
 						{
 							AmberCore::Resources::Material* material = nullptr;
 
@@ -132,7 +137,9 @@ AmberCore::Rendering::ECSRenderer::FindAndSortFrustumCulledDrawables(const Scene
 							{
 								material = materials.at(mesh->GetMaterialIndex());
 								if (!material || !material->GetShader())
+								{
 									material = p_defaultMaterial;
+								}
 							}
 
 							if (material)
@@ -140,9 +147,13 @@ AmberCore::Rendering::ECSRenderer::FindAndSortFrustumCulledDrawables(const Scene
 								Drawable element = { transform.GetWorldMatrix(), mesh, material, materialRenderer->GetUserMatrix() };
 
 								if (material->IsBlendable())
+								{
 									transparentDrawables.emplace(distanceToActor, element);
+								}
 								else
+								{
 									opaqueDrawables.emplace(distanceToActor, element);
+								}
 							}
 						}
 					}
@@ -163,12 +174,16 @@ void AmberCore::Rendering::ECSRenderer::DrawDrawable(const Drawable& p_toDraw)
 void AmberCore::Rendering::ECSRenderer::DrawModelWithSingleMaterial(AmberRendering::Resources::Model& p_model, AmberCore::Resources::Material& p_material, glm::mat4 const* p_modelMatrix, AmberCore::Resources::Material* p_defaultMaterial)
 {
 	if (p_modelMatrix)
+	{
 		m_modelMatrixSender(*p_modelMatrix);
+	}
 
-	for (auto mesh : p_model.GetMeshes())
+	for (AmberRendering::Resources::Mesh* mesh : p_model.GetMeshes())
 	{
 		if (AmberCore::Resources::Material* material = p_material.GetShader() ? &p_material : p_defaultMaterial)
+		{
 			DrawMesh(*mesh, *material, nullptr);
+		}
 	}
 }
 
@@ -187,12 +202,13 @@ void AmberCore::Rendering::ECSRenderer::DrawMesh(AmberRendering::Resources::Mesh
 	if (p_material.HasShader() && p_material.GetGPUInstances() > 0)
 	{
 		if (p_modelMatrix)
+		{
 			m_modelMatrixSender(*p_modelMatrix);
+		}
 
 		const uint8_t stateMask = p_material.GenerateStateMask();
 		ApplyStateMask(stateMask);
 
-		/* Draw the mesh */
 		p_material.Bind(m_emptyTexture);
 		Draw(p_mesh, AmberRendering::Settings::EPrimitiveMode::TRIANGLES, p_material.GetGPUInstances());
 		p_material.Unbind();
@@ -203,13 +219,13 @@ std::vector<glm::mat4> AmberCore::Rendering::ECSRenderer::FindLightMatrices(cons
 {
 	std::vector<glm::mat4> result;
 
-	const auto& fastAccessComponents = p_scene.GetFastAccessComponents();
+	const SceneSystem::Scene::FastAccessComponents& fastAccessComponents = p_scene.GetFastAccessComponents();
 
-	for (const auto light : fastAccessComponents.lights)
+	for (ECS::Components::CLight* const light : fastAccessComponents.lights)
 	{
 		if (light->Owner.IsActive())
 		{
-			if(dynamic_cast<ECS::Components::CAmbientBoxLight*>(light))
+			if (dynamic_cast<ECS::Components::CAmbientBoxLight*>(light))
 			{
 				result.push_back(light->GetData().GenerateMatrix(true));
 			}
@@ -227,13 +243,13 @@ std::vector<glm::mat4> AmberCore::Rendering::ECSRenderer::FindLightMatricesInFru
 {
 	std::vector<glm::mat4> result;
 
-	const auto& fastAccessComponents = p_scene.GetFastAccessComponents();
+	const SceneSystem::Scene::FastAccessComponents& fastAccessComponents = p_scene.GetFastAccessComponents();
 
-	for (const auto light : fastAccessComponents.lights)
+	for (ECS::Components::CLight* const light : fastAccessComponents.lights)
 	{
 		if (light->Owner.IsActive())
 		{
-			const auto& lightData = light->GetData();
+			const AmberRendering::Entities::Light& lightData = light->GetData();
 			const glm::vec3& position = lightData.GetTransform().GetWorldPosition();
 			float effectRange = lightData.GetEffectRange();
 
@@ -261,7 +277,7 @@ void AmberCore::Rendering::ECSRenderer::RenderScene(const SceneSystem::Scene& p_
 
 	if (p_camera.HasFrustumGeometryCulling())
 	{
-		const auto& frustum = p_customFrustum ? *p_customFrustum : p_camera.GetFrustum();
+		const AmberRendering::Data::Frustum& frustum = p_customFrustum ? *p_customFrustum : p_camera.GetFrustum();
 		std::tie(opaqueMeshes, transparentMeshes) = FindAndSortFrustumCulledDrawables(p_scene, p_cameraPosition, frustum, p_defaultMaterial);
 	}
 	else
@@ -269,18 +285,26 @@ void AmberCore::Rendering::ECSRenderer::RenderScene(const SceneSystem::Scene& p_
 		std::tie(opaqueMeshes, transparentMeshes) = FindAndSortDrawables(p_scene, p_cameraPosition, p_defaultMaterial);
 	}
 
-	for (const auto&[distance, drawable] : opaqueMeshes)
+	for (const auto& [distance, drawable] : opaqueMeshes)
+	{
 		DrawDrawable(drawable);
+	}
 
-	for (const auto&[distance, drawable] : transparentMeshes)
+	for (const auto& [distance, drawable] : transparentMeshes)
+	{
 		DrawDrawable(drawable);
+	}
 }
 
 AmberCore::ECS::Components::CCamera* AmberCore::Rendering::ECSRenderer::FindMainCamera(const SceneSystem::Scene& p_scene)
 {
 	for (ECS::Components::CCamera* camera : p_scene.GetFastAccessComponents().cameras)
+	{
 		if (camera->Owner.IsActive())
+		{
 			return camera;
+		}
+	}
 
 	return nullptr;
 }

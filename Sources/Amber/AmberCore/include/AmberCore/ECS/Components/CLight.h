@@ -1,10 +1,8 @@
 #pragma once
 
-
 #include "AmberCore/ECS/Components/AComponent.h"
-
-#include "AmberRendering/Settings/ELightType.h"
 #include "AmberRendering/Entities/Light.h"
+#include "AmberRendering/Settings/ELightType.h"
 
 namespace AmberCore::ECS { class Actor; }
 

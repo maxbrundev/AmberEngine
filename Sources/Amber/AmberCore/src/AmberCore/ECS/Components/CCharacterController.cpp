@@ -12,7 +12,8 @@
 #include "AmberWindowing/Context/Window.h"
 #include "AmberWindowing/Inputs/InputManager.h"
 
-AmberCore::ECS::Components::CCharacterController::CCharacterController(Actor& p_owner) : CPhysicalCapsule(p_owner)
+AmberCore::ECS::Components::CCharacterController::CCharacterController(Actor& p_owner) :
+CPhysicalCapsule(p_owner)
 {
 }
 

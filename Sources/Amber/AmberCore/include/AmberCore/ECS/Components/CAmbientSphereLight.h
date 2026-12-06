@@ -15,7 +15,7 @@ namespace AmberCore::ECS::Components
 		virtual std::string GetName() override;
 
 		float GetRadius() const;
-	
+
 		void SetRadius(float p_radius);
 
 		virtual void OnSerialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node) override;

@@ -2,14 +2,14 @@
 
 #include "AmberCore/ECS/Components/CPointLight.h"
 
-#include "AmberCore/Helpers/Serializer.h"
+#include "AmberCore/ECS/Actor.h"
 #include "AmberCore/Helpers/GUIDrawer.h"
-
+#include "AmberCore/Helpers/Serializer.h"
 #include "AmberUI/Widgets/Button.h"
 #include "AmberUI/Widgets/Group.h"
-#include "AmberCore/ECS/Actor.h"
 
-AmberCore::ECS::Components::CPointLight::CPointLight(Actor& p_owner) : CLight(p_owner, AmberRendering::Settings::ELightType::POINT)
+AmberCore::ECS::Components::CPointLight::CPointLight(Actor& p_owner) :
+CLight(p_owner, AmberRendering::Settings::ELightType::POINT)
 {
 }
 

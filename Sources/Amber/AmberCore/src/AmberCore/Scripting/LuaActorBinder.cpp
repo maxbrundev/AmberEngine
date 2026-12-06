@@ -3,22 +3,21 @@
 #include "AmberCore/Scripting/LuaActorBinder.h"
 
 #include "AmberCore/ECS/Actor.h"
-
-#include "AmberCore/ECS/Components/CTransform.h"
-#include "AmberCore/ECS/Components/CCamera.h"
-#include "AmberCore/ECS/Components/CPhysicalBox.h"
-#include "AmberCore/ECS/Components/CPhysicalSphere.h"
-#include "AmberCore/ECS/Components/CPhysicalCapsule.h"
-#include "AmberCore/ECS/Components/CDirectionalLight.h"
-#include "AmberCore/ECS/Components/CPointLight.h"
-#include "AmberCore/ECS/Components/CSpotLight.h"
 #include "AmberCore/ECS/Components/CAmbientBoxLight.h"
 #include "AmberCore/ECS/Components/CAmbientSphereLight.h"
-#include "AmberCore/ECS/Components/CModelRenderer.h"
-#include "AmberCore/ECS/Components/CMaterialRenderer.h"
-#include "AmberCore/ECS/Components/CAudioSource.h"
 #include "AmberCore/ECS/Components/CAudioListener.h"
+#include "AmberCore/ECS/Components/CAudioSource.h"
+#include "AmberCore/ECS/Components/CCamera.h"
 #include "AmberCore/ECS/Components/CCharacterController.h"
+#include "AmberCore/ECS/Components/CDirectionalLight.h"
+#include "AmberCore/ECS/Components/CMaterialRenderer.h"
+#include "AmberCore/ECS/Components/CModelRenderer.h"
+#include "AmberCore/ECS/Components/CPhysicalBox.h"
+#include "AmberCore/ECS/Components/CPhysicalCapsule.h"
+#include "AmberCore/ECS/Components/CPhysicalSphere.h"
+#include "AmberCore/ECS/Components/CPointLight.h"
+#include "AmberCore/ECS/Components/CSpotLight.h"
+#include "AmberCore/ECS/Components/CTransform.h"
 
 void AmberCore::Scripting::LuaActorBinder::BindActor(sol::state& p_luaState)
 {
@@ -59,7 +58,7 @@ void AmberCore::Scripting::LuaActorBinder::BindActor(sol::state& p_luaState)
 		{
 			sol::table result = sol::nil;
 
-			auto behaviour = p_this.GetBehaviour(p_name);
+			ECS::Components::Behaviour* behaviour = p_this.GetBehaviour(p_name);
 
 			if (behaviour)
 			{

@@ -3,11 +3,12 @@
 #include "AmberCore/ECS/Components/CPhysicalCapsule.h"
 
 #include "AmberCore/ECS/Actor.h"
+#include "AmberCore/Helpers/GUIDrawer.h"
 #include "AmberCore/Helpers/Serializer.h"
 #include "AmberPhysics/Entities/PhysicalCapsule.h"
-#include "AmberCore/Helpers/GUIDrawer.h"
 
-AmberCore::ECS::Components::CPhysicalCapsule::CPhysicalCapsule(ECS::Actor& p_owner) : CPhysicalObject(p_owner)
+AmberCore::ECS::Components::CPhysicalCapsule::CPhysicalCapsule(ECS::Actor& p_owner) :
+CPhysicalObject(p_owner)
 {
 	m_physicalObject = std::make_unique<AmberPhysics::Entities::PhysicalCapsule>(p_owner.transform.GetTransform());
 
@@ -42,8 +43,7 @@ float AmberCore::ECS::Components::CPhysicalCapsule::GetHeight() const
 	return GetPhysicalObjectAs<AmberPhysics::Entities::PhysicalCapsule>().GetHeight();
 }
 
-void AmberCore::ECS::Components::CPhysicalCapsule::OnSerialize(tinyxml2::XMLDocument& p_doc,
-	tinyxml2::XMLNode* p_node)
+void AmberCore::ECS::Components::CPhysicalCapsule::OnSerialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
 	CPhysicalObject::OnSerialize(p_doc, p_node);
 
@@ -51,8 +51,7 @@ void AmberCore::ECS::Components::CPhysicalCapsule::OnSerialize(tinyxml2::XMLDocu
 	Helpers::Serializer::SerializeFloat(p_doc, p_node, "height", GetHeight());
 }
 
-void AmberCore::ECS::Components::CPhysicalCapsule::OnDeserialize(tinyxml2::XMLDocument& p_doc,
-	tinyxml2::XMLNode* p_node)
+void AmberCore::ECS::Components::CPhysicalCapsule::OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
 	CPhysicalObject::OnDeserialize(p_doc, p_node);
 

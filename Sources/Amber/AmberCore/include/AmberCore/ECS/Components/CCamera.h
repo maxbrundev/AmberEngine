@@ -1,7 +1,6 @@
 #pragma once
 
 #include "AmberCore/ECS/Components/AComponent.h"
-
 #include "AmberRendering/Entities/Camera.h"
 
 namespace AmberCore::ECS { class Actor; }

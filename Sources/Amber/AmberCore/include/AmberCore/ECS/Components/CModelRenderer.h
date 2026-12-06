@@ -1,11 +1,8 @@
 #pragma once
 
-
 #include "AmberCore/ECS/Components/AComponent.h"
-
-#include "AmberTools/Eventing/Event.h"
-
 #include "AmberRendering/Resources/Model.h"
+#include "AmberTools/Eventing/Event.h"
 
 namespace AmberCore::ECS { class Actor; }
 

@@ -4,22 +4,18 @@
 
 #include "AmberCore/ECS/Actor.h"
 #include "AmberCore/ECS/Components/CMaterialRenderer.h"
-
-#include "AmberCore/Helpers/Serializer.h"
-
-#include "AmberCore/ResourceManagement/ModelManager.h"
-
 #include "AmberCore/Helpers/GUIDrawer.h"
-
+#include "AmberCore/Helpers/Serializer.h"
+#include "AmberCore/ResourceManagement/ModelManager.h"
 #include "AmberUI/Widgets/Button.h"
 #include "AmberUI/Widgets/ComboBox.h"
 
-
-AmberCore::ECS::Components::CModelRenderer::CModelRenderer(Actor& p_owner) : AComponent(p_owner)
+AmberCore::ECS::Components::CModelRenderer::CModelRenderer(Actor& p_owner) :
+AComponent(p_owner)
 {
 	m_modelChangedEvent += [this]
 	{
-		if (const auto materialRenderer = Owner.GetComponent<CMaterialRenderer>())
+		if (CMaterialRenderer* const materialRenderer = Owner.GetComponent<CMaterialRenderer>())
 		{
 			materialRenderer->UpdateMaterialList();
 		}
@@ -115,7 +111,7 @@ void AmberCore::ECS::Components::CModelRenderer::OnInspector(AmberUI::WidgetCont
 			break;
 		}
 
-		if (auto materialRenderer = Owner.GetComponent<CMaterialRenderer>())
+		if (CMaterialRenderer* materialRenderer = Owner.GetComponent<CMaterialRenderer>())
 		{
 			materialRenderer->GenerateModelMaterials(shaderPath);
 			materialRenderer->UpdateMaterialList();
@@ -130,12 +126,12 @@ void AmberCore::ECS::Components::CModelRenderer::OnInspector(AmberUI::WidgetCont
 	boundingMode.Choices.emplace(3, "Cull custom bounding sphere");
 
 	AmberCore::Helpers::GUIDrawer::DrawVec3(p_root, "Bounding Sphere Center", [this]() { return m_customBoundingSphere.Position; }, [this](glm::vec3 p_position) { m_customBoundingSphere.Position = p_position; }, 0.05f);
-	auto& centerWidget = *p_root.GetWidgets()[p_root.GetWidgets().size() - 1];
-	auto& centerLabel = *p_root.GetWidgets()[p_root.GetWidgets().size() - 2];
+	AmberUI::Widgets::AWidget& centerWidget = *p_root.GetWidgets()[p_root.GetWidgets().size() - 1];
+	AmberUI::Widgets::AWidget& centerLabel = *p_root.GetWidgets()[p_root.GetWidgets().size() - 2];
 
 	AmberCore::Helpers::GUIDrawer::DrawScalar<float>(p_root, "Bounding Sphere Radius", [this]() { return m_customBoundingSphere.Radius; }, [this](float p_radius) { m_customBoundingSphere.Radius = p_radius; }, 0.1f);
-	auto& radiusWidget = *p_root.GetWidgets()[p_root.GetWidgets().size() - 1];
-	auto& radiusLabel = *p_root.GetWidgets()[p_root.GetWidgets().size() - 2];
+	AmberUI::Widgets::AWidget& radiusWidget = *p_root.GetWidgets()[p_root.GetWidgets().size() - 1];
+	AmberUI::Widgets::AWidget& radiusLabel = *p_root.GetWidgets()[p_root.GetWidgets().size() - 2];
 
 	boundingMode.ValueChangedEvent += [this, &centerWidget, &centerLabel, &radiusWidget, &radiusLabel](int p_choice)
 	{

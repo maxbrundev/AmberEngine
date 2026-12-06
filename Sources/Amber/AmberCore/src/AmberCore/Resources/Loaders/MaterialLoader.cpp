@@ -46,9 +46,13 @@ void AmberCore::Resources::Loaders::MaterialLoader::Save(Material& p_material, c
 	p_material.OnSerialize(doc, node);
 
 	if (doc.SaveFile(p_path.c_str()) == tinyxml2::XML_SUCCESS)
+	{
 		AB_LOG_INFO("[MATERIAL] \"" + p_path + "\": Saved");
+	}
 	else
+	{
 		AB_LOG_ERROR("[MATERIAL] \"" + p_path + "\": Failed to save");
+	}
 }
 
 bool AmberCore::Resources::Loaders::MaterialLoader::Destroy(Material*& p_material)

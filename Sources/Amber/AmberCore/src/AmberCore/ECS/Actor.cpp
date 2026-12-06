@@ -23,7 +23,7 @@ AmberTools::Eventing::Event<AmberCore::ECS::Actor&> AmberCore::ECS::Actor::Destr
 AmberTools::Eventing::Event<AmberCore::ECS::Actor&, AmberCore::ECS::Actor&> AmberCore::ECS::Actor::AttachEvent;
 AmberTools::Eventing::Event<AmberCore::ECS::Actor&, AmberCore::ECS::Actor*> AmberCore::ECS::Actor::DettachEvent;
 
-AmberCore::ECS::Actor::Actor(int64_t p_actorID, const std::string& p_name, const std::string & p_tag) :
+AmberCore::ECS::Actor::Actor(int64_t p_actorID, const std::string& p_name, const std::string& p_tag) :
 m_name(p_name),
 m_tag(p_tag),
 m_actorID(p_actorID),
@@ -37,17 +37,21 @@ AmberCore::ECS::Actor::~Actor()
 	if (!m_sleeping)
 	{
 		if (IsActive())
+		{
 			OnDisable();
+		}
 
 		if (m_awaked && m_started)
+		{
 			OnDestroy();
+		}
 	}
 
 	DestroyEvent.Invoke(*this);
 
 	std::vector<Actor*> toDetach = m_children;
 
-	for (auto child : toDetach)
+	for (Actor* child : toDetach)
 	{
 		child->RemoveParent();
 	}
@@ -111,9 +115,13 @@ bool AmberCore::ECS::Actor::RemoveBehaviour(Components::Behaviour& p_behaviour)
 	}
 
 	if (found)
+	{
 		return RemoveBehaviour(p_behaviour.Name);
+	}
 	else
+	{
 		return false;
+	}
 }
 
 bool AmberCore::ECS::Actor::RemoveBehaviour(const std::string& p_name)
@@ -134,7 +142,9 @@ bool AmberCore::ECS::Actor::RemoveBehaviour(const std::string& p_name)
 AmberCore::ECS::Components::Behaviour* AmberCore::ECS::Actor::GetBehaviour(const std::string& p_name)
 {
 	if (auto result = m_behaviours.find(p_name); result != m_behaviours.end())
+	{
 		return &result->second;
+	}
 
 	return nullptr;
 }
@@ -180,7 +190,7 @@ void AmberCore::ECS::Actor::RemoveParent()
 		m_parent->m_children.erase(std::remove_if(m_parent->m_children.begin(), m_parent->m_children.end(), [this](Actor* p_element)
 		{
 			return p_element == this;
-		}));
+		}), m_parent->m_children.end());
 	}
 
 	m_parent = nullptr;
@@ -209,6 +219,7 @@ bool AmberCore::ECS::Actor::IsDescendantOf(const Actor* p_actor) const
 		{
 			return true;
 		}
+
 		currentParentActor = currentParentActor->GetParent();
 	}
 
@@ -219,8 +230,10 @@ void AmberCore::ECS::Actor::MarkAsDestroy()
 {
 	m_destroyed = true;
 
-	for (auto child : m_children)
+	for (Actor* child : m_children)
+	{
 		child->MarkAsDestroy();
+	}
 }
 
 bool AmberCore::ECS::Actor::IsAlive() const
@@ -272,19 +285,25 @@ void AmberCore::ECS::Actor::RecursiveActiveUpdate()
 		if (!m_wasActive && isActive)
 		{
 			if (!m_awaked)
+			{
 				OnAwake();
+			}
 
 			OnEnable();
 
 			if (!m_started)
+			{
 				OnStart();
+			}
 		}
 
 		if (m_wasActive && !isActive)
+		{
 			OnDisable();
+		}
 	}
 
-	for (auto child : m_children)
+	for (Actor* child : m_children)
 	{
 		child->RecursiveActiveUpdate();
 	}
@@ -294,7 +313,7 @@ void AmberCore::ECS::Actor::RecursiveWasActiveUpdate()
 {
 	m_wasActive = IsActive();
 
-	for (auto child : m_children)
+	for (Actor* child : m_children)
 	{
 		child->RecursiveWasActiveUpdate();
 	}
@@ -319,32 +338,32 @@ void AmberCore::ECS::Actor::OnAwake()
 {
 	m_awaked = true;
 	std::for_each(m_components.begin(), m_components.end(), [](auto element) { element->OnAwake(); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [](auto & element) { element.second.OnAwake(); });
+	std::for_each(m_behaviours.begin(), m_behaviours.end(), [](auto& element) { element.second.OnAwake(); });
 }
 
 void AmberCore::ECS::Actor::OnStart()
 {
 	m_started = true;
 	std::for_each(m_components.begin(), m_components.end(), [](auto element) { element->OnStart(); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [](auto & element) { element.second.OnStart(); });
+	std::for_each(m_behaviours.begin(), m_behaviours.end(), [](auto& element) { element.second.OnStart(); });
 }
 
 void AmberCore::ECS::Actor::OnEnable()
 {
 	std::for_each(m_components.begin(), m_components.end(), [](auto element) { element->OnEnable(); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [](auto & element) { element.second.OnEnable(); });
+	std::for_each(m_behaviours.begin(), m_behaviours.end(), [](auto& element) { element.second.OnEnable(); });
 }
 
 void AmberCore::ECS::Actor::OnDisable()
 {
 	std::for_each(m_components.begin(), m_components.end(), [](auto element) { element->OnDisable(); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [](auto & element) { element.second.OnDisable(); });
+	std::for_each(m_behaviours.begin(), m_behaviours.end(), [](auto& element) { element.second.OnDisable(); });
 }
 
 void AmberCore::ECS::Actor::OnDestroy()
 {
 	std::for_each(m_components.begin(), m_components.end(), [](auto element) { element->OnDestroy(); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [](auto & element) { element.second.OnDestroy(); });
+	std::for_each(m_behaviours.begin(), m_behaviours.end(), [](auto& element) { element.second.OnDestroy(); });
 }
 
 void AmberCore::ECS::Actor::OnUpdate(float p_deltaTime)
@@ -352,7 +371,7 @@ void AmberCore::ECS::Actor::OnUpdate(float p_deltaTime)
 	if (IsActive())
 	{
 		std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnUpdate(p_deltaTime); });
-		std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto & element) { element.second.OnUpdate(p_deltaTime); });
+		std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnUpdate(p_deltaTime); });
 	}
 }
 
@@ -361,7 +380,7 @@ void AmberCore::ECS::Actor::OnFixedUpdate(float p_deltaTime)
 	if (IsActive())
 	{
 		std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnFixedUpdate(p_deltaTime); });
-		std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto & element) { element.second.OnFixedUpdate(p_deltaTime); });
+		std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnFixedUpdate(p_deltaTime); });
 	}
 }
 
@@ -370,44 +389,44 @@ void AmberCore::ECS::Actor::OnLateUpdate(float p_deltaTime)
 	if (IsActive())
 	{
 		std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnLateUpdate(p_deltaTime); });
-		std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto & element) { element.second.OnLateUpdate(p_deltaTime); });
+		std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnLateUpdate(p_deltaTime); });
 	}
 }
 
 void AmberCore::ECS::Actor::OnCollisionEnter(Components::CPhysicalObject& p_otherObject)
 {
 	std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnCollisionEnter(p_otherObject); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto & element) { element.second.OnCollisionEnter(p_otherObject); });
+	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnCollisionEnter(p_otherObject); });
 }
 
 void AmberCore::ECS::Actor::OnCollisionStay(Components::CPhysicalObject& p_otherObject)
 {
 	std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnCollisionStay(p_otherObject); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto & element) { element.second.OnCollisionStay(p_otherObject); });
+	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnCollisionStay(p_otherObject); });
 }
 
 void AmberCore::ECS::Actor::OnCollisionExit(Components::CPhysicalObject& p_otherObject)
 {
 	std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnCollisionExit(p_otherObject); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto & element) { element.second.OnCollisionExit(p_otherObject); });
+	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnCollisionExit(p_otherObject); });
 }
 
 void AmberCore::ECS::Actor::OnTriggerEnter(Components::CPhysicalObject& p_otherObject)
 {
 	std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnTriggerEnter(p_otherObject); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto & element) { element.second.OnTriggerEnter(p_otherObject); });
+	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnTriggerEnter(p_otherObject); });
 }
 
 void AmberCore::ECS::Actor::OnTriggerStay(Components::CPhysicalObject& p_otherObject)
 {
 	std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnTriggerStay(p_otherObject); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto & element) { element.second.OnTriggerStay(p_otherObject); });
+	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnTriggerStay(p_otherObject); });
 }
 
 void AmberCore::ECS::Actor::OnTriggerExit(Components::CPhysicalObject& p_otherObject)
 {
 	std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnTriggerExit(p_otherObject); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto & element) { element.second.OnTriggerExit(p_otherObject); });
+	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnTriggerExit(p_otherObject); });
 }
 
 std::vector<AmberCore::ECS::Actor*>& AmberCore::ECS::Actor::GetChildren()
@@ -429,20 +448,17 @@ void AmberCore::ECS::Actor::OnSerialize(tinyxml2::XMLDocument& p_doc, tinyxml2::
 	tinyxml2::XMLNode* componentsNode = p_doc.NewElement("components");
 	actorNode->InsertEndChild(componentsNode);
 
-	for (auto& component : m_components)
+	for (std::shared_ptr<Components::AComponent>& component : m_components)
 	{
-		/* Current component root */
 		tinyxml2::XMLNode* componentNode = p_doc.NewElement("component");
 		componentsNode->InsertEndChild(componentNode);
 
-		/* Component type */
 		Helpers::Serializer::SerializeString(p_doc, componentNode, "type", typeid(*component).name());
 
-		/* Data node (Will be passed to the component) */
+		// The data node is passed to the component, which serializes itself into it.
 		tinyxml2::XMLElement* data = p_doc.NewElement("data");
 		componentNode->InsertEndChild(data);
 
-		/* Data serialization of the component */
 		component->OnSerialize(p_doc, data);
 	}
 
@@ -480,26 +496,74 @@ void AmberCore::ECS::Actor::OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2
 			while (currentComponent)
 			{
 				std::string componentType = currentComponent->FirstChildElement("type")->GetText();
-				ECS::Components::AComponent* component = nullptr;
+				Components::AComponent* component = nullptr;
 
-				// TODO: Use component name instead of typeid (unsafe)
-				if (componentType == typeid(Components::CTransform).name())			component = &transform;
-				else if (componentType == typeid(Components::CPhysicalBox).name())			component = &AddComponent<Components::CPhysicalBox>();
-				else if (componentType == typeid(Components::CModelRenderer).name())			component = &AddComponent<ECS::Components::CModelRenderer>();
-				else if (componentType == typeid(Components::CPhysicalSphere).name())		component = &AddComponent<Components::CPhysicalSphere>();
-				else if (componentType == typeid(Components::CPhysicalCapsule).name())		component = &AddComponent<Components::CPhysicalCapsule>();
-				else if (componentType == typeid(Components::CMaterialRenderer).name())		component = &AddComponent<ECS::Components::CMaterialRenderer>();
-				else if (componentType == typeid(Components::CPointLight).name())			component = &AddComponent<ECS::Components::CPointLight>();
-				else if (componentType == typeid(Components::CDirectionalLight).name())		component = &AddComponent<ECS::Components::CDirectionalLight>();
-				else if (componentType == typeid(Components::CAmbientBoxLight).name())		component = &AddComponent<ECS::Components::CAmbientBoxLight>();
-				else if (componentType == typeid(Components::CCamera).name())				component = &AddComponent<Components::CCamera>();
-				else if (componentType == typeid(Components::CAmbientSphereLight).name())	component = &AddComponent<Components::CAmbientSphereLight>();
-				else if (componentType == typeid(Components::CSpotLight).name())	component = &AddComponent<Components::CSpotLight>();
-				else if (componentType == typeid(Components::CAudioSource).name())	component = &AddComponent<Components::CAudioSource>();
-				else if (componentType == typeid(Components::CAudioListener).name())	component = &AddComponent<Components::CAudioListener>();
-				else if (componentType == typeid(Components::CCharacterController).name())	component = &AddComponent<Components::CCharacterController>();
+				// TODO: Use the component name instead of typeid, which is unsafe.
+				if (componentType == typeid(Components::CTransform).name())
+				{
+					component = &transform;
+				}
+				else if (componentType == typeid(Components::CPhysicalBox).name())
+				{
+					component = &AddComponent<Components::CPhysicalBox>();
+				}
+				else if (componentType == typeid(Components::CModelRenderer).name())
+				{
+					component = &AddComponent<Components::CModelRenderer>();
+				}
+				else if (componentType == typeid(Components::CPhysicalSphere).name())
+				{
+					component = &AddComponent<Components::CPhysicalSphere>();
+				}
+				else if (componentType == typeid(Components::CPhysicalCapsule).name())
+				{
+					component = &AddComponent<Components::CPhysicalCapsule>();
+				}
+				else if (componentType == typeid(Components::CMaterialRenderer).name())
+				{
+					component = &AddComponent<Components::CMaterialRenderer>();
+				}
+				else if (componentType == typeid(Components::CPointLight).name())
+				{
+					component = &AddComponent<Components::CPointLight>();
+				}
+				else if (componentType == typeid(Components::CDirectionalLight).name())
+				{
+					component = &AddComponent<Components::CDirectionalLight>();
+				}
+				else if (componentType == typeid(Components::CAmbientBoxLight).name())
+				{
+					component = &AddComponent<Components::CAmbientBoxLight>();
+				}
+				else if (componentType == typeid(Components::CCamera).name())
+				{
+					component = &AddComponent<Components::CCamera>();
+				}
+				else if (componentType == typeid(Components::CAmbientSphereLight).name())
+				{
+					component = &AddComponent<Components::CAmbientSphereLight>();
+				}
+				else if (componentType == typeid(Components::CSpotLight).name())
+				{
+					component = &AddComponent<Components::CSpotLight>();
+				}
+				else if (componentType == typeid(Components::CAudioSource).name())
+				{
+					component = &AddComponent<Components::CAudioSource>();
+				}
+				else if (componentType == typeid(Components::CAudioListener).name())
+				{
+					component = &AddComponent<Components::CAudioListener>();
+				}
+				else if (componentType == typeid(Components::CCharacterController).name())
+				{
+					component = &AddComponent<Components::CCharacterController>();
+				}
+
 				if (component)
+				{
 					component->OnDeserialize(p_doc, currentComponent->FirstChildElement("data"));
+				}
 
 				currentComponent = currentComponent->NextSiblingElement("component");
 			}
@@ -517,7 +581,7 @@ void AmberCore::ECS::Actor::OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2
 			{
 				std::string behaviourType = currentBehaviour->FirstChildElement("type")->GetText();
 
-				auto& behaviour = AddBehaviour(behaviourType);
+				Components::Behaviour& behaviour = AddBehaviour(behaviourType);
 				behaviour.OnDeserialize(p_doc, currentBehaviour->FirstChildElement("data"));
 
 				currentBehaviour = currentBehaviour->NextSiblingElement("behaviour");

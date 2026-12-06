@@ -3,11 +3,11 @@
 #include "AmberCore/ECS/Components/CAmbientBoxLight.h"
 
 #include "AmberCore/ECS/Actor.h"
+#include "AmberCore/Helpers/GUIDrawer.h"
 #include "AmberCore/Helpers/Serializer.h"
 
-#include "AmberCore/Helpers/GUIDrawer.h"
-
-AmberCore::ECS::Components::CAmbientBoxLight::CAmbientBoxLight(Actor& p_owner) : CLight(p_owner, AmberRendering::Settings::ELightType::AMBIENT_BOX)
+AmberCore::ECS::Components::CAmbientBoxLight::CAmbientBoxLight(Actor& p_owner) :
+CLight(p_owner, AmberRendering::Settings::ELightType::AMBIENT_BOX)
 {
 	m_data.Type = static_cast<float>(AmberRendering::Settings::ELightType::AMBIENT_BOX);
 
@@ -34,16 +34,14 @@ void AmberCore::ECS::Components::CAmbientBoxLight::SetSize(const glm::vec3& p_si
 	m_data.Quadratic = p_size.z;
 }
 
-void AmberCore::ECS::Components::CAmbientBoxLight::OnSerialize(tinyxml2::XMLDocument& p_doc,
-	tinyxml2::XMLNode* p_node)
+void AmberCore::ECS::Components::CAmbientBoxLight::OnSerialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
 	CLight::OnSerialize(p_doc, p_node);
 
 	Helpers::Serializer::SerializeVec3(p_doc, p_node, "size", { m_data.Constant, m_data.Linear, m_data.Quadratic });
 }
 
-void AmberCore::ECS::Components::CAmbientBoxLight::OnDeserialize(tinyxml2::XMLDocument& p_doc,
-	tinyxml2::XMLNode* p_node)
+void AmberCore::ECS::Components::CAmbientBoxLight::OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
 	CLight::OnDeserialize(p_doc, p_node);
 
@@ -51,15 +49,13 @@ void AmberCore::ECS::Components::CAmbientBoxLight::OnDeserialize(tinyxml2::XMLDo
 	m_data.Constant = size.x;
 	m_data.Linear = size.y;
 	m_data.Quadratic = size.z;
-
-	Helpers::Serializer::SerializeVec3(p_doc, p_node, "size", { m_data.Constant, m_data.Linear, m_data.Quadratic });
 }
 
 void AmberCore::ECS::Components::CAmbientBoxLight::OnInspector(AmberUI::WidgetContainer& p_root)
 {
 	CLight::OnInspector(p_root);
 
-	auto sizeGatherer = [this]() ->  glm::vec3 { return { m_data.Constant, m_data.Linear, m_data.Quadratic }; };
+	auto sizeGatherer = [this]() -> glm::vec3 { return { m_data.Constant, m_data.Linear, m_data.Quadratic }; };
 	auto sizeProvider = [this](const glm::vec3& p_data) { m_data.Constant = p_data.x; m_data.Linear = p_data.y; m_data.Quadratic = p_data.z; };
 
 	AmberCore::Helpers::GUIDrawer::DrawVec3(p_root, "Size", sizeGatherer, sizeProvider, 0.1f, 0.0f);

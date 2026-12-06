@@ -5,15 +5,19 @@
 namespace AmberCore::ResourceManagement
 {
 	template <typename T>
-	inline T* AResourceManager<T>::LoadResource(const std::string& p_path, bool isRealPathRequired)
+	inline T* AResourceManager<T>::LoadResource(const std::string& p_path, bool p_isRealPathRequired)
 	{
-		if (auto resource = GetResource(p_path, false); resource)
+		if (T* resource = GetResource(p_path, false); resource)
+		{
 			return resource;
+		}
 		else
 		{
-			auto newResource = CreateResource(p_path, isRealPathRequired);
+			T* newResource = CreateResource(p_path, p_isRealPathRequired);
 			if (newResource)
+			{
 				return RegisterResource(p_path, newResource);
+			}
 
 			return nullptr;
 		}
@@ -22,7 +26,7 @@ namespace AmberCore::ResourceManagement
 	template <typename T>
 	inline void AResourceManager<T>::UnloadResource(const std::string& p_path)
 	{
-		if (auto resource = GetResource(p_path, false); resource)
+		if (T* resource = GetResource(p_path, false); resource)
 		{
 			DestroyResource(resource);
 			UnregisterResource(p_path);
@@ -46,7 +50,7 @@ namespace AmberCore::ResourceManagement
 	template <typename T>
 	inline void AResourceManager<T>::ReloadResource(const std::string& p_path)
 	{
-		if (auto resource = GetResource(p_path, false); resource)
+		if (T* resource = GetResource(p_path, false); resource)
 		{
 			ReloadResource(resource, p_path);
 		}
@@ -61,8 +65,10 @@ namespace AmberCore::ResourceManagement
 	template <typename T>
 	inline void AResourceManager<T>::UnloadResources()
 	{
-		for (auto&[key, value] : m_resources)
+		for (auto& [key, value] : m_resources)
+		{
 			DestroyResource(value);
+		}
 
 		m_resources.clear();
 	}
@@ -70,8 +76,10 @@ namespace AmberCore::ResourceManagement
 	template <typename T>
 	inline T* AResourceManager<T>::RegisterResource(const std::string& p_path, T* p_instance)
 	{
-		if (auto resource = GetResource(p_path, false); resource)
+		if (T* resource = GetResource(p_path, false); resource)
+		{
 			DestroyResource(resource);
+		}
 
 		m_resources[p_path] = p_instance;
 
@@ -110,7 +118,7 @@ namespace AmberCore::ResourceManagement
 	inline void AResourceManager<T>::ProvideAssetPaths(const std::string& p_projectAssetsPath, const std::string& p_engineAssetsPath)
 	{
 		PROJECT_ASSETS_PATH = p_projectAssetsPath;
-		ENGINE_ASSETS_PATH  = p_engineAssetsPath;
+		ENGINE_ASSETS_PATH = p_engineAssetsPath;
 	}
 
 	template <typename T>

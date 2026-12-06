@@ -1,8 +1,9 @@
 #pragma once
 
+#include "tinyxml2.h"
+
 #include "AmberCore/API/ISerializable.h"
 #include "AmberCore/ECS/Components/CCamera.h"
-#include "tinyxml2.h"
 
 namespace AmberCore::ECS
 {
@@ -23,6 +24,7 @@ namespace AmberCore::SceneSystem
 	{
 	public:
 		static AmberTools::Eventing::Event<bool> DirtyEvent;
+
 	public:
 		struct FastAccessComponents
 		{
@@ -50,8 +52,8 @@ namespace AmberCore::SceneSystem
 		std::vector<std::reference_wrapper<ECS::Actor>> FindActorsByTag(const std::string& p_tag);
 		void CollectGarbage();
 		void SetDirty(bool p_isDirty);
-		void OnComponentAdded(ECS::Components::AComponent& p_compononent);
-		void OnComponentRemoved(ECS::Components::AComponent& p_compononent);
+		void OnComponentAdded(ECS::Components::AComponent& p_component);
+		void OnComponentRemoved(ECS::Components::AComponent& p_component);
 
 		std::vector<ECS::Actor*>& GetActors();
 
@@ -64,7 +66,7 @@ namespace AmberCore::SceneSystem
 		int64_t m_availableID = 1;
 		std::vector<ECS::Actor*> m_actors;
 		FastAccessComponents m_fastAccessComponents;
-		bool m_isDirty;
+		bool m_isDirty = false;
 		bool m_isPlaying = false;
 	};
 }

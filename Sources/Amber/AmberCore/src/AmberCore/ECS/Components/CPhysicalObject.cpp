@@ -1,22 +1,23 @@
 #include "Amberpch.h"
 
 #include "AmberCore/ECS/Components/CPhysicalObject.h"
-#include "AmberCore/ECS/Actor.h"
-#include "AmberCore/Helpers/Serializer.h"
 
+#include "AmberCore/ECS/Actor.h"
 #include "AmberCore/Helpers/GUIDrawer.h"
+#include "AmberCore/Helpers/Serializer.h"
 #include "AmberUI/Widgets/ComboBox.h"
 
-AmberCore::ECS::Components::CPhysicalObject::CPhysicalObject(AmberCore::ECS::Actor & p_owner) : AComponent(p_owner)
+AmberCore::ECS::Components::CPhysicalObject::CPhysicalObject(AmberCore::ECS::Actor& p_owner) :
+AComponent(p_owner)
 {
 }
 
-void AmberCore::ECS::Components::CPhysicalObject::AddForce(const glm::vec3 & p_force)
+void AmberCore::ECS::Components::CPhysicalObject::AddForce(const glm::vec3& p_force)
 {
 	m_physicalObject->AddForce(p_force);
 }
 
-void AmberCore::ECS::Components::CPhysicalObject::AddImpulse(const glm::vec3 & p_impulse)
+void AmberCore::ECS::Components::CPhysicalObject::AddImpulse(const glm::vec3& p_impulse)
 {
 	m_physicalObject->AddImpulse(p_impulse);
 }
@@ -101,22 +102,22 @@ void AmberCore::ECS::Components::CPhysicalObject::SetFriction(float p_friction)
 	m_physicalObject->SetFriction(p_friction);
 }
 
-void AmberCore::ECS::Components::CPhysicalObject::SetLinearVelocity(const glm::vec3 & p_linearVelocity)
+void AmberCore::ECS::Components::CPhysicalObject::SetLinearVelocity(const glm::vec3& p_linearVelocity)
 {
 	m_physicalObject->SetLinearVelocity(p_linearVelocity);
 }
 
-void AmberCore::ECS::Components::CPhysicalObject::SetAngularVelocity(const glm::vec3 & p_angularVelocity)
+void AmberCore::ECS::Components::CPhysicalObject::SetAngularVelocity(const glm::vec3& p_angularVelocity)
 {
 	m_physicalObject->SetAngularVelocity(p_angularVelocity);
 }
 
-void AmberCore::ECS::Components::CPhysicalObject::SetLinearFactor(const glm::vec3 & p_linearFactor)
+void AmberCore::ECS::Components::CPhysicalObject::SetLinearFactor(const glm::vec3& p_linearFactor)
 {
 	m_physicalObject->SetLinearFactor(p_linearFactor);
 }
 
-void AmberCore::ECS::Components::CPhysicalObject::SetAngularFactor(const glm::vec3 & p_angularFactor)
+void AmberCore::ECS::Components::CPhysicalObject::SetAngularFactor(const glm::vec3& p_angularFactor)
 {
 	m_physicalObject->SetAngularFactor(p_angularFactor);
 }
@@ -136,7 +137,7 @@ void AmberCore::ECS::Components::CPhysicalObject::SetActivationState(AmberPhysic
 	m_physicalObject->SetActivationState(p_state);
 }
 
-void AmberCore::ECS::Components::CPhysicalObject::OnSerialize(tinyxml2::XMLDocument & p_doc, tinyxml2::XMLNode * p_node)
+void AmberCore::ECS::Components::CPhysicalObject::OnSerialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
 	Helpers::Serializer::SerializeBoolean(p_doc, p_node, "is_trigger", IsTrigger());
 	Helpers::Serializer::SerializeBoolean(p_doc, p_node, "is_kinematic", IsKinematic());
@@ -148,7 +149,7 @@ void AmberCore::ECS::Components::CPhysicalObject::OnSerialize(tinyxml2::XMLDocum
 	Helpers::Serializer::SerializeInt(p_doc, p_node, "collision_mode", static_cast<int>(GetCollisionDetectionMode()));
 }
 
-void AmberCore::ECS::Components::CPhysicalObject::OnDeserialize(tinyxml2::XMLDocument & p_doc, tinyxml2::XMLNode * p_node)
+void AmberCore::ECS::Components::CPhysicalObject::OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
 	SetTrigger(Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "is_trigger"));
 	SetKinematic(Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "is_kinematic"));
@@ -160,7 +161,7 @@ void AmberCore::ECS::Components::CPhysicalObject::OnDeserialize(tinyxml2::XMLDoc
 	SetCollisionDetectionMode(static_cast<AmberPhysics::Entities::PhysicalObject::ECollisionDetectionMode>(Helpers::Serializer::DeserializeInt(p_doc, p_node, "collision_mode")));
 }
 
-void AmberCore::ECS::Components::CPhysicalObject::OnInspector(AmberUI::WidgetContainer & p_root)
+void AmberCore::ECS::Components::CPhysicalObject::OnInspector(AmberUI::WidgetContainer& p_root)
 {
 	AmberCore::Helpers::GUIDrawer::DrawBoolean(p_root, "Trigger", std::bind(&CPhysicalObject::IsTrigger, this), std::bind(&CPhysicalObject::SetTrigger, this, std::placeholders::_1));
 	AmberCore::Helpers::GUIDrawer::DrawBoolean(p_root, "Kinematic", std::bind(&CPhysicalObject::IsKinematic, this), std::bind(&CPhysicalObject::SetKinematic, this, std::placeholders::_1));
@@ -187,47 +188,45 @@ void AmberCore::ECS::Components::CPhysicalObject::Init()
 
 void AmberCore::ECS::Components::CPhysicalObject::BindListener()
 {
-	/* Collision Events */
-	m_physicalObject->CollisionStartEvent += [this](AmberPhysics::Entities::PhysicalObject& otherPhysicalObject)
+	m_physicalObject->CollisionStartEvent += [this](AmberPhysics::Entities::PhysicalObject& p_otherPhysicalObject)
 	{
-		auto& otherObject = otherPhysicalObject.GetUserData<std::reference_wrapper<CPhysicalObject>>().get();
+		CPhysicalObject& otherObject = p_otherPhysicalObject.GetUserData<std::reference_wrapper<CPhysicalObject>>().get();
 
 		CollisionEnterEvent.Invoke(otherObject);
 		Owner.OnCollisionEnter(otherObject);
 	};
-	m_physicalObject->CollisionStayEvent += [this](AmberPhysics::Entities::PhysicalObject& otherPhysicalObject)
+	m_physicalObject->CollisionStayEvent += [this](AmberPhysics::Entities::PhysicalObject& p_otherPhysicalObject)
 	{
-		auto& otherObject = otherPhysicalObject.GetUserData<std::reference_wrapper<CPhysicalObject>>().get();
+		CPhysicalObject& otherObject = p_otherPhysicalObject.GetUserData<std::reference_wrapper<CPhysicalObject>>().get();
 
 		CollisionStayEvent.Invoke(otherObject);
 		Owner.OnCollisionStay(otherObject);
 	};
-	m_physicalObject->CollisionStopEvent += [this](AmberPhysics::Entities::PhysicalObject& otherPhysicalObject)
+	m_physicalObject->CollisionStopEvent += [this](AmberPhysics::Entities::PhysicalObject& p_otherPhysicalObject)
 	{
-		auto& otherObject = otherPhysicalObject.GetUserData<std::reference_wrapper<CPhysicalObject>>().get();
+		CPhysicalObject& otherObject = p_otherPhysicalObject.GetUserData<std::reference_wrapper<CPhysicalObject>>().get();
 
 		CollisionExitEvent.Invoke(otherObject);
 		Owner.OnCollisionExit(otherObject);
 	};
 
-	/* Trigger Events */
-	m_physicalObject->TriggerStartEvent += [this](AmberPhysics::Entities::PhysicalObject& otherPhysicalObject)
+	m_physicalObject->TriggerStartEvent += [this](AmberPhysics::Entities::PhysicalObject& p_otherPhysicalObject)
 	{
-		auto& otherObject = otherPhysicalObject.GetUserData<std::reference_wrapper<CPhysicalObject>>().get();
+		CPhysicalObject& otherObject = p_otherPhysicalObject.GetUserData<std::reference_wrapper<CPhysicalObject>>().get();
 
 		TriggerEnterEvent.Invoke(otherObject);
 		Owner.OnTriggerEnter(otherObject);
 	};
-	m_physicalObject->TriggerStayEvent += [this](AmberPhysics::Entities::PhysicalObject& otherPhysicalObject)
+	m_physicalObject->TriggerStayEvent += [this](AmberPhysics::Entities::PhysicalObject& p_otherPhysicalObject)
 	{
-		auto& otherObject = otherPhysicalObject.GetUserData<std::reference_wrapper<CPhysicalObject>>().get();
+		CPhysicalObject& otherObject = p_otherPhysicalObject.GetUserData<std::reference_wrapper<CPhysicalObject>>().get();
 
 		TriggerStayEvent.Invoke(otherObject);
 		Owner.OnTriggerStay(otherObject);
 	};
-	m_physicalObject->TriggerStopEvent += [this](AmberPhysics::Entities::PhysicalObject& otherPhysicalObject)
+	m_physicalObject->TriggerStopEvent += [this](AmberPhysics::Entities::PhysicalObject& p_otherPhysicalObject)
 	{
-		auto& otherObject = otherPhysicalObject.GetUserData<std::reference_wrapper<CPhysicalObject>>().get();
+		CPhysicalObject& otherObject = p_otherPhysicalObject.GetUserData<std::reference_wrapper<CPhysicalObject>>().get();
 
 		TriggerExitEvent.Invoke(otherObject);
 		Owner.OnTriggerExit(otherObject);

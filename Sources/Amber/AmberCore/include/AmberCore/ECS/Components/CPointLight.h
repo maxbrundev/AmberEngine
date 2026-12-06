@@ -1,6 +1,5 @@
 #pragma once
 
-
 #include "AmberCore/ECS/Components/CLight.h"
 
 namespace AmberCore::ECS

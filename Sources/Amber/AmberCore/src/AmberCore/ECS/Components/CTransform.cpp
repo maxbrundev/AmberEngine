@@ -2,11 +2,11 @@
 
 #include "AmberCore/ECS/Components/CTransform.h"
 
+#include "AmberCore/Helpers/GUIDrawer.h"
 #include "AmberCore/Helpers/Serializer.h"
 
-#include "AmberCore/Helpers/GUIDrawer.h"
-
-AmberCore::ECS::Components::CTransform::CTransform(Actor& p_owner, glm::vec3 p_localPosition, glm::vec3 p_localRotation, glm::vec3 p_localScale) : AComponent(p_owner)
+AmberCore::ECS::Components::CTransform::CTransform(Actor& p_owner, glm::vec3 p_localPosition, glm::vec3 p_localRotation, glm::vec3 p_localScale) :
+AComponent(p_owner)
 {
 	m_transform.GenerateMatricesLocal(p_localPosition, p_localRotation, p_localScale);
 }
@@ -58,7 +58,7 @@ void AmberCore::ECS::Components::CTransform::SetWorldRotationEuler(glm::vec3 p_n
 
 void AmberCore::ECS::Components::CTransform::SetWorldRotation(glm::quat p_newRotation)
 {
-	m_transform.SetLocalRotation(p_newRotation);
+	m_transform.SetWorldRotation(p_newRotation);
 }
 
 void AmberCore::ECS::Components::CTransform::SetWorldScale(glm::vec3 p_newScale)

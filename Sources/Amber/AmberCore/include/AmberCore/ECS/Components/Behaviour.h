@@ -2,9 +2,8 @@
 
 #include <sol.hpp>
 
-#include "AmberTools/Eventing/Event.h"
-
 #include "AmberCore/ECS/Components/AComponent.h"
+#include "AmberTools/Eventing/Event.h"
 
 namespace AmberCore::ECS
 {

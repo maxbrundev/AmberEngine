@@ -1,13 +1,10 @@
 #pragma once
 
-
-#include "AmberTools/Eventing/Event.h"
-
+#include "AmberCore/API/ISerializable.h"
 #include "AmberCore/ECS/Components/AComponent.h"
 #include "AmberCore/ECS/Components/Behaviour.h"
 #include "AmberCore/ECS/Components/CTransform.h"
-#include "AmberCore/API/ISerializable.h"
-
+#include "AmberTools/Eventing/Event.h"
 
 namespace AmberCore::ECS
 {
@@ -26,7 +23,7 @@ namespace AmberCore::ECS
 		AmberTools::Eventing::Event<Components::Behaviour&> BehaviourRemovedEvent;
 
 	public:
-		Actor(int64_t p_actorID, const std::string & p_name, const std::string & p_tag);
+		Actor(int64_t p_actorID, const std::string& p_name, const std::string& p_tag);
 		virtual ~Actor() override;
 
 		template<typename T, typename ...Args>
@@ -104,7 +101,7 @@ namespace AmberCore::ECS
 		void SetName(std::string p_name);
 		void SetTag(const std::string& p_tag);
 		void SetID(int64_t p_id);
-	
+
 		void SetParent(Actor& p_parent);
 		void RemoveParent();
 		bool HasParent() const;
@@ -160,10 +157,10 @@ namespace AmberCore::ECS
 		bool m_active = true;
 		bool m_wasActive = false;
 		Actor* m_parent = nullptr;
-		bool	m_sleeping = true;
-		bool	m_awaked = false;
-		bool	m_started = false;
-		int64_t	m_parentID = 0;
+		bool m_sleeping = true;
+		bool m_awaked = false;
+		bool m_started = false;
+		int64_t m_parentID = 0;
 		std::vector<Actor*> m_children;
 		std::vector<std::shared_ptr<Components::AComponent>> m_components;
 		std::unordered_map<std::string, Components::Behaviour> m_behaviours;

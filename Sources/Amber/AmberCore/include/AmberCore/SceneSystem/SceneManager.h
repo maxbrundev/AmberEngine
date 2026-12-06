@@ -1,9 +1,8 @@
 #pragma once
 
+#include "tinyxml2.h"
 
 #include "AmberTools/Eventing/Event.h"
-
-#include "tinyxml2.h"
 
 namespace AmberCore::SceneSystem
 {
@@ -20,6 +19,7 @@ namespace AmberCore::SceneSystem
 		void LoadAndPlayDelayed(const std::string& p_path, bool p_isAbsolute = false);
 		void LoadEmptyScene();
 		void LoadEmptyLightedScene();
+		static void CreateDefaultActors(Scene& p_scene);
 		bool LoadScene(const std::string& p_path, bool p_isAbsolute = false);
 		bool LoadSceneFromMemory(tinyxml2::XMLDocument& p_xmlDocument);
 

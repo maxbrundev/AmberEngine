@@ -1,8 +1,6 @@
 #pragma once
 
-
 #include "AmberCore/ECS/Components/AComponent.h"
-
 #include "AmberPhysics/Entities/PhysicalObject.h"
 
 namespace AmberCore::ECS { class Actor; }
@@ -26,13 +24,13 @@ namespace AmberCore::ECS::Components
 
 		float GetBounciness() const;
 
-		float GetFriction()	const;
+		float GetFriction() const;
 
 		glm::vec3 GetLinearVelocity() const;
 
 		glm::vec3 GetAngularVelocity() const;
 
-		glm::vec3 GetLinearFactor()	const;
+		glm::vec3 GetLinearFactor() const;
 
 		glm::vec3 GetAngularFactor() const;
 
