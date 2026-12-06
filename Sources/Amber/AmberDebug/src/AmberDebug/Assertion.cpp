@@ -1,8 +1,8 @@
 #include "Amberpch.h"
 
-#include <assert.h>
-
 #include "AmberDebug/Assertion.h"
+
+#include <assert.h>
 
 void AmberDebug::Assertion::Assert(bool p_condition, const std::string& p_message)
 {

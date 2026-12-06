@@ -1,6 +1,6 @@
 #include "Amberpch.h"
 
-#define _CRT_SECURE_NO_WARNINGS // Enable getenv
+#define _CRT_SECURE_NO_WARNINGS // Enables getenv.
 
 #include "AmberDebug/FileHandler.h"
 
@@ -20,12 +20,18 @@ std::ofstream AmberDebug::FileHandler::OUTPUT_FILE;
 void AmberDebug::FileHandler::Log(const LogData& p_logData)
 {
 	if (!OUTPUT_FILE.is_open())
+	{
 		OUTPUT_FILE.open(LOG_FILE_PATH, std::ios_base::app);
+	}
 
 	if (OUTPUT_FILE.is_open())
+	{
 		OUTPUT_FILE << GetLogHeader(p_logData.logLevel) << p_logData.date << " " << p_logData.message << std::endl;
+	}
 	else
+	{
 		std::cout << "Unable to create log file" << std::endl;
+	}
 }
 
 std::string& AmberDebug::FileHandler::GetLogFilePath()
@@ -35,16 +41,12 @@ std::string& AmberDebug::FileHandler::GetLogFilePath()
 
 void AmberDebug::FileHandler::SetLogFilePath(const std::string& p_path)
 {
-	int index = static_cast<int>(p_path.size() - 1);
+	const size_t separatorIndex = p_path.find_last_of('/');
+	const size_t fileNameIndex = separatorIndex == std::string::npos ? 0 : separatorIndex + 1;
 
-	while (p_path[index] != '/')
-	{
-		index--;
-	}
+	std::string fileName = p_path.substr(fileNameIndex);
 
-	std::string fileName = p_path.substr(index + 1, p_path.size() - 1);
-
-	LOG_FILE_PATH = p_path.substr(0, index + 1) + APP_LAUNCH_DATE + fileName;
+	LOG_FILE_PATH = p_path.substr(0, fileNameIndex) + APP_LAUNCH_DATE + fileName;
 }
 
 std::string AmberDebug::FileHandler::GetLogHeader(ELogLevel p_logLevel)

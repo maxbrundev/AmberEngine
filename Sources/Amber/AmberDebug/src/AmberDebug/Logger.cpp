@@ -1,6 +1,7 @@
 #include "Amberpch.h"
 
 #include "AmberDebug/Logger.h"
+
 #include "AmberTools/Time/Date.h"
 
 AmberTools::Eventing::Event<const AmberDebug::LogData&> AmberDebug::Logger::LogEvent;
@@ -23,8 +24,8 @@ void AmberDebug::Logger::Log(const std::string& p_message, ELogLevel p_logLevel,
 	case ELogMode::DEFAULT:
 	case ELogMode::CONSOLE: LogToHandlerMap<ConsoleHandler>(CONSOLE_HANDLER_MAP, logData, p_handlerID); break;
 
-	case ELogMode::FILE: LogToHandlerMap<FileHandler>(FILE_HANDLER_MAP, logData, p_handlerID);		break;
-	case ELogMode::HISTORY: LogToHandlerMap<HistoryHandler>(HISTORY_HANDLER_MAP, logData, p_handlerID);	break;
+	case ELogMode::FILE: LogToHandlerMap<FileHandler>(FILE_HANDLER_MAP, logData, p_handlerID); break;
+	case ELogMode::HISTORY: LogToHandlerMap<HistoryHandler>(HISTORY_HANDLER_MAP, logData, p_handlerID); break;
 
 	case ELogMode::ALL:
 		LogToHandlerMap<ConsoleHandler>(CONSOLE_HANDLER_MAP, logData, p_handlerID);
@@ -38,19 +39,19 @@ void AmberDebug::Logger::Log(const std::string& p_message, ELogLevel p_logLevel,
 
 AmberDebug::ConsoleHandler& AmberDebug::Logger::CreateConsoleHandler(std::string p_id)
 {
-	CONSOLE_HANDLER_MAP.emplace(p_id, AmberDebug::ConsoleHandler());
+	CONSOLE_HANDLER_MAP.emplace(p_id, ConsoleHandler());
 	return CONSOLE_HANDLER_MAP[p_id];
 }
 
 AmberDebug::FileHandler& AmberDebug::Logger::CreateFileHandler(std::string p_id)
 {
-	FILE_HANDLER_MAP.emplace(p_id, AmberDebug::FileHandler());
+	FILE_HANDLER_MAP.emplace(p_id, FileHandler());
 	return FILE_HANDLER_MAP[p_id];
 }
 
 AmberDebug::HistoryHandler& AmberDebug::Logger::CreateHistoryHandler(std::string p_id)
 {
-	HISTORY_HANDLER_MAP.emplace(p_id, AmberDebug::HistoryHandler());
+	HISTORY_HANDLER_MAP.emplace(p_id, HistoryHandler());
 	return HISTORY_HANDLER_MAP[p_id];
 }
 

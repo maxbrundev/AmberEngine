@@ -6,7 +6,7 @@
 
 namespace AmberDebug
 {
-	class FileHandler final : public AmberDebug::ILogHandler
+	class FileHandler final : public ILogHandler
 	{
 		friend class Logger;
 

@@ -12,61 +12,62 @@
 
 namespace AmberDebug
 {
-	inline std::ostream& blue(std::ostream& s)
+	inline std::ostream& blue(std::ostream& p_stream)
 	{
 		HANDLE hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(hStdout,
 			FOREGROUND_BLUE | FOREGROUND_GREEN |
 			FOREGROUND_INTENSITY);
-		return s;
+		return p_stream;
 	}
 
-	inline std::ostream& red(std::ostream& s)
+	inline std::ostream& red(std::ostream& p_stream)
 	{
 		HANDLE hStdout = GetStdHandle(STD_ERROR_HANDLE);
 		SetConsoleTextAttribute(hStdout,
 			FOREGROUND_RED | FOREGROUND_INTENSITY);
-		return s;
+		return p_stream;
 	}
 
-	inline std::ostream& green(std::ostream& s)
+	inline std::ostream& green(std::ostream& p_stream)
 	{
 		HANDLE hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(hStdout,
 			FOREGROUND_GREEN | FOREGROUND_INTENSITY);
-		return s;
+		return p_stream;
 	}
 
-	inline std::ostream& yellow(std::ostream& s)
+	inline std::ostream& yellow(std::ostream& p_stream)
 	{
 		HANDLE hStdout = GetStdHandle(STD_ERROR_HANDLE);
 		SetConsoleTextAttribute(hStdout,
 			FOREGROUND_GREEN | FOREGROUND_RED |
 			FOREGROUND_INTENSITY);
-		return s;
+		return p_stream;
 	}
 
-	inline std::ostream& white(std::ostream& s)
+	inline std::ostream& white(std::ostream& p_stream)
 	{
 		HANDLE hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(hStdout,
 			FOREGROUND_RED | FOREGROUND_GREEN |
 			FOREGROUND_BLUE | FOREGROUND_INTENSITY);
-		return s;
+		return p_stream;
 	}
 
-	inline std::ostream& grey(std::ostream& s)
+	inline std::ostream& grey(std::ostream& p_stream)
 	{
 		HANDLE hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(hStdout,
 			FOREGROUND_RED | FOREGROUND_GREEN |
 			FOREGROUND_BLUE);
-		return s;
+		return p_stream;
 	}
 
 	struct color
 	{
-		color(WORD attribute) : m_color(attribute)
+		color(WORD p_attribute) :
+		m_color(p_attribute)
 		{
 		}
 
@@ -74,10 +75,10 @@ namespace AmberDebug
 	};
 
 	template <class _Elem, class _Traits>
-	std::basic_ostream<_Elem, _Traits>& operator<<(std::basic_ostream<_Elem, _Traits>& i, color& c)
+	std::basic_ostream<_Elem, _Traits>& operator<<(std::basic_ostream<_Elem, _Traits>& p_stream, color& p_color)
 	{
 		HANDLE hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
-		SetConsoleTextAttribute(hStdout, c.m_color);
-		return i;
+		SetConsoleTextAttribute(hStdout, p_color.m_color);
+		return p_stream;
 	}
 }
