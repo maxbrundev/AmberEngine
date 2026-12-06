@@ -13,6 +13,6 @@ namespace AmberTools::Utils
 		Format() = delete;
 
 	public:
-		static std::string ToReadableNumber(const uint64_t number);
+		static std::string ToReadableNumber(const uint64_t p_number);
 	};
 }

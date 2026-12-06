@@ -1,9 +1,10 @@
 #include "Amberpch.h"
 
-#include "AmberTools/Utils/PathParser.h"
 #include "AmberTools/Utils/SystemCalls.h"
 
 #include <Windows.h>
+
+#include "AmberTools/Utils/PathParser.h"
 
 void AmberTools::Utils::SystemCalls::ShowInExplorer(const std::string& p_path)
 {
@@ -12,8 +13,8 @@ void AmberTools::Utils::SystemCalls::ShowInExplorer(const std::string& p_path)
 
 void AmberTools::Utils::SystemCalls::OpenFile(const std::string& p_file, const std::string& p_workingDir)
 {
-	ShellExecuteA(NULL, "open", AmberTools::Utils::PathParser::MakeWindowsStyle(p_file).c_str(), NULL,
-		p_workingDir.empty() ? NULL : AmberTools::Utils::PathParser::MakeWindowsStyle(p_workingDir).c_str(),
+	ShellExecuteA(NULL, "open", PathParser::MakeWindowsStyle(p_file).c_str(), NULL,
+		p_workingDir.empty() ? NULL : PathParser::MakeWindowsStyle(p_workingDir).c_str(),
 		SW_SHOWNORMAL);
 }
 
@@ -24,5 +25,5 @@ void AmberTools::Utils::SystemCalls::EditFile(const std::string& p_file)
 
 void AmberTools::Utils::SystemCalls::OpenURL(const std::string& p_url)
 {
-	ShellExecute(0, 0, p_url.c_str(), 0, 0, SW_SHOW);
+	ShellExecuteA(0, 0, p_url.c_str(), 0, 0, SW_SHOW);
 }

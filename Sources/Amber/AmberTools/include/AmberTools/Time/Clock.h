@@ -2,7 +2,6 @@
 
 #include <chrono>
 
-
 namespace AmberTools::Time
 {
 	class Clock
@@ -17,14 +16,14 @@ namespace AmberTools::Time
 		void Initialize();
 
 	private:
-		bool isInitialized = false;
+		bool m_isInitialized = false;
 
-		std::chrono::steady_clock::time_point currentTime;
-		std::chrono::steady_clock::time_point lastTime;
-		std::chrono::duration<double> elapsedTime;
+		std::chrono::steady_clock::time_point m_currentTime;
+		std::chrono::steady_clock::time_point m_lastTime;
+		std::chrono::duration<double> m_elapsedTime;
 
-		float timeScale = 1.0f;
-		float deltaTime = 0.0f;
-		float timeSinceStart = 0.0f;
+		float m_timeScale = 1.0f;
+		float m_deltaTime = 0.0f;
+		float m_timeSinceStart = 0.0f;
 	};
 }

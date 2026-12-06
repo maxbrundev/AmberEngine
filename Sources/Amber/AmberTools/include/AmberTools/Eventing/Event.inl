@@ -24,6 +24,7 @@ namespace AmberTools::Eventing
 	{
 		return m_callbacks.erase(p_listenerID) != 0;
 	}
+
 	template<class... ArgTypes>
 	bool Event<ArgTypes...>::operator-=(uint64_t p_listenerID)
 	{
@@ -45,7 +46,9 @@ namespace AmberTools::Eventing
 	template<class... ArgTypes>
 	void Event<ArgTypes...>::Invoke(ArgTypes... p_args)
 	{
-		for (auto const& [key, value] : m_callbacks)
+		for (const auto& [key, value] : m_callbacks)
+		{
 			value(p_args...);
+		}
 	}
 }

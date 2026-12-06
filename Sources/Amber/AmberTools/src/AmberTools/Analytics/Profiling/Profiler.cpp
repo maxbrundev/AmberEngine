@@ -5,7 +5,7 @@
 
 bool											AmberTools::Analytics::Profiling::Profiler::__ENABLED;
 std::mutex										AmberTools::Analytics::Profiling::Profiler::__SAVE_MUTEX;
-std::unordered_map<std::string, double>			AmberTools::Analytics::Profiling::Profiler::__ELPASED_HISTORY;
+std::unordered_map<std::string, double>			AmberTools::Analytics::Profiling::Profiler::__ELAPSED_HISTORY;
 std::unordered_map<std::string, uint64_t>		AmberTools::Analytics::Profiling::Profiler::__CALLS_COUNTER;
 std::vector<std::thread::id>					AmberTools::Analytics::Profiling::Profiler::__WORKING_THREADS;
 uint32_t										AmberTools::Analytics::Profiling::Profiler::__ELAPSED_FRAMES;
@@ -21,30 +21,35 @@ AmberTools::Analytics::Profiling::ProfilerReport AmberTools::Analytics::Profilin
 	ProfilerReport report;
 
 	if (__ELAPSED_FRAMES == 0)
+	{
 		return report;
+	}
 
 	std::chrono::duration<double> elapsed = std::chrono::high_resolution_clock::now() - m_lastTime;
 
-	report.workingThreads = static_cast<uint16_t>((__WORKING_THREADS.size() - 1) / __ELAPSED_FRAMES);
+	report.workingThreads = static_cast<uint16_t>(__WORKING_THREADS.empty() ? 0 : (__WORKING_THREADS.size() - 1) / __ELAPSED_FRAMES);
 	report.elapsedFrames = __ELAPSED_FRAMES;
 	report.elaspedTime = elapsed.count();
 
 	std::multimap<double, std::string, std::greater<double>> sortedHistory;
 
-	/* Fill the sorted history with the current history (Auto sort) */
-	for (auto& data : __ELPASED_HISTORY)
+	// The multimap sorts the history by descending duration on insertion.
+	for (auto& data : __ELAPSED_HISTORY)
+	{
 		sortedHistory.insert(std::pair<double, std::string>(data.second, data.first));
+	}
 
-	/* Add every actions to the report */
 	for (auto& data : sortedHistory)
+	{
 		report.actions.push_back({ data.second, data.first, (data.first / elapsed.count()) * 100.0, __CALLS_COUNTER[data.second] });
+	}
 
 	return report;
 }
 
 void AmberTools::Analytics::Profiling::Profiler::ClearHistory()
 {
-	__ELPASED_HISTORY.clear();
+	__ELAPSED_HISTORY.clear();
 	__CALLS_COUNTER.clear();
 	__WORKING_THREADS.clear();
 	__ELAPSED_FRAMES = 0;
@@ -60,21 +65,23 @@ void AmberTools::Analytics::Profiling::Profiler::Update(float p_deltaTime)
 	}
 }
 
-void AmberTools::Analytics::Profiling::Profiler::Save(AmberTools::Analytics::Profiling::ProfilerSpy& p_spy)
+void AmberTools::Analytics::Profiling::Profiler::Save(ProfilerSpy& p_spy)
 {
 	__SAVE_MUTEX.lock();
 
-	/* Check if this thread is already registered */
+	// Register the calling thread if it isn't registered yet.
 	if (std::find(__WORKING_THREADS.begin(), __WORKING_THREADS.end(), std::this_thread::get_id()) == __WORKING_THREADS.end())
-		__WORKING_THREADS.push_back(std::this_thread::get_id());
-
-	if (__ELPASED_HISTORY.find(p_spy.name) != __ELPASED_HISTORY.end())
 	{
-		__ELPASED_HISTORY[p_spy.name] += std::chrono::duration<double>(p_spy.end - p_spy.start).count();
+		__WORKING_THREADS.push_back(std::this_thread::get_id());
+	}
+
+	if (__ELAPSED_HISTORY.find(p_spy.name) != __ELAPSED_HISTORY.end())
+	{
+		__ELAPSED_HISTORY[p_spy.name] += std::chrono::duration<double>(p_spy.end - p_spy.start).count();
 	}
 	else
 	{
-		__ELPASED_HISTORY[p_spy.name] = std::chrono::duration<double>(p_spy.end - p_spy.start).count();
+		__ELAPSED_HISTORY[p_spy.name] = std::chrono::duration<double>(p_spy.end - p_spy.start).count();
 	}
 
 	if (__CALLS_COUNTER.find(p_spy.name) != __CALLS_COUNTER.end())

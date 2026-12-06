@@ -8,7 +8,7 @@ namespace AmberTools::Analytics::Hardware
 		float CalculateCPULoad();
 
 	private:
-		float CalculateCPULoad(uint64_t idleTicks, uint64_t totalTicks);
+		float CalculateCPULoad(uint64_t p_idleTicks, uint64_t p_totalTicks);
 
 	private:
 		uint64_t m_cpuPreviousTotalTicks = 0;

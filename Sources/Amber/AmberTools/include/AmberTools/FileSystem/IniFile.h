@@ -3,7 +3,6 @@
 #include <string>
 #include <unordered_map>
 
-
 namespace AmberTools::FileSystem
 {
 	class IniFile final
@@ -45,8 +44,8 @@ namespace AmberTools::FileSystem
 		void Load();
 
 		AttributePair	ExtractKeyAndValue(const std::string& p_attributeLine)	const;
-		bool			IsValidLine(const std::string& p_attributeLine)	const;
-		bool			StringToBoolean(const std::string& p_value)			const;
+		bool			IsValidLine(const std::string& p_attributeLine)			const;
+		bool			StringToBoolean(const std::string& p_value)				const;
 
 	private:
 		std::string		m_filePath;

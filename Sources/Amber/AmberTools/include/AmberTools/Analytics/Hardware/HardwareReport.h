@@ -1,23 +1,22 @@
 #pragma once
 
-
 namespace AmberTools::Analytics::Hardware
 {
 	struct HardwareReport final
 	{
-		/* CPU load for every process on the machine (%) */
+		// CPU load of every process on the machine (%).
 		float CPULoad;
 
-		/* GPU load for every process on the machine (%) */
+		// GPU load of every process on the machine (%).
 		float GPULoad;
 
-		/* Used RAM on the machine for every process (MB) */
+		// RAM used by every process on the machine (MB).
 		float RAMUsed;
 
-		/* Free RAM on the machine (MB) */
+		// Free RAM on the machine (MB).
 		float RAMFree;
 
-		/* Maximum RAM available (MB) */
+		// Total RAM available (MB).
 		float RAMMax;
 	};
 }

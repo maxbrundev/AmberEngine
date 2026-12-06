@@ -2,7 +2,6 @@
 
 #include <vector>
 
-
 namespace AmberTools::Analytics::Profiling
 {
 	struct ProfilerReport final

@@ -2,9 +2,9 @@
 
 #include "AmberTools/Analytics/Hardware/CPUInfo.h"
 
-uint64_t FileTimeToInt64(const FILETIME& ft)
+uint64_t FileTimeToInt64(const FILETIME& p_fileTime)
 {
-	return (((unsigned long long)(ft.dwHighDateTime)) << 32) | ((unsigned long long)ft.dwLowDateTime);
+	return (((unsigned long long)(p_fileTime.dwHighDateTime)) << 32) | ((unsigned long long)p_fileTime.dwLowDateTime);
 }
 
 float AmberTools::Analytics::Hardware::CPUInfo::CalculateCPULoad()

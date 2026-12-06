@@ -1,6 +1,5 @@
 #pragma once
 
-
 namespace AmberTools::Global
 {
 	class ServiceLocator

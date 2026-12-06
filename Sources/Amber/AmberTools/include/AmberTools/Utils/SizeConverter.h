@@ -1,25 +1,21 @@
 #pragma once
 
 #include <cstdint>
-#include <tuple>
 #include <string>
-
+#include <tuple>
 
 namespace AmberTools::Utils
 {
-	/*
-	* Handles size conversions
-	*/
 	class SizeConverter
 	{
 	public:
 		enum class ESizeUnit
 		{
-			BYTE        = 0,
-			KILO_BYTE   = 3,
-			MEGA_BYTE   = 6,
-			GIGA_BYTE   = 9,
-			TERA_BYTE   = 12
+			BYTE = 0,
+			KILO_BYTE = 3,
+			MEGA_BYTE = 6,
+			GIGA_BYTE = 9,
+			TERA_BYTE = 12
 		};
 
 		SizeConverter() = delete;

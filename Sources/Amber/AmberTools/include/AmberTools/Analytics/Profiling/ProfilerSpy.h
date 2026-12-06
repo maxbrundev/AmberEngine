@@ -1,7 +1,7 @@
 #pragma once
 
-#include <string>
 #include <chrono>
+#include <string>
 
 #include "AmberTools/Analytics/Profiling/Profiler.h"
 

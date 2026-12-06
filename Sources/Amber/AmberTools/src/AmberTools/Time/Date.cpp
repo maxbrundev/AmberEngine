@@ -5,7 +5,7 @@
 std::string AmberTools::Time::Date::GetDateAsString()
 {
 	std::string date;
-	const auto now = time(nullptr);
+	const time_t now = time(nullptr);
 	tm ltm;
 
 	localtime_s(&ltm, &now);
@@ -30,9 +30,13 @@ std::string AmberTools::Time::Date::GetDateAsString()
 		date += dateData[i];
 
 		if (i == 2)
+		{
 			date += '_';
+		}
 		else if (i != 5)
+		{
 			date += '-';
+		}
 	}
 
 	return date;

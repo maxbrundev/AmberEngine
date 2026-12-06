@@ -11,7 +11,7 @@ namespace AmberTools::Utils
 		{
 			while (!empty())
 			{
-				auto& callback = front();
+				std::function<void()>& callback = front();
 				callback();
 				pop();
 			}

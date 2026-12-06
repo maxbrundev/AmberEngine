@@ -4,26 +4,26 @@
 
 void AmberTools::Time::Clock::Initialize()
 {
-	deltaTime = 0.0f;
+	m_deltaTime = 0.0f;
 
-	currentTime = std::chrono::steady_clock::now();
-	lastTime = currentTime;
+	m_currentTime = std::chrono::steady_clock::now();
+	m_lastTime = m_currentTime;
 
-	isInitialized = true;
+	m_isInitialized = true;
 }
 
 void AmberTools::Time::Clock::Update()
 {
-	currentTime = std::chrono::steady_clock::now();
-	elapsedTime = currentTime - lastTime;
+	m_currentTime = std::chrono::steady_clock::now();
+	m_elapsedTime = m_currentTime - m_lastTime;
 
-	lastTime = currentTime;
+	m_lastTime = m_currentTime;
 
-	if (isInitialized)
+	if (m_isInitialized)
 	{
-		deltaTime = elapsedTime.count() > 0.1 ? 0.1f : static_cast<float>(elapsedTime.count());
+		m_deltaTime = m_elapsedTime.count() > 0.1 ? 0.1f : static_cast<float>(m_elapsedTime.count());
 
-		timeSinceStart += deltaTime * timeScale;
+		m_timeSinceStart += m_deltaTime * m_timeScale;
 	}
 	else
 	{
@@ -33,10 +33,10 @@ void AmberTools::Time::Clock::Update()
 
 float AmberTools::Time::Clock::GetFrameRate() const
 {
-	return 1.0f / (deltaTime);
+	return 1.0f / m_deltaTime;
 }
 
 float AmberTools::Time::Clock::GetDeltaTime() const
 {
-	return deltaTime * timeScale;
+	return m_deltaTime * m_timeScale;
 }

@@ -6,11 +6,11 @@
 
 std::string AmberTools::Utils::String::ExtractDirectoryFromPath(const std::string& p_path)
 {
-	size_t end_pos = p_path.find_last_of('/') + 1;
+	size_t endPos = p_path.find_last_of('/') + 1;
 
-	end_pos = end_pos > 0 ? end_pos :  p_path.find_last_of('\\') + 1;
+	endPos = endPos > 0 ? endPos : p_path.find_last_of('\\') + 1;
 
-	return p_path.substr(0, end_pos);
+	return p_path.substr(0, endPos);
 }
 
 std::string AmberTools::Utils::String::ExtractFileNameFromPath(const std::string& p_path)
@@ -24,11 +24,11 @@ std::string AmberTools::Utils::String::ExtractFileNameFromPath(const std::string
 
 std::string AmberTools::Utils::String::RemoveExtensionFromFileName(const std::string& p_file)
 {
-	const size_t end_pos = p_file.find_last_of('.');
+	const size_t endPos = p_file.find_last_of('.');
 
-	if(end_pos > 0 && end_pos != std::string::npos)
+	if (endPos > 0 && endPos != std::string::npos)
 	{
-		return p_file.substr(0, end_pos);
+		return p_file.substr(0, endPos);
 	}
 
 	return p_file;
@@ -36,11 +36,11 @@ std::string AmberTools::Utils::String::RemoveExtensionFromFileName(const std::st
 
 bool AmberTools::Utils::String::Replace(std::string& p_target, const std::string& p_from, const std::string& p_to)
 {
-	const size_t start_pos = p_target.find(p_from);
+	const size_t startPos = p_target.find(p_from);
 
-	if (start_pos != std::string::npos)
+	if (startPos != std::string::npos)
 	{
-		p_target.replace(start_pos, p_from.length(), p_to);
+		p_target.replace(startPos, p_from.length(), p_to);
 		return true;
 	}
 
@@ -49,46 +49,56 @@ bool AmberTools::Utils::String::Replace(std::string& p_target, const std::string
 
 void AmberTools::Utils::String::ReplaceAll(std::string& p_target, const std::string& p_from, const std::string& p_to)
 {
-	if (p_from.empty()) return;
-
-	size_t start_pos = 0;
-	while ((start_pos = p_target.find(p_from, start_pos)) != std::string::npos)
+	if (p_from.empty())
 	{
-		p_target.replace(start_pos, p_from.length(), p_to);
-		start_pos += p_to.length();
+		return;
+	}
+
+	size_t startPos = 0;
+	while ((startPos = p_target.find(p_from, startPos)) != std::string::npos)
+	{
+		p_target.replace(startPos, p_from.length(), p_to);
+		startPos += p_to.length();
 	}
 }
 
 std::string AmberTools::Utils::String::GenerateUnique(const std::string& p_source,
 	std::function<bool(std::string)> p_isAvailable)
 {
-	auto suffixlessSource = p_source;
+	std::string suffixlessSource = p_source;
 
-	auto suffixOpeningParenthesisPos = std::string::npos;
-	auto suffixClosingParenthesisPos = std::string::npos;
+	size_t suffixOpeningParenthesisPos = std::string::npos;
+	size_t suffixClosingParenthesisPos = std::string::npos;
 
-	// Keep track of the current character position when iterating onto `p_source`
-	auto currentPos = decltype(std::string::npos){p_source.length() - 1};
+	// Position of the current character while iterating over `p_source` in reverse.
+	size_t currentPos = p_source.length() - 1;
 
-	// Here we search for `(` and `)` positions. (Needed to extract the number between those parenthesis)
+	// Search for the `(` and `)` positions, needed to extract the number between the parentheses.
 	for (auto it = p_source.rbegin(); it < p_source.rend(); ++it, --currentPos)
 	{
-		const auto c = *it;
+		const char c = *it;
 
-		if (suffixClosingParenthesisPos == std::string::npos && c == ')') suffixClosingParenthesisPos = currentPos;
-		if (suffixClosingParenthesisPos != std::string::npos && c == '(') suffixOpeningParenthesisPos = currentPos;
+		if (suffixClosingParenthesisPos == std::string::npos && c == ')')
+		{
+			suffixClosingParenthesisPos = currentPos;
+		}
+
+		if (suffixClosingParenthesisPos != std::string::npos && c == '(')
+		{
+			suffixOpeningParenthesisPos = currentPos;
+		}
 	}
 
-	// We need to declare our `counter` here to store the number between found parenthesis OR 1 (In the case no parenthesis, AKA, suffix, has been found)
-	auto counter = uint32_t{ 1 };
+	// Holds the number found between the parentheses, or 1 if no suffix has been found.
+	uint32_t counter = 1;
 
-	// If the two parenthis have been found AND the closing parenthesis is the last character AND there is a space before the opening parenthesis
+	// The suffix is only valid if both parentheses have been found, the closing parenthesis is the last character
+	// and a space precedes the opening parenthesis.
 	if (suffixOpeningParenthesisPos != std::string::npos && suffixClosingParenthesisPos == p_source.length() - 1 && suffixOpeningParenthesisPos > 0 && p_source[suffixOpeningParenthesisPos - 1] == ' ')
 	{
-		// Extract the string between those parenthesis
-		const auto between = p_source.substr(suffixOpeningParenthesisPos + 1, suffixClosingParenthesisPos - suffixOpeningParenthesisPos - 1);
+		const std::string between = p_source.substr(suffixOpeningParenthesisPos + 1, suffixClosingParenthesisPos - suffixOpeningParenthesisPos - 1);
 
-		// If the `between` string is composed of digits (AKA, `between` is a number)
+		// Only use the suffix if `between` is a number (made of digits only).
 		if (!between.empty() && std::find_if(between.begin(), between.end(), [](unsigned char c) { return !isdigit(c); }) == between.end())
 		{
 			counter = static_cast<uint32_t>(std::atoi(between.c_str()));
@@ -96,12 +106,12 @@ std::string AmberTools::Utils::String::GenerateUnique(const std::string& p_sourc
 		}
 	}
 
-	auto result = suffixlessSource;
+	std::string result = suffixlessSource;
 
-	// While `result` isn't available, we keep generating new strings
+	// Keep generating new strings until `result` is available.
 	while (!p_isAvailable(result))
 	{
-		// New strings are composed of the `suffixlessSource` (Ex: "Foo (1)" without suffix is "Foo")
+		// New strings are made of `suffixlessSource` followed by the counter (e.g. "Foo (1)" without its suffix is "Foo").
 		result = suffixlessSource + " (" + std::to_string(counter++) + ")";
 	}
 

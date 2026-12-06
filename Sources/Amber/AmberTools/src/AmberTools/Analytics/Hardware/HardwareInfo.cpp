@@ -3,10 +3,10 @@
 #include "AmberTools/Analytics/Hardware/HardwareInfo.h"
 
 AmberTools::Analytics::Hardware::HardwareInfo::HardwareInfo(double p_timeInterval) :
-	m_timeInterval(p_timeInterval),
-	m_timer(0.0f),
-	m_cpuUsage(0.0f),
-	m_gpuUsage(0.0f)
+m_timeInterval(p_timeInterval),
+m_timer(0.0f),
+m_cpuUsage(0.0f),
+m_gpuUsage(0.0f)
 {
 }
 
@@ -32,7 +32,9 @@ void AmberTools::Analytics::Hardware::HardwareInfo::Tick()
 	if (m_timer >= m_timeInterval)
 	{
 		while (m_timer >= m_timeInterval)
+		{
 			m_timer -= m_timeInterval;
+		}
 
 		Update();
 	}

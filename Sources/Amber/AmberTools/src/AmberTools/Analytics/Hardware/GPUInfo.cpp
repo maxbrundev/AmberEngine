@@ -22,10 +22,14 @@ AmberTools::Analytics::Hardware::GPUInfo::GPUInfo()
 		HMODULE hmod = nullptr;
 	#endif
 
-	/* Handle "Couldn't find nvapi.dll" */
+	// NvAPI is only shipped with NVIDIA drivers, so the library may not be found.
 	if (hmod)
 	{
 		m_NvAPI_QueryInterface = (NvAPI_QueryInterface_t)GetProcAddress(hmod, "nvapi_QueryInterface");
+	}
+
+	if (m_NvAPI_QueryInterface)
+	{
 		m_NvAPI_Initialize = (NvAPI_Initialize_t)(*m_NvAPI_QueryInterface)(0x0150E828);
 		m_NvAPI_EnumPhysicalGPUs = (NvAPI_EnumPhysicalGPUs_t)(*m_NvAPI_QueryInterface)(0xE5AC921F);
 		m_NvAPI_GPU_GetUsages = (NvAPI_GPU_GetUsages_t)(*m_NvAPI_QueryInterface)(0x189A1FDF);
@@ -46,7 +50,9 @@ AmberTools::Analytics::Hardware::GPUInfo::GPUInfo()
 float AmberTools::Analytics::Hardware::GPUInfo::CalculateGPULoad()
 {
 	if (!m_NvAPIReady)
+	{
 		return -100.0f;
+	}
 
 	(*m_NvAPI_GPU_GetUsages)(m_gpuHandles[0], m_gpuUsages);
 	return static_cast<float>(m_gpuUsages[3]);
