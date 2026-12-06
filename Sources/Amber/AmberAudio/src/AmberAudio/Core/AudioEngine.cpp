@@ -1,10 +1,11 @@
 #include "Amberpch.h"
 
-#include <irrklang/irrKlang.h>
-
 #include "AmberAudio/Core/AudioEngine.h"
 
-AmberAudio::Core::AudioEngine::AudioEngine(const std::string& p_workingDirectory) : m_workingDirectory(p_workingDirectory)
+#include <irrklang/irrKlang.h>
+
+AmberAudio::Core::AudioEngine::AudioEngine(const std::string& p_workingDirectory) :
+m_workingDirectory(p_workingDirectory)
 {
 	m_irrklangEngine = irrklang::createIrrKlangDevice();
 
@@ -81,11 +82,11 @@ irrklang::ISoundEngine* AmberAudio::Core::AudioEngine::GetIrrklangEngine() const
 
 bool AmberAudio::Core::AudioEngine::GetListenerInformation(glm::vec3& p_position, glm::vec3& p_direction, bool p_considerDisabled) const
 {
-	for (auto listener : m_audioListeners)
+	for (std::reference_wrapper<Entities::AudioListener> listener : m_audioListeners)
 	{
 		if (listener.get().IsEnabled() || p_considerDisabled)
 		{
-			auto& transform = m_audioListeners.back().get().GetTransform();
+			AmberMaths::Transform& transform = listener.get().GetTransform();
 
 			p_position = transform.GetWorldPosition();
 			p_direction = transform.GetWorldForward() * -1.0f;
@@ -109,33 +110,39 @@ void AmberAudio::Core::AudioEngine::Consider(Entities::AudioListener& p_audioLis
 
 void AmberAudio::Core::AudioEngine::Unconsider(Entities::AudioSource& p_audioSource)
 {
-	auto found = std::find_if(m_audioSources.begin(), m_audioSources.end(), [&p_audioSource](std::reference_wrapper<Entities::AudioSource> element)
+	auto found = std::find_if(m_audioSources.begin(), m_audioSources.end(), [&p_audioSource](std::reference_wrapper<Entities::AudioSource> p_element)
 	{
-		return std::addressof(p_audioSource) == std::addressof(element.get());
+		return std::addressof(p_audioSource) == std::addressof(p_element.get());
 	});
 
 	if (found != m_audioSources.end())
+	{
 		m_audioSources.erase(found);
+	}
 
 	if (m_suspended)
 	{
-		auto suspendedFound = std::find_if(m_suspendedAudioSources.begin(), m_suspendedAudioSources.end(), [&p_audioSource](std::reference_wrapper<Entities::AudioSource> element)
+		auto suspendedFound = std::find_if(m_suspendedAudioSources.begin(), m_suspendedAudioSources.end(), [&p_audioSource](std::reference_wrapper<Entities::AudioSource> p_element)
 		{
-			return std::addressof(p_audioSource) == std::addressof(element.get());
+			return std::addressof(p_audioSource) == std::addressof(p_element.get());
 		});
 
 		if (suspendedFound != m_suspendedAudioSources.end())
+		{
 			m_suspendedAudioSources.erase(suspendedFound);
+		}
 	}
 }
 
 void AmberAudio::Core::AudioEngine::Unconsider(Entities::AudioListener& p_audioListener)
 {
-	auto found = std::find_if(m_audioListeners.begin(), m_audioListeners.end(), [&p_audioListener](std::reference_wrapper<Entities::AudioListener> element)
+	auto found = std::find_if(m_audioListeners.begin(), m_audioListeners.end(), [&p_audioListener](std::reference_wrapper<Entities::AudioListener> p_element)
 	{
-		return std::addressof(p_audioListener) == std::addressof(element.get());
+		return std::addressof(p_audioListener) == std::addressof(p_element.get());
 	});
 
 	if (found != m_audioListeners.end())
+	{
 		m_audioListeners.erase(found);
+	}
 }

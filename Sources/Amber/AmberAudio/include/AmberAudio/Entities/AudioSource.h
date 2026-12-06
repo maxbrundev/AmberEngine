@@ -3,11 +3,10 @@
 #include <irrklang/ik_ISoundEngine.h>
 #include <irrklang/ik_ISoundStopEventReceiver.h>
 
-#include "AmberMaths/Transform.h"
-#include "AmberTools/Eventing/Event.h"
-
 #include "AmberAudio/Resources/Sound.h"
 #include "AmberAudio/Tracking/SoundTracker.h"
+#include "AmberMaths/Transform.h"
+#include "AmberTools/Eventing/Event.h"
 
 namespace AmberAudio::Core { class AudioPlayer; }
 

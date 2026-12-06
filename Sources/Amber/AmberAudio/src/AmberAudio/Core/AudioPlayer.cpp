@@ -4,7 +4,8 @@
 
 #include "AmberDebug/Logger.h"
 
-AmberAudio::Core::AudioPlayer::AudioPlayer(AudioEngine& p_audioEngine) : m_audioEngine(p_audioEngine)
+AmberAudio::Core::AudioPlayer::AudioPlayer(AudioEngine& p_audioEngine) :
+m_audioEngine(p_audioEngine)
 {
 }
 
@@ -17,9 +18,13 @@ std::unique_ptr<AmberAudio::Tracking::SoundTracker> AmberAudio::Core::AudioPlaye
 	if (p_track)
 	{
 		if (sound)
+		{
 			result = std::make_unique<Tracking::SoundTracker>(sound);
+		}
 		else
+		{
 			AB_LOG_ERROR("Unable to play \"" + p_sound.Path + "\"");
+		}
 	}
 
 	return result;
@@ -34,9 +39,13 @@ std::unique_ptr<AmberAudio::Tracking::SoundTracker> AmberAudio::Core::AudioPlaye
 	if (p_track)
 	{
 		if (sound)
+		{
 			result = std::make_unique<Tracking::SoundTracker>(sound);
+		}
 		else
+		{
 			AB_LOG_ERROR("Unable to play \"" + p_sound.Path + "\"");
+		}
 	}
 
 	return result;

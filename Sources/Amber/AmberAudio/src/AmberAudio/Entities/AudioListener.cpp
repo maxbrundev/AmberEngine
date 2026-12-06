@@ -6,15 +6,15 @@ AmberTools::Eventing::Event<AmberAudio::Entities::AudioListener&> AmberAudio::En
 AmberTools::Eventing::Event<AmberAudio::Entities::AudioListener&> AmberAudio::Entities::AudioListener::DestroyedEvent;
 
 AmberAudio::Entities::AudioListener::AudioListener() :
-	m_transform(new AmberMaths::Transform()),
-	m_internalTransform(true)
+m_transform(new AmberMaths::Transform()),
+m_internalTransform(true)
 {
 	Setup();
 }
 
 AmberAudio::Entities::AudioListener::AudioListener(AmberMaths::Transform& p_transform) :
-	m_transform(&p_transform),
-	m_internalTransform(false)
+m_transform(&p_transform),
+m_internalTransform(false)
 {
 	Setup();
 }
@@ -24,7 +24,9 @@ AmberAudio::Entities::AudioListener::~AudioListener()
 	DestroyedEvent.Invoke(*this);
 
 	if (m_internalTransform)
+	{
 		delete m_transform;
+	}
 }
 
 AmberMaths::Transform& AmberAudio::Entities::AudioListener::GetTransform()

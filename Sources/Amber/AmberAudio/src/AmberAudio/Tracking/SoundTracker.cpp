@@ -3,8 +3,8 @@
 #include "AmberAudio/Tracking/SoundTracker.h"
 
 AmberAudio::Tracking::SoundTracker::SoundTracker(irrklang::ISound* p_track) :
-	m_track(p_track),
-	m_soundStopEventBinder(StopEvent)
+m_track(p_track),
+m_soundStopEventBinder(StopEvent)
 {
 }
 

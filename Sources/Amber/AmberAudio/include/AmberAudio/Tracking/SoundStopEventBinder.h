@@ -12,7 +12,7 @@ namespace AmberAudio::Tracking
 	public:
 		SoundStopEventBinder(AmberTools::Eventing::Event<>& p_soundFinishedEvent);
 
-		virtual void OnSoundStopped(irrklang::ISound* sound, irrklang::E_STOP_EVENT_CAUSE reason, void* userData) override;
+		virtual void OnSoundStopped(irrklang::ISound* p_sound, irrklang::E_STOP_EVENT_CAUSE p_reason, void* p_userData) override;
 
 	public:
 		AmberTools::Eventing::Event<>& SoundFinishedEvent;
