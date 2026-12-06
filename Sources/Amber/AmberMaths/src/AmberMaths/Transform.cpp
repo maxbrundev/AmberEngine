@@ -3,8 +3,8 @@
 #include "AmberMaths/Transform.h"
 
 AmberMaths::Transform::Transform(const glm::vec3& p_localPosition, const glm::vec3& p_localRotation, const glm::vec3& p_localScale) :
-m_notificationHandlerID(-1),
-m_parent(nullptr)
+m_parent(nullptr),
+m_notificationHandlerID(-1)
 {
 	GenerateMatricesLocal(p_localPosition, p_localRotation, p_localScale);
 }
@@ -24,6 +24,11 @@ AmberMaths::Transform& AmberMaths::Transform::operator=(const Transform& p_other
 AmberMaths::Transform::~Transform()
 {
 	Notifier.NotifyChildren(TransformNotifier::ENotification::TRANSFORM_DESTROYED);
+
+	if (m_parent != nullptr)
+	{
+		m_parent->Notifier.RemoveNotificationHandler(m_notificationHandlerID);
+	}
 }
 
 void AmberMaths::Transform::GenerateMatricesWorld(const glm::vec3& p_position, const glm::vec3& p_rotation, const glm::vec3& p_scale)
@@ -44,7 +49,7 @@ void AmberMaths::Transform::GenerateMatricesWorld(const glm::vec3& p_position, c
 	rotationMatrix = rotationZ * rotationY * rotationX;
 
 	m_worldMatrix = glm::translate(positionMatrix, p_position) * rotationMatrix * glm::scale(scaleMatrix, p_scale);
-	m_worldPosition	= p_position;
+	m_worldPosition = p_position;
 	m_worldRotationEuler = p_rotation;
 	m_worldScale = p_scale;
 	m_worldRotation = glm::quat_cast(rotationMatrix);
@@ -116,6 +121,11 @@ void AmberMaths::Transform::ScaleLocal(const glm::vec3& p_scale)
 
 void AmberMaths::Transform::SetParent(Transform& p_parent)
 {
+	if (m_parent != nullptr)
+	{
+		m_parent->Notifier.RemoveNotificationHandler(m_notificationHandlerID);
+	}
+
 	m_parent = &p_parent;
 
 	m_notificationHandlerID = m_parent->Notifier.AddNotificationHandler(std::bind(&Transform::NotificationHandler, this, std::placeholders::_1));
@@ -125,7 +135,7 @@ void AmberMaths::Transform::SetParent(Transform& p_parent)
 
 bool AmberMaths::Transform::RemoveParent()
 {
-	if(m_parent != nullptr)
+	if (m_parent != nullptr)
 	{
 		m_parent->Notifier.RemoveNotificationHandler(m_notificationHandlerID);
 		m_parent = nullptr;
@@ -284,7 +294,6 @@ void AmberMaths::Transform::PreDecomposeWorldMatrix()
 	m_worldPosition.y = m_worldMatrix[3][1];
 	m_worldPosition.z = m_worldMatrix[3][2];
 
-	//m_worldScale.x = glm::sqrt(m_worldMatrix[0][0] * m_worldMatrix[0][0] + m_worldMatrix[0][1] * m_worldMatrix[0][1] + m_worldMatrix[0][2] * m_worldMatrix[0][2]);
 	glm::vec3 scaleX(m_worldMatrix[0][0], m_worldMatrix[0][1], m_worldMatrix[0][2]);
 	glm::vec3 scaleY(m_worldMatrix[1][0], m_worldMatrix[1][1], m_worldMatrix[1][2]);
 	glm::vec3 scaleZ(m_worldMatrix[2][0], m_worldMatrix[2][1], m_worldMatrix[2][2]);
@@ -310,12 +319,12 @@ void AmberMaths::Transform::PreDecomposeWorldMatrix()
 		rotationZ = (glm::vec3(m_worldMatrix[2][0], m_worldMatrix[2][1], m_worldMatrix[2][2]) / m_worldScale.z);
 	}
 
-	const glm::mat3 worldRotationMatrix(rotationX.x, rotationX.y, rotationX.z, 
-										rotationY.x, rotationY.y, rotationY.z, 
+	const glm::mat3 worldRotationMatrix(rotationX.x, rotationX.y, rotationX.z,
+										rotationY.x, rotationY.y, rotationY.z,
 										rotationZ.x, rotationZ.y, rotationZ.z);
-	
+
 	m_worldRotation = glm::quat_cast(worldRotationMatrix);
-	
+
 	m_worldRotationEuler = glm::eulerAngles(m_worldRotation) * (180.0f / glm::pi<float>());
 }
 
@@ -350,8 +359,8 @@ void AmberMaths::Transform::PreDecomposeLocalMatrix()
 		rotationZ = (glm::vec3(m_localMatrix[2][0], m_localMatrix[2][1], m_localMatrix[2][2]) / m_localScale.z);
 	}
 
-	const glm::mat3 localRotationMatrix(rotationX.x, rotationX.y, rotationX.z, 
-										rotationY.x, rotationY.y, rotationY.z, 
+	const glm::mat3 localRotationMatrix(rotationX.x, rotationX.y, rotationX.z,
+										rotationY.x, rotationY.y, rotationY.z,
 										rotationZ.x, rotationZ.y, rotationZ.z);
 
 	m_localRotation = glm::quat_cast(localRotationMatrix);

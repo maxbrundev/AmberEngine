@@ -14,7 +14,7 @@ void AmberMaths::TransformNotifier::NotifyChildren(ENotification p_notification)
 {
 	if (!m_notificationHandlers.empty())
 	{
-		for (auto const&[id, handler] : m_notificationHandlers)
+		for (const auto& [id, handler] : m_notificationHandlers)
 		{
 			handler(p_notification);
 		}

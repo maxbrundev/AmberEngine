@@ -1,6 +1,5 @@
 #pragma once
 
-
 #include <glm/gtc/quaternion.hpp>
 
 #include "AmberMaths/TransformNotifier.h"
@@ -10,7 +9,7 @@ namespace AmberMaths
 	class Transform
 	{
 	public:
-		Transform(const glm::vec3& p_localPosition = glm::vec3(0.0f, 0.0f, 0.0f), const glm::vec3& p_localRotation = glm::vec3(0.0f, 0.0f, 0.0f),const glm::vec3& p_localScale = glm::vec3(1.0f, 1.0f, 1.0f ));
+		Transform(const glm::vec3& p_localPosition = glm::vec3(0.0f, 0.0f, 0.0f), const glm::vec3& p_localRotation = glm::vec3(0.0f, 0.0f, 0.0f), const glm::vec3& p_localScale = glm::vec3(1.0f, 1.0f, 1.0f));
 		Transform(const Transform& p_other);
 
 		Transform& operator=(const Transform& p_other);
