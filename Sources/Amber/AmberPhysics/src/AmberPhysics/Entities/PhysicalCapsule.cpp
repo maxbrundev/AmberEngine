@@ -1,15 +1,18 @@
 #include "Amberpch.h"
 
 #include "AmberPhysics/Entities/PhysicalCapsule.h"
+
 #include "AmberPhysics/Tools/Conversion.h"
 
-AmberPhysics::Entities::PhysicalCapsule::PhysicalCapsule(float p_radius, float p_height) : PhysicalObject()
+AmberPhysics::Entities::PhysicalCapsule::PhysicalCapsule(float p_radius, float p_height) :
+PhysicalObject()
 {
 	CreateCollisionShape(p_radius, p_height);
 	Init();
 }
 
-AmberPhysics::Entities::PhysicalCapsule::PhysicalCapsule(AmberMaths::Transform & p_transform, float p_radius, float p_height) : PhysicalObject(p_transform)
+AmberPhysics::Entities::PhysicalCapsule::PhysicalCapsule(AmberMaths::Transform& p_transform, float p_radius, float p_height) :
+PhysicalObject(p_transform)
 {
 	CreateCollisionShape(p_radius, p_height);
 	Init();
@@ -48,7 +51,7 @@ void AmberPhysics::Entities::PhysicalCapsule::RecreateCollisionShape(float p_rad
 	RecreateBody();
 }
 
-void AmberPhysics::Entities::PhysicalCapsule::SetLocalScaling(const glm::vec3 & p_scaling)
+void AmberPhysics::Entities::PhysicalCapsule::SetLocalScaling(const glm::vec3& p_scaling)
 {
 	m_shape->setLocalScaling({ std::max(p_scaling.x, p_scaling.z), p_scaling.y, 1.0f });
 }

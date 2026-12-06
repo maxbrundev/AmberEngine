@@ -1,16 +1,18 @@
 #include "Amberpch.h"
 
-#include <algorithm>
-
 #include "AmberPhysics/Entities/PhysicalSphere.h"
 
-AmberPhysics::Entities::PhysicalSphere::PhysicalSphere(float p_radius) : PhysicalObject()
+#include <algorithm>
+
+AmberPhysics::Entities::PhysicalSphere::PhysicalSphere(float p_radius) :
+PhysicalObject()
 {
 	CreateCollisionShape(p_radius);
 	Init();
 }
 
-AmberPhysics::Entities::PhysicalSphere::PhysicalSphere(AmberMaths::Transform & p_transform, float p_radius) : PhysicalObject(p_transform)
+AmberPhysics::Entities::PhysicalSphere::PhysicalSphere(AmberMaths::Transform& p_transform, float p_radius) :
+PhysicalObject(p_transform)
 {
 	CreateCollisionShape(p_radius);
 	Init();
@@ -19,7 +21,9 @@ AmberPhysics::Entities::PhysicalSphere::PhysicalSphere(AmberMaths::Transform & p
 void AmberPhysics::Entities::PhysicalSphere::SetRadius(float p_radius)
 {
 	if (p_radius != m_radius)
+	{
 		RecreateCollisionShape(p_radius);
+	}
 }
 
 float AmberPhysics::Entities::PhysicalSphere::GetRadius() const
@@ -39,7 +43,7 @@ void AmberPhysics::Entities::PhysicalSphere::RecreateCollisionShape(float p_radi
 	RecreateBody();
 }
 
-void AmberPhysics::Entities::PhysicalSphere::SetLocalScaling(const glm::vec3 & p_scaling)
+void AmberPhysics::Entities::PhysicalSphere::SetLocalScaling(const glm::vec3& p_scaling)
 {
 	float radiusScale = std::max(std::max(p_scaling.x, p_scaling.y), p_scaling.z);
 	m_shape->setLocalScaling({ radiusScale, radiusScale, radiusScale });

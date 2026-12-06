@@ -6,9 +6,9 @@
 #include <bullet/btBulletCollisionCommon.h>
 #include <bullet/btBulletDynamicsCommon.h>
 
-#include "AmberTools/Eventing/Event.h"
 #include "AmberMaths/Transform.h"
 #include "AmberPhysics/Settings/BodySettings.h"
+#include "AmberTools/Eventing/Event.h"
 
 namespace AmberPhysics::Core { class PhysicsEngine; }
 
@@ -17,7 +17,7 @@ namespace AmberPhysics::Entities
 	class PhysicalObject
 	{
 	public:
-		friend class AmberPhysics::Core::PhysicsEngine;
+		friend class Core::PhysicsEngine;
 
 		enum class ECollisionDetectionMode : uint8_t
 		{
@@ -52,10 +52,10 @@ namespace AmberPhysics::Entities
 		float GetMass() const;
 		const ECollisionDetectionMode& GetCollisionDetectionMode() const;
 		float GetBounciness() const;
-		float GetFriction()	const;
+		float GetFriction() const;
 		glm::vec3 GetLinearVelocity() const;
 		glm::vec3 GetAngularVelocity() const;
-		glm::vec3 GetLinearFactor()	const;
+		glm::vec3 GetLinearFactor() const;
 		glm::vec3 GetAngularFactor() const;
 
 		bool IsTrigger() const;
@@ -92,51 +92,46 @@ namespace AmberPhysics::Entities
 		void Unconsider();
 
 	private:
-		/* Internal */
-		void								CreateBody(const Settings::BodySettings& p_bodySettings);
-		Settings::BodySettings				DestroyBody();
-		btVector3							CalculateInertia() const;
+		void CreateBody(const Settings::BodySettings& p_bodySettings);
+		Settings::BodySettings DestroyBody();
+		btVector3 CalculateInertia() const;
 
-		/* Needed by the physics engine */
-		btRigidBody&			GetBody();
-		void					UpdateBtTransform();
-		void					UpdateFTransform();
+		// Needed by the physics engine.
+		btRigidBody& GetBody();
+		void UpdateBtTransform();
+		void UpdateFTransform();
 
 	public:
-		AmberTools::Eventing::Event<PhysicalObject&>			CollisionStartEvent;
-		AmberTools::Eventing::Event<PhysicalObject&>			CollisionStayEvent;
-		AmberTools::Eventing::Event<PhysicalObject&>			CollisionStopEvent;
-		
-		AmberTools::Eventing::Event<PhysicalObject&>			TriggerStartEvent;
-		AmberTools::Eventing::Event<PhysicalObject&>			TriggerStayEvent;
-		AmberTools::Eventing::Event<PhysicalObject&>			TriggerStopEvent;
+		AmberTools::Eventing::Event<PhysicalObject&> CollisionStartEvent;
+		AmberTools::Eventing::Event<PhysicalObject&> CollisionStayEvent;
+		AmberTools::Eventing::Event<PhysicalObject&> CollisionStopEvent;
+
+		AmberTools::Eventing::Event<PhysicalObject&> TriggerStartEvent;
+		AmberTools::Eventing::Event<PhysicalObject&> TriggerStayEvent;
+		AmberTools::Eventing::Event<PhysicalObject&> TriggerStopEvent;
 
 	private:
-		/* Transform stuff */
-		AmberMaths::Transform* const		m_transform;
-		const bool						m_internalTransform;
+		AmberMaths::Transform* const m_transform;
+		const bool m_internalTransform;
 
-		/* Settings */
-		float					m_mass = 1.0f;
-		bool					m_kinematic = false;
-		bool					m_trigger = false;
-		bool					m_enabled = true;
-		bool					m_considered = false;
+		float m_mass = 1.0f;
+		bool m_kinematic = false;
+		bool m_trigger = false;
+		bool m_enabled = true;
+		bool m_considered = false;
 		ECollisionDetectionMode m_collisionMode = ECollisionDetectionMode::DISCRETE;
 
-		/* Other */
 		std::any m_userData;
 		glm::vec3 m_previousScale = { 0.0f, 0.0f, 0.0f };
-		static AmberTools::Eventing::Event<PhysicalObject&>	CreatedEvent;
-		static AmberTools::Eventing::Event<PhysicalObject&>	DestroyedEvent;
-		static AmberTools::Eventing::Event<btRigidBody&>		ConsiderEvent;
-		static AmberTools::Eventing::Event<btRigidBody&>		UnconsiderEvent;
+		static AmberTools::Eventing::Event<PhysicalObject&> CreatedEvent;
+		static AmberTools::Eventing::Event<PhysicalObject&> DestroyedEvent;
+		static AmberTools::Eventing::Event<btRigidBody&> ConsiderEvent;
+		static AmberTools::Eventing::Event<btRigidBody&> UnconsiderEvent;
 
-		/* Bullet relatives */
-		std::unique_ptr<btMotionState>		m_motion;
-		std::unique_ptr<btRigidBody>		m_body;
+		std::unique_ptr<btMotionState> m_motion;
+		std::unique_ptr<btRigidBody> m_body;
 
 	protected:
-		std::unique_ptr<btCollisionShape>	m_shape;
+		std::unique_ptr<btCollisionShape> m_shape;
 	};
 }

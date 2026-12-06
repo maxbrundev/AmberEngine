@@ -1,15 +1,13 @@
 #pragma once
 
-#include "AmberPhysics/Entities/PhysicalObject.h"
-
 #include "AmberMaths/Transform.h"
+#include "AmberPhysics/Entities/PhysicalObject.h"
 
 namespace AmberPhysics::Entities
 {
 	class PhysicalCapsule : public PhysicalObject
 	{
 	public:
-		
 		PhysicalCapsule(float p_radius = 1.0f, float p_height = 1.0f);
 		PhysicalCapsule(AmberMaths::Transform& p_transform, float p_radius = 1.0f, float p_height = 1.0f);
 

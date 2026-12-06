@@ -1,15 +1,14 @@
 #pragma once
 
-#include "AmberPhysics/Entities/PhysicalObject.h"
-
 #include "AmberMaths/Transform.h"
+#include "AmberPhysics/Entities/PhysicalObject.h"
 
 namespace AmberPhysics::Entities
 {
 	class PhysicalBox : public PhysicalObject
 	{
 	public:
-		PhysicalBox(const glm::vec3& p_size = {0.5f, 0.5f, 0.5f});
+		PhysicalBox(const glm::vec3& p_size = { 0.5f, 0.5f, 0.5f });
 		PhysicalBox(AmberMaths::Transform& p_transform, const glm::vec3& p_size = { 0.5f, 0.5f, 0.5f });
 
 		~PhysicalBox() override = default;

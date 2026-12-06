@@ -4,7 +4,6 @@
 
 #include "AmberPhysics/Entities/PhysicalObject.h"
 #include "AmberPhysics/Entities/RaycastHit.h"
-
 #include "AmberPhysics/Settings/PhysicsSettings.h"
 
 namespace AmberPhysics::Core
@@ -38,7 +37,7 @@ namespace AmberPhysics::Core
 		void ResetCollisionEvents();
 		void CheckCollisionStopEvents();
 
-		static bool CollisionCallback(btManifoldPoint& cp, const btCollisionObjectWrapper* obj1, int id1, int index1, const btCollisionObjectWrapper* obj2, int id2, int index2);
+		static bool CollisionCallback(btManifoldPoint& p_manifoldPoint, const btCollisionObjectWrapper* p_object1, int p_id1, int p_index1, const btCollisionObjectWrapper* p_object2, int p_id2, int p_index2);
 		void SetCollisionCallback();
 
 	private:
@@ -48,7 +47,7 @@ namespace AmberPhysics::Core
 		std::unique_ptr<btBroadphaseInterface> m_broadphase;
 		std::unique_ptr<btConstraintSolver> m_solver;
 
-		static std::map< std::pair<Entities::PhysicalObject*, Entities::PhysicalObject*>, bool> m_collisionEvents;
+		static std::map<std::pair<Entities::PhysicalObject*, Entities::PhysicalObject*>, bool> m_collisionEvents;
 		std::vector<std::reference_wrapper<Entities::PhysicalObject>> m_physicalObjects;
 	};
 }

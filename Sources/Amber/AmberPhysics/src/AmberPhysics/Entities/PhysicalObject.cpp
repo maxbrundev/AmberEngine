@@ -1,27 +1,32 @@
 #include "Amberpch.h"
 
 #include "AmberPhysics/Entities/PhysicalObject.h"
+
 #include "AmberPhysics/Tools/Conversion.h"
 
-AmberTools::Eventing::Event<AmberPhysics::Entities::PhysicalObject&>	AmberPhysics::Entities::PhysicalObject::CreatedEvent;
-AmberTools::Eventing::Event<AmberPhysics::Entities::PhysicalObject&>	AmberPhysics::Entities::PhysicalObject::DestroyedEvent;
-AmberTools::Eventing::Event<btRigidBody&>							AmberPhysics::Entities::PhysicalObject::ConsiderEvent;
-AmberTools::Eventing::Event<btRigidBody&>							AmberPhysics::Entities::PhysicalObject::UnconsiderEvent;
+AmberTools::Eventing::Event<AmberPhysics::Entities::PhysicalObject&> AmberPhysics::Entities::PhysicalObject::CreatedEvent;
+AmberTools::Eventing::Event<AmberPhysics::Entities::PhysicalObject&> AmberPhysics::Entities::PhysicalObject::DestroyedEvent;
+AmberTools::Eventing::Event<btRigidBody&> AmberPhysics::Entities::PhysicalObject::ConsiderEvent;
+AmberTools::Eventing::Event<btRigidBody&> AmberPhysics::Entities::PhysicalObject::UnconsiderEvent;
 
 AmberPhysics::Entities::PhysicalObject::PhysicalObject() :
-	m_transform(new AmberMaths::Transform()),
-	m_internalTransform(true)
+m_transform(new AmberMaths::Transform()),
+m_internalTransform(true)
 {
-	CollisionStartEvent += [this](AmberPhysics::Entities::PhysicalObject& otherPhysicalObject)
+	CollisionStartEvent += [this](PhysicalObject& p_otherPhysicalObject)
 	{
 		UpdateBtTransform();
 	};
 }
 
 AmberPhysics::Entities::PhysicalObject::PhysicalObject(AmberMaths::Transform& p_transform) :
-	m_transform(&p_transform),
-	m_internalTransform(false)
+m_transform(&p_transform),
+m_internalTransform(false)
 {
+	CollisionStartEvent += [this](PhysicalObject& p_otherPhysicalObject)
+	{
+		UpdateBtTransform();
+	};
 }
 
 AmberPhysics::Entities::PhysicalObject::~PhysicalObject()
@@ -30,7 +35,9 @@ AmberPhysics::Entities::PhysicalObject::~PhysicalObject()
 	DestroyedEvent.Invoke(*this);
 
 	if (m_internalTransform)
+	{
 		delete m_transform;
+	}
 }
 
 void AmberPhysics::Entities::PhysicalObject::Init()
@@ -41,12 +48,12 @@ void AmberPhysics::Entities::PhysicalObject::Init()
 
 void AmberPhysics::Entities::PhysicalObject::AddForce(const glm::vec3& p_force)
 {
-	m_body->applyCentralForce(AmberPhysics::Tools::Conversion::ToBtVector3(p_force));
+	m_body->applyCentralForce(Tools::Conversion::ToBtVector3(p_force));
 }
 
 void AmberPhysics::Entities::PhysicalObject::AddImpulse(const glm::vec3& p_impulse)
 {
-	m_body->applyCentralImpulse(AmberPhysics::Tools::Conversion::ToBtVector3(p_impulse));
+	m_body->applyCentralImpulse(Tools::Conversion::ToBtVector3(p_impulse));
 }
 
 void AmberPhysics::Entities::PhysicalObject::ClearForces()
@@ -86,22 +93,22 @@ float AmberPhysics::Entities::PhysicalObject::GetFriction() const
 
 glm::vec3 AmberPhysics::Entities::PhysicalObject::GetLinearVelocity() const
 {
-	return AmberPhysics::Tools::Conversion::ToOvVector3(m_body->getLinearVelocity());
+	return Tools::Conversion::ToOvVector3(m_body->getLinearVelocity());
 }
 
 glm::vec3 AmberPhysics::Entities::PhysicalObject::GetAngularVelocity() const
 {
-	return AmberPhysics::Tools::Conversion::ToOvVector3(m_body->getAngularVelocity());
+	return Tools::Conversion::ToOvVector3(m_body->getAngularVelocity());
 }
 
 glm::vec3 AmberPhysics::Entities::PhysicalObject::GetLinearFactor() const
 {
-	return AmberPhysics::Tools::Conversion::ToOvVector3(m_body->getLinearFactor());
+	return Tools::Conversion::ToOvVector3(m_body->getLinearFactor());
 }
 
 glm::vec3 AmberPhysics::Entities::PhysicalObject::GetAngularFactor() const
 {
-	return AmberPhysics::Tools::Conversion::ToOvVector3(m_body->getAngularFactor());
+	return Tools::Conversion::ToOvVector3(m_body->getAngularFactor());
 }
 
 bool AmberPhysics::Entities::PhysicalObject::IsTrigger() const
@@ -157,32 +164,36 @@ void AmberPhysics::Entities::PhysicalObject::SetFriction(float p_friction)
 	m_body->setFriction(p_friction);
 }
 
-void AmberPhysics::Entities::PhysicalObject::SetLinearVelocity(const glm::vec3 & p_linearVelocity)
+void AmberPhysics::Entities::PhysicalObject::SetLinearVelocity(const glm::vec3& p_linearVelocity)
 {
-	m_body->setLinearVelocity(AmberPhysics::Tools::Conversion::ToBtVector3(p_linearVelocity));
+	m_body->setLinearVelocity(Tools::Conversion::ToBtVector3(p_linearVelocity));
 }
 
-void AmberPhysics::Entities::PhysicalObject::SetAngularVelocity(const glm::vec3 & p_angularVelocity)
+void AmberPhysics::Entities::PhysicalObject::SetAngularVelocity(const glm::vec3& p_angularVelocity)
 {
-	m_body->setAngularVelocity(AmberPhysics::Tools::Conversion::ToBtVector3(p_angularVelocity));
+	m_body->setAngularVelocity(Tools::Conversion::ToBtVector3(p_angularVelocity));
 }
 
-void AmberPhysics::Entities::PhysicalObject::SetLinearFactor(const glm::vec3 & p_linearFactor)
+void AmberPhysics::Entities::PhysicalObject::SetLinearFactor(const glm::vec3& p_linearFactor)
 {
-	m_body->setLinearFactor(AmberPhysics::Tools::Conversion::ToBtVector3(p_linearFactor));
+	m_body->setLinearFactor(Tools::Conversion::ToBtVector3(p_linearFactor));
 }
 
-void AmberPhysics::Entities::PhysicalObject::SetAngularFactor(const glm::vec3 & p_angularFactor)
+void AmberPhysics::Entities::PhysicalObject::SetAngularFactor(const glm::vec3& p_angularFactor)
 {
-	m_body->setAngularFactor(AmberPhysics::Tools::Conversion::ToBtVector3(p_angularFactor));
+	m_body->setAngularFactor(Tools::Conversion::ToBtVector3(p_angularFactor));
 }
 
 void AmberPhysics::Entities::PhysicalObject::SetTrigger(bool p_trigger)
 {
 	if (p_trigger)
+	{
 		AddFlag(btCollisionObject::CF_NO_CONTACT_RESPONSE);
+	}
 	else
+	{
 		RemoveFlag(btCollisionObject::CF_NO_CONTACT_RESPONSE);
+	}
 
 	m_trigger = p_trigger;
 }
@@ -211,9 +222,13 @@ void AmberPhysics::Entities::PhysicalObject::SetEnabled(bool p_enabled)
 	m_enabled = p_enabled;
 
 	if (!m_enabled)
+	{
 		Unconsider();
+	}
 	else
+	{
 		Consider();
+	}
 }
 
 bool AmberPhysics::Entities::PhysicalObject::IsEnabled() const
@@ -223,7 +238,7 @@ bool AmberPhysics::Entities::PhysicalObject::IsEnabled() const
 
 void AmberPhysics::Entities::PhysicalObject::UpdateBtTransform()
 {
-	m_body->setWorldTransform(AmberPhysics::Tools::Conversion::ToBtTransform(*m_transform));
+	m_body->setWorldTransform(Tools::Conversion::ToBtTransform(*m_transform));
 
 	if (glm::distance(m_transform->GetWorldScale(), m_previousScale) >= 0.01f)
 	{
@@ -238,8 +253,8 @@ void AmberPhysics::Entities::PhysicalObject::UpdateFTransform()
 	if (!m_kinematic)
 	{
 		const btTransform& result = m_body->getWorldTransform();
-		m_transform->SetLocalPosition(AmberPhysics::Tools::Conversion::ToOvVector3(result.getOrigin()));
-		m_transform->SetLocalRotation(AmberPhysics::Tools::Conversion::ToOvQuaternion(result.getRotation()));
+		m_transform->SetLocalPosition(Tools::Conversion::ToOvVector3(result.getOrigin()));
+		m_transform->SetLocalRotation(Tools::Conversion::ToOvQuaternion(result.getRotation()));
 	}
 }
 
@@ -271,9 +286,9 @@ void AmberPhysics::Entities::PhysicalObject::Unconsider()
 	}
 }
 
-void AmberPhysics::Entities::PhysicalObject::CreateBody(const Settings::BodySettings & p_bodySettings)
+void AmberPhysics::Entities::PhysicalObject::CreateBody(const Settings::BodySettings& p_bodySettings)
 {
-	m_motion = std::make_unique<btDefaultMotionState>(AmberPhysics::Tools::Conversion::ToBtTransform(*m_transform));
+	m_motion = std::make_unique<btDefaultMotionState>(Tools::Conversion::ToBtTransform(*m_transform));
 
 	m_body = std::make_unique<btRigidBody>(btRigidBody::btRigidBodyConstructionInfo{ 0.0f, m_motion.get(), m_shape.get(), btVector3(0.0f, 0.0f, 0.0f) });
 
@@ -290,12 +305,16 @@ void AmberPhysics::Entities::PhysicalObject::CreateBody(const Settings::BodySett
 	AddFlag(btCollisionObject::CF_CUSTOM_MATERIAL_CALLBACK);
 
 	if (p_bodySettings.isTrigger)
+	{
 		AddFlag(btCollisionObject::CF_NO_CONTACT_RESPONSE);
+	}
 
-	SetActivationState(EActivationState::ALWAYS_ACTIVE); // TODO: Avoid using always active
+	SetActivationState(EActivationState::ALWAYS_ACTIVE); // TODO: Avoid using ALWAYS_ACTIVE.
 
 	if (m_enabled)
+	{
 		Consider();
+	}
 }
 
 AmberPhysics::Settings::BodySettings AmberPhysics::Entities::PhysicalObject::DestroyBody()
@@ -325,7 +344,9 @@ btVector3 AmberPhysics::Entities::PhysicalObject::CalculateInertia() const
 	btVector3 result = { 0.0f, 0.0f, 0.0f };
 
 	if (m_mass != 0.0f)
+	{
 		m_shape->calculateLocalInertia(m_mass, result);
+	}
 
 	return result;
 }
