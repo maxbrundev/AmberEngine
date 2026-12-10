@@ -81,8 +81,6 @@ void AmberCore::Scripting::ScriptInterpreter::Unconsider(ECS::Components::Behavi
 	{
 		return p_toUnconsider == p_behaviour;
 	}), m_behaviours.end());
-
-	RefreshAll();
 }
 
 void AmberCore::Scripting::ScriptInterpreter::RefreshAll()
