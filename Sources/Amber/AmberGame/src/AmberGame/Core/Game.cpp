@@ -84,6 +84,13 @@ void AmberGame::Core::Game::Update(float p_deltaTime)
 			#endif
 			m_gameRenderer.RenderScene();
 		}
+
+		{
+			#ifdef _DEBUG
+			PROFILER_SPY("Scene garbage collection");
+			#endif
+			currentScene->CollectGarbage();
+		}
 	}
 
 	m_context.SceneManager.Update();
