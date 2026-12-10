@@ -24,7 +24,7 @@ end
 
 workspace "Amber"
 	configurations { "Debug", "Release" }
-	platforms { "Win32", "x64" }
+	platforms { "x64" }
 	startproject "AmberEditor"
 
 	filter "system:windows"
