@@ -8,5 +8,6 @@ namespace AmberPhysics::Entities
 	{
 		PhysicalObject* FirstResultObject = nullptr;
 		std::vector<PhysicalObject*> ResultObjects;
+		std::vector<float> ResultDistances;
 	};
 }

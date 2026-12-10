@@ -75,6 +75,7 @@ std::optional<AmberPhysics::Entities::RaycastHit> AmberPhysics::Core::PhysicsEng
 		for (int i = 0; i < rayCallback.m_collisionObjects.size(); i++)
 		{
 			resultHit.ResultObjects.push_back(reinterpret_cast<Entities::PhysicalObject*>(rayCallback.m_collisionObjects[i]->getUserPointer()));
+			resultHit.ResultDistances.push_back(rayCallback.m_hitFractions[i] * p_distance);
 		}
 
 		return resultHit;

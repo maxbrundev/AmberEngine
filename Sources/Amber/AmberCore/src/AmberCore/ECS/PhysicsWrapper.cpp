@@ -16,6 +16,8 @@ bool AmberCore::ECS::PhysicsWrapper::Raycast(glm::vec3 p_origin, glm::vec3 p_dir
 			p_outHit.ResultObjects.push_back(std::addressof(object->GetUserData<std::reference_wrapper<Components::CPhysicalObject>>().get()));
 		}
 
+		p_outHit.ResultDistances = result.value().ResultDistances;
+
 		return true;
 	}
 

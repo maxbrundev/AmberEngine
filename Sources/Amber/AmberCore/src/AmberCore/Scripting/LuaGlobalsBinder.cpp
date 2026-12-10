@@ -205,7 +205,8 @@ void AmberCore::Scripting::LuaGlobalsBinder::BindGlobals(sol::state& p_luaState)
 
 	p_luaState.new_usertype<ECS::PhysicsWrapper::RaycastHit>("RaycastHit",
 		"FirstResultObject", &ECS::PhysicsWrapper::RaycastHit::FirstResultObject,
-		"ResultObjects", &ECS::PhysicsWrapper::RaycastHit::ResultObjects
+		"ResultObjects", &ECS::PhysicsWrapper::RaycastHit::ResultObjects,
+		"ResultDistances", &ECS::PhysicsWrapper::RaycastHit::ResultDistances
 		);
 
 	p_luaState["Physics"]["Raycast"] = [](sol::this_state p_state, const glm::vec3& p_origin, const glm::vec3& p_direction, float p_distance)
