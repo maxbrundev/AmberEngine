@@ -5,6 +5,47 @@
 #include "AmberRendering/Resources/Loaders/TextureLoader.h"
 #include "AmberRendering/Resources/Mesh.h"
 
+// Kept for reference: flips only the bitangents that point against the UVs, instead of negating all of them in ProcessMesh.
+//namespace
+//{
+//	void OrientBitangents(std::vector<AmberRendering::Geometry::Vertex>& p_vertices, const std::vector<uint32_t>& p_indices)
+//	{
+//		for (size_t i = 0; i + 2 < p_indices.size(); i += 3)
+//		{
+//			const AmberRendering::Geometry::Vertex& vertex0 = p_vertices[p_indices[i]];
+//			const AmberRendering::Geometry::Vertex& vertex1 = p_vertices[p_indices[i + 1]];
+//			const AmberRendering::Geometry::Vertex& vertex2 = p_vertices[p_indices[i + 2]];
+//
+//			const glm::vec3 position0(vertex0.Position[0], vertex0.Position[1], vertex0.Position[2]);
+//			const glm::vec3 edge1 = glm::vec3(vertex1.Position[0], vertex1.Position[1], vertex1.Position[2]) - position0;
+//			const glm::vec3 edge2 = glm::vec3(vertex2.Position[0], vertex2.Position[1], vertex2.Position[2]) - position0;
+//
+//			const glm::vec2 texCoords0(vertex0.TexCoords[0], vertex0.TexCoords[1]);
+//			const glm::vec2 deltaUV1 = glm::vec2(vertex1.TexCoords[0], vertex1.TexCoords[1]) - texCoords0;
+//			const glm::vec2 deltaUV2 = glm::vec2(vertex2.TexCoords[0], vertex2.TexCoords[1]) - texCoords0;
+//
+//			const float determinant = deltaUV1.x * deltaUV2.y - deltaUV2.x * deltaUV1.y;
+//
+//			if (determinant != 0.0f)
+//			{
+//				const glm::vec3 triangleBitangent = (edge2 * deltaUV1.x - edge1 * deltaUV2.x) / determinant;
+//
+//				for (size_t corner = 0; corner < 3; corner++)
+//				{
+//					AmberRendering::Geometry::Vertex& vertex = p_vertices[p_indices[i + corner]];
+//
+//					if (glm::dot(glm::vec3(vertex.Bitangent[0], vertex.Bitangent[1], vertex.Bitangent[2]), triangleBitangent) < 0.0f)
+//					{
+//						vertex.Bitangent[0] = -vertex.Bitangent[0];
+//						vertex.Bitangent[1] = -vertex.Bitangent[1];
+//						vertex.Bitangent[2] = -vertex.Bitangent[2];
+//					}
+//				}
+//			}
+//		}
+//	}
+//}
+
 bool AmberRendering::Resources::Parsers::AssimpParser::LoadModel(const std::string& p_filePath, std::vector<Mesh*>& p_meshes, std::vector<std::string>& p_materials, EModelParserFlags p_parserFlags)
 {
 	Assimp::Importer import;
@@ -71,9 +112,10 @@ void AmberRendering::Resources::Parsers::AssimpParser::ProcessMesh(const aiMatri
 				tangent.x,
 				tangent.y,
 				tangent.z,
-				bitangent.x,
-				bitangent.y,
-				bitangent.z
+				// Assimp computes its bitangents pointing down the texture (-V), normal maps need them pointing up (+V).
+				-bitangent.x,
+				-bitangent.y,
+				-bitangent.z
 			}
 		);
 	}
@@ -84,6 +126,8 @@ void AmberRendering::Resources::Parsers::AssimpParser::ProcessMesh(const aiMatri
 
 		p_outIndices.insert(p_outIndices.end(), { face.mIndices[0], face.mIndices[1], face.mIndices[2] });
 	}
+
+	//OrientBitangents(p_outVertices, p_outIndices);
 }
 
 void AmberRendering::Resources::Parsers::AssimpParser::ProcessMaterials(const aiScene* p_scene, std::vector<std::string>& p_materials)
