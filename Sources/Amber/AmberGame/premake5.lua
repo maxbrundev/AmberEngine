@@ -56,7 +56,7 @@ project "AmberGame"
 		"AmberUI",
 		"ImGui",
 		"tinyxml2",
-		"assimp-vc141-mt",
+		"assimp-vc145-mt",
 		"Bullet3Collision",
 		"Bullet3Common",
 		"Bullet3Dynamics",
