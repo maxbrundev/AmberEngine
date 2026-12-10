@@ -69,7 +69,7 @@ project "AmberEditor"
 		"glfw3dll",
 		"opengl32",
 		"irrKlang",
-		"lua53"
+		"lua54"
 	}
 	targetdir(outputdir .. "%{cfg.platform}/%{cfg.buildcfg}/%{prj.name}")
 	objdir(objoutdir .. "%{cfg.platform}/%{cfg.buildcfg}/%{prj.name}")
