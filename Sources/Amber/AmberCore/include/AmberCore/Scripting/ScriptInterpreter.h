@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include <sol.hpp>
+#include <sol/sol.hpp>
 
 #include "AmberCore/ECS/Components/Behaviour.h"
 

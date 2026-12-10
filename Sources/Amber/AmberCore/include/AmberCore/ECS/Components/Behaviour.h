@@ -1,6 +1,6 @@
 #pragma once
 
-#include <sol.hpp>
+#include <sol/sol.hpp>
 
 #include "AmberCore/ECS/Components/AComponent.h"
 #include "AmberTools/Eventing/Event.h"
