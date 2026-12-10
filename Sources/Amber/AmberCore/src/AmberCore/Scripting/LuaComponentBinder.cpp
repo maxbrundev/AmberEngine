@@ -109,19 +109,19 @@ void AmberCore::Scripting::LuaComponentBinder::BindComponent(sol::state& p_luaSt
 		);
 
 	p_luaState.new_usertype<ECS::Components::CPhysicalBox>("PhysicalBox",
-		sol::base_classes, sol::bases<ECS::Components::CPhysicalObject>(),
+		sol::base_classes, sol::bases<ECS::Components::CPhysicalObject, ECS::Components::AComponent>(),
 		"GetSize", &ECS::Components::CPhysicalBox::GetSize,
 		"SetSize", &ECS::Components::CPhysicalBox::SetSize
 		);
 
 	p_luaState.new_usertype<ECS::Components::CPhysicalSphere>("PhysicalSphere",
-		sol::base_classes, sol::bases<ECS::Components::CPhysicalObject>(),
+		sol::base_classes, sol::bases<ECS::Components::CPhysicalObject, ECS::Components::AComponent>(),
 		"GetRadius", &ECS::Components::CPhysicalSphere::GetRadius,
 		"SetRadius", &ECS::Components::CPhysicalSphere::SetRadius
 		);
 
 	p_luaState.new_usertype<ECS::Components::CPhysicalCapsule>("PhysicalCapsule",
-		sol::base_classes, sol::bases<ECS::Components::CPhysicalObject>(),
+		sol::base_classes, sol::bases<ECS::Components::CPhysicalObject, ECS::Components::AComponent>(),
 		"GetRadius", &ECS::Components::CPhysicalCapsule::GetRadius,
 		"SetRadius", &ECS::Components::CPhysicalCapsule::SetRadius,
 		"GetHeight", &ECS::Components::CPhysicalCapsule::GetHeight,
@@ -153,7 +153,7 @@ void AmberCore::Scripting::LuaComponentBinder::BindComponent(sol::state& p_luaSt
 		);
 
 	p_luaState.new_usertype<ECS::Components::CPointLight>("PointLight",
-		sol::base_classes, sol::bases<ECS::Components::CLight>(),
+		sol::base_classes, sol::bases<ECS::Components::CLight, ECS::Components::AComponent>(),
 		"GetConstant", &ECS::Components::CPointLight::GetConstant,
 		"GetLinear", &ECS::Components::CPointLight::GetLinear,
 		"GetQuadratic", &ECS::Components::CPointLight::GetQuadratic,
@@ -163,7 +163,7 @@ void AmberCore::Scripting::LuaComponentBinder::BindComponent(sol::state& p_luaSt
 		);
 
 	p_luaState.new_usertype<ECS::Components::CSpotLight>("SpotLight",
-		sol::base_classes, sol::bases<ECS::Components::CLight>(),
+		sol::base_classes, sol::bases<ECS::Components::CLight, ECS::Components::AComponent>(),
 		"GetConstant", &ECS::Components::CSpotLight::GetConstant,
 		"GetLinear", &ECS::Components::CSpotLight::GetLinear,
 		"GetQuadratic", &ECS::Components::CSpotLight::GetQuadratic,
@@ -177,19 +177,19 @@ void AmberCore::Scripting::LuaComponentBinder::BindComponent(sol::state& p_luaSt
 		);
 
 	p_luaState.new_usertype<ECS::Components::CAmbientBoxLight>("AmbientBoxLight",
-		sol::base_classes, sol::bases<ECS::Components::CLight>(),
+		sol::base_classes, sol::bases<ECS::Components::CLight, ECS::Components::AComponent>(),
 		"GetSize", &ECS::Components::CAmbientBoxLight::GetSize,
 		"SetSize", &ECS::Components::CAmbientBoxLight::SetSize
 		);
 
 	p_luaState.new_usertype<ECS::Components::CAmbientSphereLight>("AmbientSphereLight",
-		sol::base_classes, sol::bases<ECS::Components::CLight>(),
+		sol::base_classes, sol::bases<ECS::Components::CLight, ECS::Components::AComponent>(),
 		"GetRadius", &ECS::Components::CAmbientSphereLight::GetRadius,
 		"SetRadius", &ECS::Components::CAmbientSphereLight::SetRadius
 		);
 
 	p_luaState.new_usertype<ECS::Components::CDirectionalLight>("DirectionalLight",
-		sol::base_classes, sol::bases<ECS::Components::CLight>()
+		sol::base_classes, sol::bases<ECS::Components::CLight, ECS::Components::AComponent>()
 		);
 
 	p_luaState.new_usertype<ECS::Components::CAudioSource>("AudioSource",
