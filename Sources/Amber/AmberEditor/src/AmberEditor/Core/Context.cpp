@@ -2,9 +2,18 @@
 
 #include "AmberEditor/Core/Context.h"
 
+#include "AmberDebug/Logger.h"
 #include "AmberEditor/Data/EditorConstants.h"
 #include "AmberRendering/Entities/Light.h"
 #include "AmberTools/Global/ServiceLocator.h"
+
+namespace
+{
+	void OnDeviceError(AmberWindowing::Context::EDeviceError p_error, std::string p_message)
+	{
+		AB_LOG_ERROR("GLFW error " + std::to_string(static_cast<int>(p_error)) + ": " + p_message);
+	}
+}
 
 AmberEditor::Core::Context::Context(const std::string& p_projectPath, const std::string& p_projectName) :
 ProjectPath(p_projectPath),
@@ -15,7 +24,8 @@ EditorAssetsPath(Data::EditorConstants::EDITOR_ASSETS_PATH),
 ProjectAssetsPath(p_projectPath + Data::EditorConstants::PROJECT_ASSETS_PATH),
 ProjectScriptsPath(p_projectPath + Data::EditorConstants::PROJECT_SCRIPTS_PATH),
 SceneManager(ProjectAssetsPath),
-ProjectSettings(ProjectFilePath)
+ProjectSettings(ProjectFilePath),
+m_deviceErrorEventListenerId(AmberWindowing::Context::Device::ERROR_EVENT.AddListener(&OnDeviceError))
 {
 	if (!IsProjectSettingsIntegrityVerified())
 	{
@@ -151,6 +161,8 @@ AmberEditor::Core::Context::~Context()
 	ShaderManager.UnloadResources();
 	MaterialManager.UnloadResources();
 	SoundManager.UnloadResources();
+
+	AmberWindowing::Context::Device::ERROR_EVENT.RemoveListener(m_deviceErrorEventListenerId);
 }
 
 void AmberEditor::Core::Context::ResetProjectSettings()

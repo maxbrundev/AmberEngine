@@ -75,5 +75,8 @@ namespace AmberEditor::Core
 		AmberTools::FileSystem::IniFile ProjectSettings;
 
 		AmberMaths::Transform SimulatedLightTransform;
+
+	private:
+		uint64_t m_deviceErrorEventListenerId;
 	};
 }
