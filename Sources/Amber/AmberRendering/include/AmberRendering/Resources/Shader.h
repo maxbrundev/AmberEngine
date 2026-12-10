@@ -34,6 +34,7 @@ namespace AmberRendering::Resources
 		void SetUniformVec2(const std::string_view p_name, const glm::vec2& p_vec2);
 		void SetUniformVec3(const std::string_view p_name, const glm::vec3& p_vec3);
 		void SetUniformVec4(const std::string_view p_name, const glm::vec4& p_vec4);
+		void SetUniformMat3(const std::string_view p_name, const glm::mat3& p_mat3);
 		void SetUniformMat4(const std::string_view p_name, const glm::mat4& p_mat4);
 
 		int GetUniformInt(const std::string& p_name);
@@ -41,6 +42,7 @@ namespace AmberRendering::Resources
 		glm::vec2 GetUniformVec2(const std::string& p_name);
 		glm::vec3 GetUniformVec3(const std::string& p_name);
 		glm::vec4 GetUniformVec4(const std::string& p_name);
+		glm::mat3 GetUniformMat3(const std::string& p_name);
 		glm::mat4 GetUniformMat4(const std::string& p_name);
 
 		const UniformInfo* GetUniformInfo(const std::string& p_name) const;

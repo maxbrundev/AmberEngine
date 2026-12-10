@@ -45,13 +45,16 @@ void AmberRendering::Resources::Shader::QueryUniforms()
 
 			switch (static_cast<EUniformType>(type))
 			{
-			case EUniformType::UNIFORM_BOOL:       defaultValue = std::make_any<bool>(GetUniformInt(uniformName));       break;
-			case EUniformType::UNIFORM_INT:        defaultValue = std::make_any<int>(GetUniformInt(uniformName));        break;
-			case EUniformType::UNIFORM_FLOAT:      defaultValue = std::make_any<float>(GetUniformFloat(uniformName));    break;
-			case EUniformType::UNIFORM_FLOAT_VEC2: defaultValue = std::make_any<glm::vec2>(GetUniformVec2(uniformName)); break;
-			case EUniformType::UNIFORM_FLOAT_VEC3: defaultValue = std::make_any<glm::vec3>(GetUniformVec3(uniformName)); break;
-			case EUniformType::UNIFORM_FLOAT_VEC4: defaultValue = std::make_any<glm::vec4>(GetUniformVec4(uniformName)); break;
-			case EUniformType::UNIFORM_SAMPLER_2D: defaultValue = std::make_any<Texture*>(nullptr);                      break;
+			case EUniformType::UNIFORM_BOOL:         defaultValue = std::make_any<bool>(GetUniformInt(uniformName));       break;
+			case EUniformType::UNIFORM_INT:          defaultValue = std::make_any<int>(GetUniformInt(uniformName));        break;
+			case EUniformType::UNIFORM_FLOAT:        defaultValue = std::make_any<float>(GetUniformFloat(uniformName));    break;
+			case EUniformType::UNIFORM_FLOAT_VEC2:   defaultValue = std::make_any<glm::vec2>(GetUniformVec2(uniformName)); break;
+			case EUniformType::UNIFORM_FLOAT_VEC3:   defaultValue = std::make_any<glm::vec3>(GetUniformVec3(uniformName)); break;
+			case EUniformType::UNIFORM_FLOAT_VEC4:   defaultValue = std::make_any<glm::vec4>(GetUniformVec4(uniformName)); break;
+			case EUniformType::UNIFORM_FLOAT_MAT3:   defaultValue = std::make_any<glm::mat3>(GetUniformMat3(uniformName)); break;
+			case EUniformType::UNIFORM_FLOAT_MAT4:   defaultValue = std::make_any<glm::mat4>(GetUniformMat4(uniformName)); break;
+			case EUniformType::UNIFORM_SAMPLER_2D:   defaultValue = std::make_any<Texture*>(nullptr);                      break;
+			case EUniformType::UNIFORM_SAMPLER_CUBE: defaultValue = std::make_any<Texture*>(nullptr);                      break;
 			}
 
 			if (defaultValue.has_value())
@@ -113,6 +116,11 @@ void AmberRendering::Resources::Shader::SetUniformVec4(const std::string_view p_
 	glUniform4f(GetUniformLocation(p_name), p_vec4.x, p_vec4.y, p_vec4.z, p_vec4.w);
 }
 
+void AmberRendering::Resources::Shader::SetUniformMat3(const std::string_view p_name, const glm::mat3& p_mat3)
+{
+	glUniformMatrix3fv(GetUniformLocation(p_name), 1, GL_FALSE, &p_mat3[0][0]);
+}
+
 void AmberRendering::Resources::Shader::SetUniformMat4(const std::string_view p_name, const glm::mat4& p_mat4)
 {
 	glUniformMatrix4fv(GetUniformLocation(p_name), 1, GL_FALSE, &p_mat4[0][0]);
@@ -151,6 +159,13 @@ glm::vec4 AmberRendering::Resources::Shader::GetUniformVec4(const std::string& p
 	GLfloat values[4];
 	glGetUniformfv(ID, GetUniformLocation(p_name), values);
 	return reinterpret_cast<glm::vec4&>(values);
+}
+
+glm::mat3 AmberRendering::Resources::Shader::GetUniformMat3(const std::string& p_name)
+{
+	GLfloat values[9];
+	glGetUniformfv(ID, GetUniformLocation(p_name), values);
+	return reinterpret_cast<glm::mat3&>(values);
 }
 
 glm::mat4 AmberRendering::Resources::Shader::GetUniformMat4(const std::string& p_name)

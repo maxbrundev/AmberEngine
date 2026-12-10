@@ -67,7 +67,20 @@ void AmberCore::Resources::Material::Bind(const AmberRendering::Resources::Textu
 						m_shader->SetUniformVec4(name, std::any_cast<glm::vec4>(value));
 					}
 					break;
+				case AmberRendering::Resources::EUniformType::UNIFORM_FLOAT_MAT3:
+					if (value.type() == typeid(glm::mat3))
+					{
+						m_shader->SetUniformMat3(name, std::any_cast<glm::mat3>(value));
+					}
+					break;
+				case AmberRendering::Resources::EUniformType::UNIFORM_FLOAT_MAT4:
+					if (value.type() == typeid(glm::mat4))
+					{
+						m_shader->SetUniformMat4(name, std::any_cast<glm::mat4>(value));
+					}
+					break;
 				case AmberRendering::Resources::EUniformType::UNIFORM_SAMPLER_2D:
+				case AmberRendering::Resources::EUniformType::UNIFORM_SAMPLER_CUBE:
 					{
 						if (value.type() == typeid(AmberRendering::Resources::Texture*))
 						{
