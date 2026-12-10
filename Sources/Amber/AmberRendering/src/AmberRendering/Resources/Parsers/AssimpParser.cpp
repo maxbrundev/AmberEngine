@@ -90,13 +90,17 @@ void AmberRendering::Resources::Parsers::AssimpParser::ProcessMesh(const aiMatri
 {
 	const aiMatrix4x4 meshTransformation = *p_transform;
 
+	const aiMatrix3x3 directionTransformation = aiMatrix3x3(meshTransformation);
+	aiMatrix3x3 normalTransformation = directionTransformation;
+	normalTransformation.Inverse().Transpose();
+
 	for (uint32_t i = 0; i < p_mesh->mNumVertices; i++)
 	{
 		const aiVector3D position = meshTransformation * p_mesh->mVertices[i];
-		const aiVector3D normal = meshTransformation * (p_mesh->mNormals ? p_mesh->mNormals[i] : aiVector3D(0.0f, 0.0f, 0.0f));
+		const aiVector3D normal = p_mesh->mNormals ? (normalTransformation * p_mesh->mNormals[i]).NormalizeSafe() : aiVector3D(0.0f, 0.0f, 0.0f);
 		const aiVector3D texCoords = p_mesh->mTextureCoords[0] ? p_mesh->mTextureCoords[0][i] : aiVector3D(0.0f, 0.0f, 0.0f);
-		const aiVector3D tangent = p_mesh->mTangents ? meshTransformation * p_mesh->mTangents[i] : aiVector3D(0.0f, 0.0f, 0.0f);
-		const aiVector3D bitangent = p_mesh->mBitangents ? meshTransformation * p_mesh->mBitangents[i] : aiVector3D(0.0f, 0.0f, 0.0f);
+		const aiVector3D tangent = p_mesh->mTangents ? (directionTransformation * p_mesh->mTangents[i]).NormalizeSafe() : aiVector3D(0.0f, 0.0f, 0.0f);
+		const aiVector3D bitangent = p_mesh->mBitangents ? (directionTransformation * p_mesh->mBitangents[i]).NormalizeSafe() : aiVector3D(0.0f, 0.0f, 0.0f);
 
 		p_outVertices.push_back
 		(
