@@ -76,5 +76,7 @@ namespace AmberWindowing::Context
 		std::pair<uint16_t, uint16_t> m_size;
 		bool m_fullscreen;
 		ECursorMode m_cursorMode;
+
+		uint64_t m_closeEventListenerId;
 	};
 }

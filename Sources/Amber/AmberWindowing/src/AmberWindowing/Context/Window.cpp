@@ -31,13 +31,16 @@ m_fullscreen(p_windowSettings.FullScreen)
 
 	m_device.SetVsync(p_windowSettings.Vsync);
 
-	CLOSE_EVENT.AddListener(std::bind(&Window::SetShouldClose, this, std::placeholders::_1));
+	m_closeEventListenerId = CLOSE_EVENT.AddListener(std::bind(&Window::SetShouldClose, this, std::placeholders::_1));
 	ResizeEvent.AddListener(std::bind(&Window::OnResizeWindow, this, std::placeholders::_1, std::placeholders::_2));
 	FrameBufferResizeEvent.AddListener(std::bind(&Window::OnResizeFramebuffer, this, std::placeholders::_1, std::placeholders::_2));
 }
 
 AmberWindowing::Context::Window::~Window()
 {
+	CLOSE_EVENT.RemoveListener(m_closeEventListenerId);
+	WINDOWS_MAP.erase(m_glfwWindow);
+
 	glfwDestroyWindow(m_glfwWindow);
 }
 
