@@ -5,6 +5,7 @@
 #include "AmberCore/Helpers/GUIDrawer.h"
 #include "AmberCore/Resources/Loaders/MaterialLoader.h"
 #include "AmberEditor/Core/EditorAction.h"
+#include "AmberEditor/Data/EditorConstants.h"
 #include "AmberEditor/Panels/AssetView.h"
 #include "AmberTools/Global/ServiceLocator.h"
 #include "AmberUI/Widgets/Button.h"
@@ -127,7 +128,7 @@ void AmberEditor::Panels::MaterialEditor::OnShaderDropped()
 void AmberEditor::Panels::MaterialEditor::CreateHeaderButtons()
 {
 	auto& saveButton = CreateWidget<AmberUI::Widgets::Button>("Save to file");
-	saveButton.IdleBackgroundColor = { 0.0f, 0.5f, 0.0f };
+	saveButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_VALIDATE_COLOR);
 	saveButton.ClickedEvent += [this]
 	{
 		if (m_target)
@@ -139,7 +140,7 @@ void AmberEditor::Panels::MaterialEditor::CreateHeaderButtons()
 	saveButton.LineBreak = false;
 
 	auto& reloadButton = CreateWidget<AmberUI::Widgets::Button>("Reload from file");
-	reloadButton.IdleBackgroundColor = { 0.7f, 0.5f, 0.0f };
+	reloadButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_ACTION_COLOR);
 	reloadButton.ClickedEvent += [this]
 	{
 		if (m_target)
@@ -153,12 +154,12 @@ void AmberEditor::Panels::MaterialEditor::CreateHeaderButtons()
 	reloadButton.LineBreak = false;
 
 	auto& previewButton = CreateWidget<AmberUI::Widgets::Button>("Preview");
-	previewButton.IdleBackgroundColor = { 0.7f, 0.5f, 0.0f };
+	previewButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_ACTION_COLOR);
 	previewButton.ClickedEvent += std::bind(&MaterialEditor::Preview, this);
 	previewButton.LineBreak = false;
 
 	auto& resetButton = CreateWidget<AmberUI::Widgets::Button>("Reset to default");
-	resetButton.IdleBackgroundColor = { 0.5f, 0.0f, 0.0f };
+	resetButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_DELETE_COLOR);
 	resetButton.ClickedEvent += std::bind(&MaterialEditor::Reset, this);
 }
 
@@ -271,11 +272,11 @@ void DrawHybridVec3(AmberUI::WidgetContainer& p_root, const std::string& p_name,
 	rgbWidget.LineBreak = false;
 
 	auto& xyzButton = rightSide.CreateWidget<AmberUI::Widgets::Button>("XYZ");
-	xyzButton.IdleBackgroundColor = { 0.7f, 0.5f, 0.0f };
+	xyzButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_ACTION_COLOR);
 	xyzButton.LineBreak = false;
 
 	auto& rgbButton = rightSide.CreateWidget<AmberUI::Widgets::Button>("RGB");
-	rgbButton.IdleBackgroundColor = { 0.7f, 0.5f, 0.0f };
+	rgbButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_ACTION_COLOR);
 
 	xyzButton.ClickedEvent += [&]
 	{
@@ -336,11 +337,11 @@ void DrawHybridVec4(AmberUI::WidgetContainer& p_root, const std::string& p_name,
 	rgbaWidget.LineBreak = false;
 
 	auto& xyzwButton = rightSide.CreateWidget<AmberUI::Widgets::Button>("XYZW");
-	xyzwButton.IdleBackgroundColor = { 0.7f, 0.5f, 0.0f };
+	xyzwButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_ACTION_COLOR);
 	xyzwButton.LineBreak = false;
 
 	auto& rgbaButton = rightSide.CreateWidget<AmberUI::Widgets::Button>("RGBA");
-	rgbaButton.IdleBackgroundColor = { 0.7f, 0.5f, 0.0f };
+	rgbaButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_ACTION_COLOR);
 
 	xyzwButton.ClickedEvent += [&]
 	{

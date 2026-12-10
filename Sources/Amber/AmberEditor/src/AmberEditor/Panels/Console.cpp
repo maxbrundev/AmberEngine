@@ -4,6 +4,7 @@
 
 #include "AmberDebug/Logger.h"
 #include "AmberEditor/Core/EditorAction.h"
+#include "AmberEditor/Data/EditorConstants.h"
 #include "AmberUI/Widgets/Button.h"
 #include "AmberUI/Widgets/CheckBox.h"
 #include "AmberUI/Widgets/Separator.h"
@@ -47,7 +48,7 @@ AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings)
 
 	auto& clearButton = CreateWidget<AmberUI::Widgets::Button>("Clear");
 	clearButton.Size = { 50.f, 0.f };
-	clearButton.IdleBackgroundColor = { 0.5f, 0.f, 0.f };
+	clearButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_DELETE_COLOR);
 	clearButton.ClickedEvent += std::bind(&Console::Clear, this);
 	clearButton.LineBreak = false;
 

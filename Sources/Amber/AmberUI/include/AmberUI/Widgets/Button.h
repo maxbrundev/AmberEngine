@@ -11,6 +11,8 @@ namespace AmberUI::Widgets
 		Button(const std::string& p_label = "", const glm::vec2& p_size = glm::vec2(0.f, 0.f), bool p_disabled = false);
 		virtual ~Button() override = default;
 
+		void SetBackgroundColor(const AmberRendering::Data::Color& p_color);
+
 	protected:
 		virtual void DrawImplementation() override;
 

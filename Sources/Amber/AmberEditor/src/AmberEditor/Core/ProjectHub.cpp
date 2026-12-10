@@ -2,6 +2,7 @@
 
 #include "AmberEditor/Core/ProjectHub.h"
 
+#include "AmberEditor/Data/EditorConstants.h"
 #include "AmberTools/Utils/PathParser.h"
 #include "AmberUI/Widgets/Button.h"
 #include "AmberUI/Widgets/Column.h"
@@ -53,8 +54,9 @@ public:
 
 		UpdateGoButton("");
 
-		openProjectButton.IdleBackgroundColor = { 0.7f, 0.5f, 0.f };
-		newProjectButton.IdleBackgroundColor = { 0.f, 0.5f, 0.0f };
+		openProjectButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_ACTION_COLOR);
+		newProjectButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_VALIDATE_COLOR);
+		m_goButton->SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_VALIDATE_COLOR);
 
 		openProjectButton.ClickedEvent += [this]
 		{
@@ -127,8 +129,8 @@ public:
 					auto& openButton = actions.CreateWidget<AmberUI::Widgets::Button>("Open");
 					auto& deleteButton = actions.CreateWidget<AmberUI::Widgets::Button>("Delete");
 
-					openButton.IdleBackgroundColor = { 0.7f, 0.5f, 0.f };
-					deleteButton.IdleBackgroundColor = { 0.5f, 0.f, 0.f };
+					openButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_ACTION_COLOR);
+					deleteButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_DELETE_COLOR);
 
 					openButton.ClickedEvent += [this, line]
 					{
@@ -170,7 +172,6 @@ public:
 	void UpdateGoButton(const std::string& p_path)
 	{
 		bool validPath = p_path != "";
-		m_goButton->IdleBackgroundColor = validPath ? AmberRendering::Data::Color{ 0.f, 0.5f, 0.0f } : AmberRendering::Data::Color{ 0.1f, 0.1f, 0.1f };
 		m_goButton->Disabled = !validPath;
 	}
 

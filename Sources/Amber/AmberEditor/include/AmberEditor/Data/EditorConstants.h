@@ -1,5 +1,7 @@
 #pragma once
 
+#include "AmberRendering/Data/Color.h"
+
 namespace AmberEditor::Data::EditorConstants
 {
 	constexpr const char* ENGINE_ASSETS_PATH = "Data\\Engine\\";
@@ -17,4 +19,8 @@ namespace AmberEditor::Data::EditorConstants
 	constexpr float EDITOR_FONT_SIZE_SMALL = 12;
 	constexpr float EDITOR_FONT_SIZE_MEDIUM = 14;
 	constexpr float EDITOR_FONT_SIZE_BIG = 16;
+
+	inline const AmberRendering::Data::Color BUTTON_VALIDATE_COLOR = { 0.14f, 0.47f, 0.24f };
+	inline const AmberRendering::Data::Color BUTTON_ACTION_COLOR = { 0.79f, 0.42f, 0.0f };
+	inline const AmberRendering::Data::Color BUTTON_DELETE_COLOR = { 0.6f, 0.16f, 0.16f };
 }

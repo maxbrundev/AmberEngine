@@ -4,6 +4,7 @@
 
 #include "AmberCore/Helpers/GUIDrawer.h"
 #include "AmberEditor/Core/EditorAction.h"
+#include "AmberEditor/Data/EditorConstants.h"
 #include "AmberEditor/Panels/AssetView.h"
 #include "AmberTools/Utils/SizeConverter.h"
 #include "AmberUI/Widgets/ComboBox.h"
@@ -101,13 +102,13 @@ void AmberEditor::Panels::AssetProperties::Preview()
 void AmberEditor::Panels::AssetProperties::CreateHeaderButtons()
 {
 	m_applyButton = &CreateWidget<AmberUI::Widgets::Button>("Apply");
-	m_applyButton->IdleBackgroundColor = { 0.0f, 0.5f, 0.0f };
+	m_applyButton->SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_VALIDATE_COLOR);
 	m_applyButton->Enabled = false;
 	m_applyButton->LineBreak = false;
 	m_applyButton->ClickedEvent += std::bind(&AssetProperties::Apply, this);
 
 	m_revertButton = &CreateWidget<AmberUI::Widgets::Button>("Revert");
-	m_revertButton->IdleBackgroundColor = { 0.7f, 0.5f, 0.0f };
+	m_revertButton->SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_ACTION_COLOR);
 	m_revertButton->Enabled = false;
 	m_revertButton->LineBreak = false;
 	m_revertButton->ClickedEvent += [this]
@@ -116,13 +117,13 @@ void AmberEditor::Panels::AssetProperties::CreateHeaderButtons()
 	};
 
 	m_previewButton = &CreateWidget<AmberUI::Widgets::Button>("Preview");
-	m_previewButton->IdleBackgroundColor = { 0.7f, 0.5f, 0.0f };
+	m_previewButton->SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_ACTION_COLOR);
 	m_previewButton->Enabled = false;
 	m_previewButton->LineBreak = false;
 	m_previewButton->ClickedEvent += std::bind(&AssetProperties::Preview, this);
 
 	m_resetButton = &CreateWidget<AmberUI::Widgets::Button>("Reset to default");
-	m_resetButton->IdleBackgroundColor = { 0.5f, 0.0f, 0.0f };
+	m_resetButton->SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_DELETE_COLOR);
 	m_resetButton->Enabled = false;
 	m_resetButton->LineBreak = false;
 	m_resetButton->ClickedEvent += [this]

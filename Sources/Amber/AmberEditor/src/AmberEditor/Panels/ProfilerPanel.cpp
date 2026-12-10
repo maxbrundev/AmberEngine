@@ -3,6 +3,7 @@
 #include "AmberEditor/Panels/ProfilerPanel.h"
 
 #include "AmberDebug/Logger.h"
+#include "AmberEditor/Data/EditorConstants.h"
 #include "AmberUI/Widgets/CheckBox.h"
 #include "AmberUI/Widgets/Separator.h"
 
@@ -17,7 +18,7 @@ m_frequency(p_frequency)
 
 	m_fpsText = &CreateWidget<AmberUI::Widgets::TextColored>("");
 	m_captureResumeButton = &CreateWidget<AmberUI::Widgets::Button>("Capture");
-	m_captureResumeButton->IdleBackgroundColor = { 0.7f, 0.5f, 0.f };
+	m_captureResumeButton->SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_ACTION_COLOR);
 	m_captureResumeButton->ClickedEvent += [this]
 	{
 		m_profilingMode = m_profilingMode == EProfilingMode::CAPTURE ? EProfilingMode::DEFAULT : EProfilingMode::CAPTURE;

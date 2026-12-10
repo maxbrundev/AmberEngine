@@ -4,6 +4,7 @@
 
 #include "AmberCore/Helpers/GUIDrawer.h"
 #include "AmberEditor/Core/EditorAction.h"
+#include "AmberEditor/Data/EditorConstants.h"
 #include "AmberUI/Widgets/Column.h"
 #include "AmberUI/Widgets/GroupCollapsible.h"
 #include "AmberUI/Widgets/Separator.h"
@@ -13,7 +14,7 @@ AmberUI::Panels::APanelWindow(p_title, p_opened, p_windowSettings),
 m_projectFile(EDITOR_CONTEXT(ProjectSettings))
 {
 	auto& saveButton = CreateWidget<AmberUI::Widgets::Button>("Apply");
-	saveButton.IdleBackgroundColor = { 0.0f, 0.5f, 0.0f };
+	saveButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_VALIDATE_COLOR);
 	saveButton.ClickedEvent += [this]
 	{
 		EDITOR_CONTEXT(ApplyProjectSettings());
@@ -23,7 +24,7 @@ m_projectFile(EDITOR_CONTEXT(ProjectSettings))
 	saveButton.LineBreak = false;
 
 	auto& resetButton = CreateWidget<AmberUI::Widgets::Button>("Reset");
-	resetButton.IdleBackgroundColor = { 0.5f, 0.0f, 0.0f };
+	resetButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_DELETE_COLOR);
 	resetButton.ClickedEvent += [this]
 	{
 		EDITOR_CONTEXT(ResetProjectSettings());

@@ -6,6 +6,7 @@
 #include "AmberCore/SceneSystem/SceneManager.h"
 #include "AmberDebug/Logger.h"
 #include "AmberEditor/Core/EditorAction.h"
+#include "AmberEditor/Data/EditorConstants.h"
 #include "AmberEditor/Panels/AssetProperties.h"
 #include "AmberEditor/Panels/AssetView.h"
 #include "AmberEditor/Panels/MaterialEditor.h"
@@ -947,11 +948,11 @@ m_projectScriptFolder(p_projectScriptFolder)
 	auto& refreshButton = CreateWidget<AmberUI::Widgets::Button>("Rescan assets");
 	refreshButton.ClickedEvent += std::bind(&AssetBrowser::Refresh, this);
 	refreshButton.LineBreak = false;
-	refreshButton.IdleBackgroundColor = { 0.f, 0.5f, 0.0f };
+	refreshButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_VALIDATE_COLOR);
 
 	auto& importButton = CreateWidget<AmberUI::Widgets::Button>("Import asset");
 	importButton.ClickedEvent += EDITOR_BIND(ImportAsset, m_projectAssetFolder);
-	importButton.IdleBackgroundColor = { 0.7f, 0.5f, 0.0f };
+	importButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_ACTION_COLOR);
 
 	m_assetList = &CreateWidget<AmberUI::Widgets::Group>();
 

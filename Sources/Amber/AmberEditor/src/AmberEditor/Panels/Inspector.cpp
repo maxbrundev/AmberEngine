@@ -18,6 +18,7 @@
 #include "AmberCore/ECS/Components/CSpotLight.h"
 #include "AmberCore/Helpers/GUIDrawer.h"
 #include "AmberEditor/Core/EditorAction.h"
+#include "AmberEditor/Data/EditorConstants.h"
 #include "AmberUI/WidgetContainer.h"
 #include "AmberUI/Widgets/Button.h"
 #include "AmberUI/Widgets/Column.h"
@@ -87,7 +88,7 @@ m_targetActor(nullptr)
 		componentSelectorWidget.Choices.emplace(13, "Character Controller");
 
 		auto& addComponentButton = m_inspectorHeader->CreateWidget<AmberUI::Widgets::Button>("Add Component", glm::vec2{ 100.f, 0 });
-		addComponentButton.IdleBackgroundColor = AmberRendering::Data::Color{ 0.7f, 0.5f, 0.f };
+		addComponentButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_ACTION_COLOR);
 		addComponentButton.TextColor = AmberRendering::Data::Color::WHITE;
 		addComponentButton.ClickedEvent += [&componentSelectorWidget, this]
 		{
@@ -117,7 +118,6 @@ m_targetActor(nullptr)
 			auto defineButtonsStates = [&addComponentButton](bool p_componentExists)
 			{
 				addComponentButton.Disabled = p_componentExists;
-				addComponentButton.IdleBackgroundColor = !p_componentExists ? AmberRendering::Data::Color{ 0.7f, 0.5f, 0.f } : AmberRendering::Data::Color{ 0.1f, 0.1f, 0.1f };
 			};
 
 			switch (p_value)
@@ -152,7 +152,7 @@ m_targetActor(nullptr)
 		};
 
 		auto& addScriptButton = m_inspectorHeader->CreateWidget<AmberUI::Widgets::Button>("Add Script", glm::vec2{ 100.0f, 0.0f });
-		addScriptButton.IdleBackgroundColor = AmberRendering::Data::Color{ 0.7f, 0.5f, 0.0f };
+		addScriptButton.SetBackgroundColor(AmberEditor::Data::EditorConstants::BUTTON_ACTION_COLOR);
 		addScriptButton.TextColor = AmberRendering::Data::Color::WHITE;
 		addScriptButton.ClickedEvent += [&scriptSelectorWidget, this]
 		{
