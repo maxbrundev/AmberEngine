@@ -4,6 +4,8 @@
 #include "AmberRendering/Data/Frustum.h"
 #include "AmberRendering/Resources/IMesh.h"
 #include "AmberRendering/Settings/ECullingOptions.h"
+#include "AmberRendering/Settings/EFrustumBehaviour.h"
+#include "AmberRendering/Settings/EFrustumBounding.h"
 #include "AmberRendering/Settings/EPrimitiveMode.h"
 
 namespace AmberRendering::Resources
@@ -57,7 +59,9 @@ namespace AmberRendering::Core
 		std::vector<AmberRendering::Resources::Mesh*> GetMeshesInFrustum
 		(
 			const AmberRendering::Resources::Model& p_model,
-			const AmberRendering::Geometry::BoundingSphere& p_modelBoundingSphere,
+			const AmberRendering::Settings::EFrustumBehaviour p_frustumBehaviour,
+			const AmberRendering::Settings::EFrustumBounding p_boundingMode,
+			const AmberRendering::Geometry::BoundingSphere& p_modelCustomBoundingSphere,
 			const AmberMaths::Transform& p_modelTransform,
 			const AmberRendering::Data::Frustum& p_frustum,
 			AmberRendering::Settings::ECullingOptions p_cullingOptions

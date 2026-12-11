@@ -53,12 +53,19 @@ void AmberCore::Scripting::LuaComponentBinder::BindComponent(sol::state& p_luaSt
 		"GetWorldRight", &ECS::Components::CTransform::GetWorldRight
 		);
 
-	p_luaState.new_enum<ECS::Components::CModelRenderer::EFrustumBehaviour>("FrustumBehaviour",
+	p_luaState.new_enum<AmberRendering::Settings::EFrustumBehaviour>("FrustumBehaviour",
 		{
-			{"DISABLED", ECS::Components::CModelRenderer::EFrustumBehaviour::DISABLED},
-			{"CULL_MODEL", ECS::Components::CModelRenderer::EFrustumBehaviour::CULL_MODEL},
-			{"CULL_MESHES", ECS::Components::CModelRenderer::EFrustumBehaviour::CULL_MESHES},
-			{"CULL_CUSTOM", ECS::Components::CModelRenderer::EFrustumBehaviour::CULL_CUSTOM}
+			{"DISABLED", AmberRendering::Settings::EFrustumBehaviour::DISABLED},
+			{"CULL_MODEL", AmberRendering::Settings::EFrustumBehaviour::CULL_MODEL},
+			{"CULL_MESHES", AmberRendering::Settings::EFrustumBehaviour::CULL_MESHES},
+			{"CULL_CUSTOM", AmberRendering::Settings::EFrustumBehaviour::CULL_CUSTOM}
+		});
+
+	p_luaState.new_enum<AmberRendering::Settings::EFrustumBounding>("FrustumBounding",
+		{
+			{"SPHERE", AmberRendering::Settings::EFrustumBounding::SPHERE},
+			{"AABB", AmberRendering::Settings::EFrustumBounding::AABB},
+			{"OBB", AmberRendering::Settings::EFrustumBounding::OBB}
 		});
 
 	p_luaState.new_usertype<ECS::Components::CModelRenderer>("ModelRenderer",
@@ -66,7 +73,9 @@ void AmberCore::Scripting::LuaComponentBinder::BindComponent(sol::state& p_luaSt
 		"GetModel", &ECS::Components::CModelRenderer::GetModel,
 		"SetModel", &ECS::Components::CModelRenderer::SetModel,
 		"GetFrustumBehaviour", &ECS::Components::CModelRenderer::GetFrustumBehaviour,
-		"SetFrustumBehaviour", &ECS::Components::CModelRenderer::SetFrustumBehaviour
+		"SetFrustumBehaviour", &ECS::Components::CModelRenderer::SetFrustumBehaviour,
+		"GetFrustumBounding", &ECS::Components::CModelRenderer::GetFrustumBounding,
+		"SetFrustumBounding", &ECS::Components::CModelRenderer::SetFrustumBounding
 		);
 
 	p_luaState.new_usertype<ECS::Components::CMaterialRenderer>("MaterialRenderer",

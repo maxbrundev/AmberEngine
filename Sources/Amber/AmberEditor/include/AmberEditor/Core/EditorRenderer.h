@@ -39,6 +39,8 @@ namespace AmberEditor::Core
 		void RenderActorOutlinePass(const std::vector<AmberCore::ECS::Actor*>& p_actor, bool p_toStencil, bool p_isSelected = false);
 		void RenderActorCollider(AmberCore::ECS::Actor& p_actor);
 		void RenderBoundingSpheres(AmberCore::ECS::Components::CModelRenderer& p_modelRenderer);
+		void RenderAlignedBoundingBox(AmberCore::ECS::Components::CModelRenderer& p_modelRenderer);
+		void RenderOrientedBoundingBox(AmberCore::ECS::Components::CModelRenderer& p_modelRenderer);
 		void RenderLightBounds(AmberCore::ECS::Components::CLight& p_light);
 
 		void RenderGizmo(const glm::vec3& p_position, const glm::quat& p_rotation, Core::EGizmoOperation p_operation, bool p_pickable, int p_highlightedAxis = -1);

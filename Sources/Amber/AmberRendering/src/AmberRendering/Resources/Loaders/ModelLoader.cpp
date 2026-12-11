@@ -15,6 +15,7 @@ AmberRendering::Resources::Model* AmberRendering::Resources::Loaders::ModelLoade
 	if (ASSIMP.LoadModel(p_filePath, model->m_meshes, model->m_materialNames, p_parserFlags))
 	{
 		model->LoadedTextureData = std::move(ASSIMP.TextureData);
+		model->ComputeBoundingBox();
 		model->ComputeBoundingSphere();
 		return model;
 	}

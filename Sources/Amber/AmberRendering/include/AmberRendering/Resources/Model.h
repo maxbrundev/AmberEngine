@@ -18,12 +18,14 @@ namespace AmberRendering::Resources
 		std::vector<std::string>& GetMaterialNames();
 		const std::vector<Mesh*>& GetMeshes() const;
 
+		const AmberRendering::Geometry::BoundingBox& GetBoundingBox() const;
 		const AmberRendering::Geometry::BoundingSphere& GetBoundingSphere() const;
 
 	private:
 		Model(const std::string& p_filePath);
 		~Model();
 
+		void ComputeBoundingBox();
 		void ComputeBoundingSphere();
 
 	public:
@@ -34,6 +36,7 @@ namespace AmberRendering::Resources
 		std::vector<std::string> m_materialNames;
 		std::vector<Mesh*> m_meshes;
 
+		AmberRendering::Geometry::BoundingBox m_boundingBox;
 		AmberRendering::Geometry::BoundingSphere m_boundingSphere;
 	};
 }

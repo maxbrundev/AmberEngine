@@ -105,23 +105,21 @@ AmberCore::Rendering::ECSRenderer::FindAndSortFrustumCulledDrawables(const Scene
 
 					AmberRendering::Settings::ECullingOptions cullingOptions = AmberRendering::Settings::ECullingOptions::NONE;
 
-					if (modelRenderer->GetFrustumBehaviour() != ECS::Components::CModelRenderer::EFrustumBehaviour::DISABLED)
+					if (modelRenderer->GetFrustumBehaviour() != AmberRendering::Settings::EFrustumBehaviour::DISABLED)
 					{
 						cullingOptions |= AmberRendering::Settings::ECullingOptions::FRUSTUM_PER_MODEL;
 					}
 
-					if (modelRenderer->GetFrustumBehaviour() == ECS::Components::CModelRenderer::EFrustumBehaviour::CULL_MESHES)
+					if (modelRenderer->GetFrustumBehaviour() == AmberRendering::Settings::EFrustumBehaviour::CULL_MESHES)
 					{
 						cullingOptions |= AmberRendering::Settings::ECullingOptions::FRUSTUM_PER_MESH;
 					}
-
-					const AmberRendering::Geometry::BoundingSphere& modelBoundingSphere = modelRenderer->GetFrustumBehaviour() == ECS::Components::CModelRenderer::EFrustumBehaviour::CULL_CUSTOM ? modelRenderer->GetCustomBoundingSphere() : model->GetBoundingSphere();
 
 					std::vector<AmberRendering::Resources::Mesh*> meshes;
 
 					{
 						PROFILER_SPY("Frustum Culling");
-						meshes = GetMeshesInFrustum(*model, modelBoundingSphere, transform, p_frustum, cullingOptions);
+						meshes = GetMeshesInFrustum(*model, modelRenderer->GetFrustumBehaviour(), modelRenderer->GetFrustumBounding(), modelRenderer->GetCustomBoundingSphere(), transform, p_frustum, cullingOptions);
 					}
 
 					if (!meshes.empty())

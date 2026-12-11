@@ -120,6 +120,8 @@ void AmberEditor::Panels::MenuBar::CreateSettingsMenu()
 
 	auto& debuggingMenu = settingsMenu.CreateWidget<AmberUI::Widgets::MenuList>("Debugging");
 	debuggingMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Show geometry bounds", "", true, Settings::EditorSettings::SHOW_GEOMETRY_BOUNDS).ValueChangedEvent += [](bool p_value) { Settings::EditorSettings::SHOW_GEOMETRY_BOUNDS = p_value; };
+	debuggingMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Show geometry aligned bounding box", "", true, Settings::EditorSettings::SHOW_GEOMETRY_ALIGNED_BOUNDING_BOX).ValueChangedEvent += [](bool p_value) { Settings::EditorSettings::SHOW_GEOMETRY_ALIGNED_BOUNDING_BOX = p_value; };
+	debuggingMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Show geometry oriented bounding box", "", true, Settings::EditorSettings::SHOW_GEOMETRY_ORIENTED_BOUNDING_BOX).ValueChangedEvent += [](bool p_value) { Settings::EditorSettings::SHOW_GEOMETRY_ORIENTED_BOUNDING_BOX = p_value; };
 	debuggingMenu.CreateWidget<AmberUI::Widgets::MenuItem>("Show light bounds", "", true, Settings::EditorSettings::SHOW_LIGHT_BOUNDS).ValueChangedEvent += [](bool p_value) { Settings::EditorSettings::SHOW_LIGHT_BOUNDS = p_value; };
 
 	auto& frustumCullingMenu = debuggingMenu.CreateWidget<AmberUI::Widgets::MenuList>("Frustum culling visualizer...");

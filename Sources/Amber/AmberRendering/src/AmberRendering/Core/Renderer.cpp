@@ -141,7 +141,9 @@ void AmberRendering::Core::Renderer::SetViewport(uint32_t p_x, uint32_t p_y, uin
 std::vector<AmberRendering::Resources::Mesh*> AmberRendering::Core::Renderer::GetMeshesInFrustum
 (
 	const AmberRendering::Resources::Model& p_model,
-	const AmberRendering::Geometry::BoundingSphere& p_modelBoundingSphere,
+	const AmberRendering::Settings::EFrustumBehaviour p_frustumBehaviour,
+	const AmberRendering::Settings::EFrustumBounding p_boundingMode,
+	const AmberRendering::Geometry::BoundingSphere& p_modelCustomBoundingSphere,
 	const AmberMaths::Transform& p_modelTransform,
 	const AmberRendering::Data::Frustum& p_frustum,
 	AmberRendering::Settings::ECullingOptions p_cullingOptions
@@ -149,7 +151,23 @@ std::vector<AmberRendering::Resources::Mesh*> AmberRendering::Core::Renderer::Ge
 {
 	const bool frustumPerModel = AmberRendering::Settings::IsFlagSet(Settings::ECullingOptions::FRUSTUM_PER_MODEL, p_cullingOptions);
 
-	if (!frustumPerModel || p_frustum.BoundingSphereInFrustum(p_modelBoundingSphere, p_modelTransform))
+	const AmberRendering::Geometry::BoundingSphere& modelBoundingSphere = p_frustumBehaviour == Settings::EFrustumBehaviour::CULL_CUSTOM ? p_modelCustomBoundingSphere : p_model.GetBoundingSphere();
+
+	bool isModelInFrustum = false;
+
+	if (frustumPerModel)
+	{
+		if (p_boundingMode == Settings::EFrustumBounding::SPHERE || p_frustumBehaviour == Settings::EFrustumBehaviour::CULL_CUSTOM)
+		{
+			isModelInFrustum = p_frustum.BoundingSphereInFrustum(modelBoundingSphere, p_modelTransform);
+		}
+		else
+		{
+			isModelInFrustum = p_boundingMode == Settings::EFrustumBounding::AABB ? p_frustum.AlignedBoundingBoxInFrustum(p_model.GetBoundingBox(), p_modelTransform) : p_frustum.OrientedBoundingBoxInFrustum(p_model.GetBoundingBox(), p_modelTransform);
+		}
+	}
+
+	if (!frustumPerModel || isModelInFrustum)
 	{
 		std::vector<AmberRendering::Resources::Mesh*> result;
 
@@ -159,7 +177,25 @@ std::vector<AmberRendering::Resources::Mesh*> AmberRendering::Core::Renderer::Ge
 
 		for (Resources::Mesh* mesh : meshes)
 		{
-			if (meshes.size() == 1 || !frustumPerMesh || p_frustum.BoundingSphereInFrustum(mesh->GetBoundingSphere(), p_modelTransform))
+			bool isMeshInFrustum = false;
+
+			if (meshes.size() != 1 && frustumPerMesh)
+			{
+				switch (p_boundingMode)
+				{
+				case Settings::EFrustumBounding::SPHERE:
+					isMeshInFrustum = p_frustum.BoundingSphereInFrustum(mesh->GetBoundingSphere(), p_modelTransform);
+					break;
+				case Settings::EFrustumBounding::AABB:
+					isMeshInFrustum = p_frustum.AlignedBoundingBoxInFrustum(mesh->GetBoundingBox(), p_modelTransform);
+					break;
+				case Settings::EFrustumBounding::OBB:
+					isMeshInFrustum = p_frustum.OrientedBoundingBoxInFrustum(mesh->GetBoundingBox(), p_modelTransform);
+					break;
+				}
+			}
+
+			if (meshes.size() == 1 || !frustumPerMesh || isMeshInFrustum)
 			{
 				result.push_back(mesh);
 			}

@@ -549,6 +549,16 @@ void AmberEditor::Core::EditorRenderer::RenderActorOutlinePass(AmberCore::ECS::A
 			{
 				RenderBoundingSpheres(*modelRenderer);
 			}
+
+			if (p_isSelected && Settings::EditorSettings::SHOW_GEOMETRY_ALIGNED_BOUNDING_BOX && !p_toStencil)
+			{
+				RenderAlignedBoundingBox(*modelRenderer);
+			}
+			
+			if (p_isSelected && Settings::EditorSettings::SHOW_GEOMETRY_ORIENTED_BOUNDING_BOX && !p_toStencil)
+			{
+				RenderOrientedBoundingBox(*modelRenderer);
+			}
 		}
 
 		// Render the camera component outline.
@@ -629,6 +639,16 @@ void AmberEditor::Core::EditorRenderer::RenderActorOutlinePass(const std::vector
 				if (p_isSelected && Settings::EditorSettings::SHOW_GEOMETRY_BOUNDS && !p_toStencil)
 				{
 					RenderBoundingSpheres(*modelRenderer);
+				}
+
+				if (p_isSelected && Settings::EditorSettings::SHOW_GEOMETRY_ALIGNED_BOUNDING_BOX && !p_toStencil)
+				{
+					RenderAlignedBoundingBox(*modelRenderer);
+				}
+
+				if (p_isSelected && Settings::EditorSettings::SHOW_GEOMETRY_ORIENTED_BOUNDING_BOX && !p_toStencil)
+				{
+					RenderOrientedBoundingBox(*modelRenderer);
 				}
 			}
 
@@ -796,6 +816,114 @@ void AmberEditor::Core::EditorRenderer::RenderBoundingSpheres(AmberCore::ECS::Co
 			m_context.ShapeDrawer->DrawLine(boundingSphereCenter + actorRotation * (glm::vec3{ 0.f, sin(i * (3.14f / 180.0f)), cos(i * (3.14f / 180.0f)) } * scaledRadius), boundingSphereCenter + actorRotation * (glm::vec3{ 0.f, sin((i + 10.0f) * (3.14f / 180.0f)), cos((i + 10.0f) * (3.14f / 180.0f)) } * scaledRadius), DEBUG_BOUNDS_COLOR, 1.f);
 			m_context.ShapeDrawer->DrawLine(boundingSphereCenter + actorRotation * (glm::vec3{ cos(i * (3.14f / 180.0f)), 0.f, sin(i * (3.14f / 180.0f)) } * scaledRadius), boundingSphereCenter + actorRotation * (glm::vec3{ cos((i + 10.0f) * (3.14f / 180.0f)), 0.f, sin((i + 10.0f) * (3.14f / 180.0f)) } * scaledRadius), DEBUG_BOUNDS_COLOR, 1.f);
 		}
+	}
+
+	m_context.Renderer->GetDriver().SetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST, depthTestBackup);
+}
+
+void AmberEditor::Core::EditorRenderer::RenderAlignedBoundingBox(AmberCore::ECS::Components::CModelRenderer& p_modelRenderer)
+{
+	bool depthTestBackup = m_context.Renderer->GetDriver().GetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST);
+	m_context.Renderer->GetDriver().SetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST, false);
+
+	if (AmberRendering::Resources::Model* model = p_modelRenderer.GetModel())
+	{
+		AmberCore::ECS::Actor& actor = p_modelRenderer.Owner;
+
+		const AmberRendering::Geometry::BoundingBox& modelBoundingBox = model->GetBoundingBox();
+
+		const glm::vec3 topFrontRight = modelBoundingBox.Max;
+		const glm::vec3 bottomBackLeft = modelBoundingBox.Min;
+
+		const glm::vec3 topFrontLeft{ modelBoundingBox.Min.x, modelBoundingBox.Max.y, modelBoundingBox.Max.z };
+		const glm::vec3 topBackLeft{ modelBoundingBox.Min.x, modelBoundingBox.Max.y, modelBoundingBox.Min.z };
+		const glm::vec3 topBackRight{ modelBoundingBox.Max.x, modelBoundingBox.Max.y, modelBoundingBox.Min.z };
+		const glm::vec3 bottomFrontRight{ modelBoundingBox.Max.x, modelBoundingBox.Min.y, modelBoundingBox.Max.z };
+		const glm::vec3 bottomFrontLeft{ modelBoundingBox.Min.x, modelBoundingBox.Min.y, modelBoundingBox.Max.z };
+		const glm::vec3 bottomBackRight{ modelBoundingBox.Max.x, modelBoundingBox.Min.y, modelBoundingBox.Min.z };
+
+		const glm::vec3 corners[8]{ topFrontRight, topFrontLeft, topBackRight, topBackLeft, bottomFrontRight, bottomFrontLeft, bottomBackRight, bottomBackLeft };
+
+		glm::vec3 worldSpaceMin = glm::vec3(std::numeric_limits<float>::max());
+		glm::vec3 worldSpaceMax = glm::vec3(std::numeric_limits<float>::lowest());
+
+		const glm::mat4& worldMatrix = actor.Transform.GetWorldMatrix();
+
+		for (const glm::vec3& corner : corners)
+		{
+			glm::vec3 worldSpaceCorner = worldMatrix * glm::vec4(corner, 1.0f);
+
+			worldSpaceMin.x = std::min(worldSpaceMin.x, worldSpaceCorner.x);
+			worldSpaceMin.y = std::min(worldSpaceMin.y, worldSpaceCorner.y);
+			worldSpaceMin.z = std::min(worldSpaceMin.z, worldSpaceCorner.z);
+
+			worldSpaceMax.x = std::max(worldSpaceMax.x, worldSpaceCorner.x);
+			worldSpaceMax.y = std::max(worldSpaceMax.y, worldSpaceCorner.y);
+			worldSpaceMax.z = std::max(worldSpaceMax.z, worldSpaceCorner.z);
+		}
+
+		glm::vec3 halfSize = (worldSpaceMax - worldSpaceMin) / 2.0f;
+		glm::vec3 center = (worldSpaceMin + worldSpaceMax) / 2.0f;
+
+		m_context.ShapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z }, center + glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, halfSize.y, -halfSize.z }, center + glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z }, center + glm::vec3{ -halfSize.x, +halfSize.y, -halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z }, center + glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(center + glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z }, center + glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(center + glm::vec3{ +halfSize.x, halfSize.y, -halfSize.z }, center + glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(center + glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z }, center + glm::vec3{ +halfSize.x, +halfSize.y, -halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(center + glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z }, center + glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z }, center + glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, +halfSize.y, -halfSize.z }, center + glm::vec3{ +halfSize.x, +halfSize.y, -halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z }, center + glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z }, center + glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z }, glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+	}
+
+	m_context.Renderer->GetDriver().SetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST, depthTestBackup);
+}
+
+void AmberEditor::Core::EditorRenderer::RenderOrientedBoundingBox(AmberCore::ECS::Components::CModelRenderer& p_modelRenderer)
+{
+	bool depthTestBackup = m_context.Renderer->GetDriver().GetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST);
+	m_context.Renderer->GetDriver().SetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST, false);
+
+	if (AmberRendering::Resources::Model* model = p_modelRenderer.GetModel())
+	{
+		AmberCore::ECS::Actor& actor = p_modelRenderer.Owner;
+
+		const AmberRendering::Geometry::BoundingBox& modelBoundingBox = model->GetBoundingBox();
+
+		const glm::vec3 topFrontRight = modelBoundingBox.Max;
+		const glm::vec3 bottomBackLeft = modelBoundingBox.Min;
+
+		const glm::vec3 topFrontLeft{ modelBoundingBox.Min.x, modelBoundingBox.Max.y, modelBoundingBox.Max.z };
+		const glm::vec3 topBackLeft{ modelBoundingBox.Min.x, modelBoundingBox.Max.y, modelBoundingBox.Min.z };
+		const glm::vec3 topBackRight{ modelBoundingBox.Max.x, modelBoundingBox.Max.y, modelBoundingBox.Min.z };
+		const glm::vec3 bottomFrontRight{ modelBoundingBox.Max.x, modelBoundingBox.Min.y, modelBoundingBox.Max.z };
+		const glm::vec3 bottomFrontLeft{ modelBoundingBox.Min.x, modelBoundingBox.Min.y, modelBoundingBox.Max.z };
+		const glm::vec3 bottomBackRight{ modelBoundingBox.Max.x, modelBoundingBox.Min.y, modelBoundingBox.Min.z };
+
+		glm::vec3 corners[8]{ topFrontRight, topFrontLeft, topBackRight, topBackLeft, bottomFrontRight, bottomFrontLeft, bottomBackRight, bottomBackLeft };
+
+		const glm::mat4& worldMatrix = actor.Transform.GetWorldMatrix();
+
+		for (int i = 0; i < 8; i++)
+		{
+			corners[i] = worldMatrix * glm::vec4(corners[i], 1.0f);
+		}
+
+		m_context.ShapeDrawer->DrawLine(corners[7], corners[5], glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(corners[3], corners[1], glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(corners[7], corners[3], glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(corners[5], corners[1], glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(corners[6], corners[4], glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(corners[2], corners[0], glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(corners[6], corners[2], glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(corners[4], corners[0], glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(corners[7], corners[6], glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(corners[3], corners[2], glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(corners[5], corners[4], glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
+		m_context.ShapeDrawer->DrawLine(corners[1], corners[0], glm::vec3{ 0.f, 1.f, 0.f }, 1.f);
 	}
 
 	m_context.Renderer->GetDriver().SetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST, depthTestBackup);

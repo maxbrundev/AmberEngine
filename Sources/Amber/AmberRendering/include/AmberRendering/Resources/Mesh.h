@@ -3,6 +3,7 @@
 #include "AmberRendering/Buffers/IndexBuffer.h"
 #include "AmberRendering/Buffers/VertexArray.h"
 #include "AmberRendering/Buffers/VertexBuffer.h"
+#include "AmberRendering/Geometry/BoundingBox.h"
 #include "AmberRendering/Geometry/BoundingSphere.h"
 #include "AmberRendering/Geometry/Vertex.h"
 #include "AmberRendering/Resources/IMesh.h"
@@ -25,10 +26,12 @@ namespace AmberRendering::Resources
 
 		uint32_t GetMaterialIndex() const;
 
+		const AmberRendering::Geometry::BoundingBox& GetBoundingBox() const;
 		const AmberRendering::Geometry::BoundingSphere& GetBoundingSphere() const;
 
 	private:
 		void InitBuffers(const std::vector<AmberRendering::Geometry::Vertex>& p_vertices, const std::vector<uint32_t>& p_indices);
+		void ComputeBoundingBox(const std::vector<AmberRendering::Geometry::Vertex>& p_vertices);
 		void ComputeBoundingSphere(const std::vector<AmberRendering::Geometry::Vertex>& p_vertices);
 
 	private:
@@ -40,6 +43,7 @@ namespace AmberRendering::Resources
 		std::unique_ptr<AmberRendering::Buffers::VertexBuffer> m_vertexBuffer;
 		std::unique_ptr<AmberRendering::Buffers::IndexBuffer> m_indexBuffer;
 
+		AmberRendering::Geometry::BoundingBox m_boundingBox;
 		AmberRendering::Geometry::BoundingSphere m_boundingSphere;
 	};
 }

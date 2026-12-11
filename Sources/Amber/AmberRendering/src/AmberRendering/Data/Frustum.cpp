@@ -114,47 +114,31 @@ bool AmberRendering::Data::Frustum::CubeInFrustum(float p_x, float p_y, float p_
 {
 	for (int i = 0; i < 6; i++)
 	{
-		if (m_frustum[i][A] * (p_x - p_size) + m_frustum[i][B] * (p_y - p_size) + m_frustum[i][C] * (p_z - p_size) + m_frustum[i][D] > 0)
-		{
-			continue;
-		}
+		float x = m_frustum[i][A] >= 0 ? p_x + p_size : p_x - p_size;
+		float y = m_frustum[i][B] >= 0 ? p_y + p_size : p_y - p_size;
+		float z = m_frustum[i][C] >= 0 ? p_z + p_size : p_z - p_size;
 
-		if (m_frustum[i][A] * (p_x + p_size) + m_frustum[i][B] * (p_y - p_size) + m_frustum[i][C] * (p_z - p_size) + m_frustum[i][D] > 0)
+		if (m_frustum[i][A] * x + m_frustum[i][B] * y + m_frustum[i][C] * z + m_frustum[i][D] <= 0)
 		{
-			continue;
+			return false;
 		}
+	}
 
-		if (m_frustum[i][A] * (p_x - p_size) + m_frustum[i][B] * (p_y + p_size) + m_frustum[i][C] * (p_z - p_size) + m_frustum[i][D] > 0)
+	return true;
+}
+
+bool AmberRendering::Data::Frustum::AABBInFrustum(const glm::vec3& p_min, const glm::vec3& p_max) const
+{
+	for (int i = 0; i < 6; i++)
+	{
+		float x = m_frustum[i][A] >= 0 ? p_max.x : p_min.x;
+		float y = m_frustum[i][B] >= 0 ? p_max.y : p_min.y;
+		float z = m_frustum[i][C] >= 0 ? p_max.z : p_min.z;
+
+		if (m_frustum[i][A] * x + m_frustum[i][B] * y + m_frustum[i][C] * z + m_frustum[i][D] <= 0)
 		{
-			continue;
+			return false;
 		}
-
-		if (m_frustum[i][A] * (p_x + p_size) + m_frustum[i][B] * (p_y + p_size) + m_frustum[i][C] * (p_z - p_size) + m_frustum[i][D] > 0)
-		{
-			continue;
-		}
-
-		if (m_frustum[i][A] * (p_x - p_size) + m_frustum[i][B] * (p_y - p_size) + m_frustum[i][C] * (p_z + p_size) + m_frustum[i][D] > 0)
-		{
-			continue;
-		}
-
-		if (m_frustum[i][A] * (p_x + p_size) + m_frustum[i][B] * (p_y - p_size) + m_frustum[i][C] * (p_z + p_size) + m_frustum[i][D] > 0)
-		{
-			continue;
-		}
-
-		if (m_frustum[i][A] * (p_x - p_size) + m_frustum[i][B] * (p_y + p_size) + m_frustum[i][C] * (p_z + p_size) + m_frustum[i][D] > 0)
-		{
-			continue;
-		}
-
-		if (m_frustum[i][A] * (p_x + p_size) + m_frustum[i][B] * (p_y + p_size) + m_frustum[i][C] * (p_z + p_size) + m_frustum[i][D] > 0)
-		{
-			continue;
-		}
-
-		return false;
 	}
 
 	return true;
@@ -173,6 +157,84 @@ bool AmberRendering::Data::Frustum::BoundingSphereInFrustum(const AmberRendering
 	glm::vec3 worldCenter = position + sphereOffset;
 
 	return SphereInFrustum(worldCenter.x, worldCenter.y, worldCenter.z, scaledRadius);
+}
+
+bool AmberRendering::Data::Frustum::AlignedBoundingBoxInFrustum(const AmberRendering::Geometry::BoundingBox& p_boundingBox, const AmberMaths::Transform& p_transform) const
+{
+	const glm::vec3 topFrontRight = p_boundingBox.Max;
+	const glm::vec3 bottomBackLeft = p_boundingBox.Min;
+
+	const glm::vec3 topFrontLeft{ p_boundingBox.Min.x, p_boundingBox.Max.y, p_boundingBox.Max.z };
+	const glm::vec3 topBackLeft{ p_boundingBox.Min.x, p_boundingBox.Max.y, p_boundingBox.Min.z };
+	const glm::vec3 topBackRight{ p_boundingBox.Max.x, p_boundingBox.Max.y, p_boundingBox.Min.z };
+	const glm::vec3 bottomFrontRight{ p_boundingBox.Max.x, p_boundingBox.Min.y, p_boundingBox.Max.z };
+	const glm::vec3 bottomFrontLeft{ p_boundingBox.Min.x, p_boundingBox.Min.y, p_boundingBox.Max.z };
+	const glm::vec3 bottomBackRight{ p_boundingBox.Max.x, p_boundingBox.Min.y, p_boundingBox.Min.z };
+
+	const glm::vec3 corners[8]{ topFrontRight, topFrontLeft, topBackRight, topBackLeft, bottomFrontRight, bottomFrontLeft, bottomBackRight, bottomBackLeft };
+
+	glm::vec3 worldSpaceMin = glm::vec3(std::numeric_limits<float>::max());
+	glm::vec3 worldSpaceMax = glm::vec3(std::numeric_limits<float>::lowest());
+
+	const glm::mat4& worldMatrix = p_transform.GetWorldMatrix();
+
+	for (const glm::vec3& corner : corners)
+	{
+		glm::vec3 worldSpaceCorner = worldMatrix * glm::vec4(corner, 1.0f);
+
+		worldSpaceMin.x = std::min(worldSpaceMin.x, worldSpaceCorner.x);
+		worldSpaceMin.y = std::min(worldSpaceMin.y, worldSpaceCorner.y);
+		worldSpaceMin.z = std::min(worldSpaceMin.z, worldSpaceCorner.z);
+
+		worldSpaceMax.x = std::max(worldSpaceMax.x, worldSpaceCorner.x);
+		worldSpaceMax.y = std::max(worldSpaceMax.y, worldSpaceCorner.y);
+		worldSpaceMax.z = std::max(worldSpaceMax.z, worldSpaceCorner.z);
+	}
+
+	return AABBInFrustum(worldSpaceMin, worldSpaceMax);
+}
+
+bool AmberRendering::Data::Frustum::OrientedBoundingBoxInFrustum(const AmberRendering::Geometry::BoundingBox& p_boundingBox, const AmberMaths::Transform& p_transform) const
+{
+	const glm::vec3 topFrontRight = p_boundingBox.Max;
+	const glm::vec3 bottomBackLeft = p_boundingBox.Min;
+
+	const glm::vec3 topFrontLeft{ p_boundingBox.Min.x, p_boundingBox.Max.y, p_boundingBox.Max.z };
+	const glm::vec3 topBackLeft{ p_boundingBox.Min.x, p_boundingBox.Max.y, p_boundingBox.Min.z };
+	const glm::vec3 topBackRight{ p_boundingBox.Max.x, p_boundingBox.Max.y, p_boundingBox.Min.z };
+	const glm::vec3 bottomFrontRight{ p_boundingBox.Max.x, p_boundingBox.Min.y, p_boundingBox.Max.z };
+	const glm::vec3 bottomFrontLeft{ p_boundingBox.Min.x, p_boundingBox.Min.y, p_boundingBox.Max.z };
+	const glm::vec3 bottomBackRight{ p_boundingBox.Max.x, p_boundingBox.Min.y, p_boundingBox.Min.z };
+
+	glm::vec3 corners[8]{ topFrontRight, topFrontLeft, topBackRight, topBackLeft, bottomFrontRight, bottomFrontLeft, bottomBackRight, bottomBackLeft };
+
+	const glm::mat4& worldMatrix = p_transform.GetWorldMatrix();
+
+	for (int i = 0; i < 8; i++)
+	{
+		corners[i] = worldMatrix * glm::vec4(corners[i], 1.0f);
+	}
+
+	for (int i = 0; i < 6; i++)
+	{
+		bool isCornerInsidePlane = false;
+
+		for (const glm::vec3& corner : corners)
+		{
+			if (m_frustum[i][A] * corner.x + m_frustum[i][B] * corner.y + m_frustum[i][C] * corner.z + m_frustum[i][D] > 0)
+			{
+				isCornerInsidePlane = true;
+				break;
+			}
+		}
+
+		if (!isCornerInsidePlane)
+		{
+			return false;
+		}
+	}
+
+	return true;
 }
 
 std::array<float, 4> AmberRendering::Data::Frustum::GetNearPlane() const

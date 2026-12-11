@@ -51,7 +51,10 @@ namespace AmberEditor::Settings
 		static void Save();
 		static void Load();
 
+		// TODO: Display geometry bounds based on the CModelRenderer frustum bounding mode and add an option to draw them when actor is not selected.
 		inline static Property<bool> SHOW_GEOMETRY_BOUNDS = { false };
+		inline static Property<bool> SHOW_GEOMETRY_ALIGNED_BOUNDING_BOX = { false };
+		inline static Property<bool> SHOW_GEOMETRY_ORIENTED_BOUNDING_BOX = { false };
 		inline static Property<bool> SHOW_LIGHT_BOUNDS = { false };
 		inline static Property<bool> SHOW_GEOMETRY_FRUSTUM_CULLING_IN_SCENE_VIEW = { false };
 		inline static Property<bool> SHOW_LIGHT_FRUSTUM_CULLING_IN_SCENE_VIEW = { false };
