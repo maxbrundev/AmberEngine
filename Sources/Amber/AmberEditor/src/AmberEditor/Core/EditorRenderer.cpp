@@ -441,18 +441,18 @@ void AmberEditor::Core::EditorRenderer::RenderAmbientBoxVolume(AmberCore::ECS::C
 	glm::vec3 size = { lightData.Constant * 2.0f, lightData.Linear * 2.0f, lightData.Quadratic * 2.0f };
 	glm::vec3 halfSize = size * 0.5f;
 
-	m_context.ShapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z } * rotation, center + glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.ShapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, halfSize.y, -halfSize.z } * rotation, center + glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.ShapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z } * rotation, center + glm::vec3{ -halfSize.x, +halfSize.y, -halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.ShapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z } * rotation, center + glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.ShapeDrawer->DrawLine(center + glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z } * rotation, center + glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.ShapeDrawer->DrawLine(center + glm::vec3{ +halfSize.x, halfSize.y, -halfSize.z } * rotation, center + glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.ShapeDrawer->DrawLine(center + glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z } * rotation, center + glm::vec3{ +halfSize.x, +halfSize.y, -halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.ShapeDrawer->DrawLine(center + glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z } * rotation, center + glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.ShapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z } * rotation, center + glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.ShapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, +halfSize.y, -halfSize.z } * rotation, center + glm::vec3{ +halfSize.x, +halfSize.y, -halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.ShapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z } * rotation, center + glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
-	m_context.ShapeDrawer->DrawLine(center + glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z } * rotation, center + glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z } * rotation, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.ShapeDrawer->DrawLine(center + rotation * glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z }, center + rotation * glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z }, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.ShapeDrawer->DrawLine(center + rotation * glm::vec3{ -halfSize.x, halfSize.y, -halfSize.z }, center + rotation * glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z }, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.ShapeDrawer->DrawLine(center + rotation * glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z }, center + rotation * glm::vec3{ -halfSize.x, +halfSize.y, -halfSize.z }, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.ShapeDrawer->DrawLine(center + rotation * glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z }, center + rotation * glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z }, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.ShapeDrawer->DrawLine(center + rotation * glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z }, center + rotation * glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z }, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.ShapeDrawer->DrawLine(center + rotation * glm::vec3{ +halfSize.x, halfSize.y, -halfSize.z }, center + rotation * glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z }, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.ShapeDrawer->DrawLine(center + rotation * glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z }, center + rotation * glm::vec3{ +halfSize.x, +halfSize.y, -halfSize.z }, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.ShapeDrawer->DrawLine(center + rotation * glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z }, center + rotation * glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z }, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.ShapeDrawer->DrawLine(center + rotation * glm::vec3{ -halfSize.x, -halfSize.y, -halfSize.z }, center + rotation * glm::vec3{ +halfSize.x, -halfSize.y, -halfSize.z }, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.ShapeDrawer->DrawLine(center + rotation * glm::vec3{ -halfSize.x, +halfSize.y, -halfSize.z }, center + rotation * glm::vec3{ +halfSize.x, +halfSize.y, -halfSize.z }, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.ShapeDrawer->DrawLine(center + rotation * glm::vec3{ -halfSize.x, -halfSize.y, +halfSize.z }, center + rotation * glm::vec3{ +halfSize.x, -halfSize.y, +halfSize.z }, LIGHT_VOLUME_COLOR, 1.f);
+	m_context.ShapeDrawer->DrawLine(center + rotation * glm::vec3{ -halfSize.x, +halfSize.y, +halfSize.z }, center + rotation * glm::vec3{ +halfSize.x, +halfSize.y, +halfSize.z }, LIGHT_VOLUME_COLOR, 1.f);
 
 	m_context.Renderer->GetDriver().SetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST, depthTestBackup);
 }
