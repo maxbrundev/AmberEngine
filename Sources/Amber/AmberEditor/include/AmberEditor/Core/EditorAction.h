@@ -64,7 +64,8 @@ namespace AmberEditor::Core
 		template<typename T> AmberCore::ECS::Actor& CreateMonoComponentActor(bool p_focusOnCreation = true, AmberCore::ECS::Actor* p_parent = nullptr);
 		bool DestroyActor(AmberCore::ECS::Actor& p_actor);
 		void DestroySelectedActors();
-		void DuplicateActor(AmberCore::ECS::Actor& p_toDuplicate, AmberCore::ECS::Actor* p_forcedParent = nullptr, bool p_focus = true);
+		AmberCore::ECS::Actor& DuplicateActor(AmberCore::ECS::Actor& p_toDuplicate, AmberCore::ECS::Actor* p_forcedParent = nullptr, bool p_focus = true);
+		void DuplicateSelectedActors();
 		void SelectActor(AmberCore::ECS::Actor& p_target);
 		void AddActorToSelection(AmberCore::ECS::Actor& p_target);
 		void RemoveActorFromSelection(AmberCore::ECS::Actor& p_target);

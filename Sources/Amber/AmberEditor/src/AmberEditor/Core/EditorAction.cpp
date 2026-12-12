@@ -313,7 +313,7 @@ void AmberEditor::Core::EditorAction::DestroySelectedActors()
 	UnselectActors();
 }
 
-void AmberEditor::Core::EditorAction::DuplicateActor(AmberCore::ECS::Actor& p_toDuplicate, AmberCore::ECS::Actor* p_forcedParent, bool p_focus)
+AmberCore::ECS::Actor& AmberEditor::Core::EditorAction::DuplicateActor(AmberCore::ECS::Actor& p_toDuplicate, AmberCore::ECS::Actor* p_forcedParent, bool p_focus)
 {
 	tinyxml2::XMLDocument doc;
 	tinyxml2::XMLNode* actorsRoot = doc.NewElement("actors");
@@ -354,11 +354,48 @@ void AmberEditor::Core::EditorAction::DuplicateActor(AmberCore::ECS::Actor& p_to
 	{
 		DuplicateActor(*child, &newActor, false);
 	}
+
+	return newActor;
+}
+
+void AmberEditor::Core::EditorAction::DuplicateSelectedActors()
+{
+	std::vector<AmberCore::ECS::Actor*> duplicatedActors;
+	duplicatedActors.reserve(m_selectedActors.size());
+
+	for (AmberCore::ECS::Actor* selectedActor : m_selectedActors)
+	{
+		bool hasSelectedParent = false;
+
+		for (AmberCore::ECS::Actor* otherSelectedActor : m_selectedActors)
+		{
+			if (selectedActor->IsDescendantOf(otherSelectedActor))
+			{
+				hasSelectedParent = true;
+				break;
+			}
+		}
+
+		if (!hasSelectedParent)
+		{
+			duplicatedActors.push_back(&DuplicateActor(*selectedActor, nullptr, false));
+		}
+	}
+
+	SelectActors(duplicatedActors);
 }
 
 void AmberEditor::Core::EditorAction::SelectActor(AmberCore::ECS::Actor& p_target)
 {
-	SelectActors({ &p_target });
+	if (m_selectedActors.size() == 1 && m_selectedActors.front() == &p_target)
+	{
+		return;
+	}
+
+	m_selectedActors.clear();
+	m_selectedActors.push_back(&p_target);
+
+	UpdateActorSelection();
 }
 
 void AmberEditor::Core::EditorAction::AddActorToSelection(AmberCore::ECS::Actor& p_target)

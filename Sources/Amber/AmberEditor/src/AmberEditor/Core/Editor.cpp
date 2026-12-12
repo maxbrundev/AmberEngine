@@ -79,6 +79,13 @@ void AmberEditor::Core::Editor::HandleGlobalShortcuts()
 	{
 		m_editorActions.DestroySelectedActors();
 	}
+
+	if (m_context.InputManager->GetKey(AmberWindowing::Inputs::EKey::KEY_LEFT_CONTROL) == AmberWindowing::Inputs::EKeyState::KEY_DOWN
+		&& m_context.InputManager->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_D)
+		&& m_editorActions.IsAnyActorSelected() && (sceneView.IsFocused() || hierarchy.IsFocused()))
+	{
+		m_editorActions.DuplicateSelectedActors();
+	}
 }
 
 void AmberEditor::Core::Editor::PrepareRendering(float p_deltaTime)
