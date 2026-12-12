@@ -186,27 +186,25 @@ bool AmberEditor::Core::CameraController::IsRightMousePressed() const
 	return m_rightMousePressed;
 }
 
-void AmberEditor::Core::CameraController::MoveToTarget(AmberCore::ECS::Actor& p_target)
+void AmberEditor::Core::CameraController::MoveToTarget(const glm::vec3& p_targetWorldPosition, float p_targetDistance)
 {
-	m_cameraDestinations.push({ p_target.Transform.GetWorldPosition() - m_rotation * glm::vec3(0.0f, 0.0f, 1.0f) * GetActorFocusDist(p_target), m_rotation });
+	m_cameraDestinations.push({ p_targetWorldPosition - m_rotation * glm::vec3(0.0f, 0.0f, 1.0f) * p_targetDistance, m_rotation });
 }
 
 void AmberEditor::Core::CameraController::HandleFocusInputs()
 {
 	if (EDITOR_EXEC(IsAnyActorSelected()))
 	{
-		AmberCore::ECS::Actor& selectedActor = EDITOR_EXEC(GetSelectedActor());
-		const glm::vec3 targetPosition = selectedActor.Transform.GetWorldPosition();
-		const float distance = GetActorFocusDist(selectedActor);
-
-		auto orbit = [this, &targetPosition, distance](const glm::vec3& p_offsetDirection, const glm::vec3& p_up)
+		auto orbit = [this](const glm::vec3& p_offsetDirection, const glm::vec3& p_up)
 		{
-			m_cameraDestinations.push({ targetPosition + p_offsetDirection * distance, glm::quatLookAt(p_offsetDirection, p_up) });
+			ComputeActorTargetInfo();
+			m_cameraDestinations.push({ m_actorTargetInfo.Position + p_offsetDirection * m_actorTargetInfo.Distance, glm::quatLookAt(p_offsetDirection, p_up) });
 		};
 
 		if (m_inputManager.IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_F))
 		{
-			MoveToTarget(selectedActor);
+			ComputeActorTargetInfo();
+			MoveToTarget(m_actorTargetInfo.Position, m_actorTargetInfo.Distance);
 		}
 
 		if (m_inputManager.IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_UP))
@@ -401,4 +399,28 @@ void AmberEditor::Core::CameraController::HandleMouse()
 void AmberEditor::Core::CameraController::HandleCameraZoom() const
 {
 	m_position += m_rotation * glm::vec3(0.0f, 0.0f, 1.0f) * ImGui::GetIO().MouseWheel;
+}
+
+void AmberEditor::Core::CameraController::ComputeActorTargetInfo()
+{
+	const std::vector<AmberCore::ECS::Actor*>& selectedActors = EDITOR_EXEC(GetSelectedActors());
+
+	glm::vec3 targetPosition(0.0f);
+
+	for (AmberCore::ECS::Actor* actor : selectedActors)
+	{
+		targetPosition += actor->Transform.GetWorldPosition();
+	}
+
+	targetPosition /= static_cast<float>(selectedActors.size());
+
+	float targetDistance = 0.0f;
+
+	for (AmberCore::ECS::Actor* actor : selectedActors)
+	{
+		targetDistance = std::max(targetDistance, glm::distance(targetPosition, actor->Transform.GetWorldPosition()) + GetActorFocusDist(*actor));
+	}
+
+	m_actorTargetInfo.Position = targetPosition;
+	m_actorTargetInfo.Distance = targetDistance;
 }

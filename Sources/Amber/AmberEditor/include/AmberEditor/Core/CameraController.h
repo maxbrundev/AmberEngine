@@ -6,11 +6,6 @@
 #include "AmberWindowing/Context/Window.h"
 #include "AmberWindowing/Inputs/InputManager.h"
 
-namespace AmberCore::ECS
-{
-	class Actor;
-}
-
 namespace AmberEditor::Core
 {
 	class CameraController
@@ -21,7 +16,7 @@ namespace AmberEditor::Core
 
 		void Update(float p_deltaTime);
 
-		void MoveToTarget(AmberCore::ECS::Actor& p_target);
+		void MoveToTarget(const glm::vec3& p_targetWorldPosition, float p_targetDistance);
 
 		void SetPosition(const glm::vec3& p_position) const;
 		void SetPosition(float p_posX, float p_posY, float p_posZ) const;
@@ -39,6 +34,14 @@ namespace AmberEditor::Core
 		void HandleInputs(float p_deltaTime);
 		void HandleMouse();
 		void HandleCameraZoom() const;
+
+		struct ActorTargetInfo
+		{
+			glm::vec3 Position;
+			float Distance;
+		};
+
+		void ComputeActorTargetInfo();
 
 	private:
 		AmberWindowing::Context::Window& m_window;
@@ -67,5 +70,7 @@ namespace AmberEditor::Core
 
 		glm::vec3 m_targetPosition;
 		glm::vec3 m_currentMovement;
+
+		ActorTargetInfo m_actorTargetInfo;
 	};
 }
