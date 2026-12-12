@@ -29,6 +29,11 @@ m_fullscreen(p_windowSettings.FullScreen)
 
 	SetCursorMode(ECursorMode::NORMAL);
 
+	if (glfwRawMouseMotionSupported())
+	{
+		glfwSetInputMode(m_glfwWindow, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
+	}
+
 	m_device.SetVsync(p_windowSettings.Vsync);
 
 	m_closeEventListenerId = CLOSE_EVENT.AddListener(std::bind(&Window::SetShouldClose, this, std::placeholders::_1));
