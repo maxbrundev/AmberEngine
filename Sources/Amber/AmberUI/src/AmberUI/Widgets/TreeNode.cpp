@@ -26,6 +26,11 @@ bool AmberUI::Widgets::TreeNode::IsOpened() const
 	return m_isOpened;
 }
 
+void AmberUI::Widgets::TreeNode::ScrollTo()
+{
+	m_shouldScrollTo = true;
+}
+
 void AmberUI::Widgets::TreeNode::DrawImplementation()
 {
 	const bool prevOpened = m_isOpened;
@@ -61,6 +66,16 @@ void AmberUI::Widgets::TreeNode::DrawImplementation()
 	flags |= ImGuiTreeNodeFlags_AllowItemOverlap;
 
 	const bool opened = ImGui::TreeNodeEx(Name.c_str(), flags);
+
+	if (m_shouldScrollTo)
+	{
+		if (!ImGui::IsItemVisible())
+		{
+			ImGui::SetScrollHereY();
+		}
+
+		m_shouldScrollTo = false;
+	}
 
 	if (ImGui::IsItemClicked() && (ImGui::GetMousePos().x - ImGui::GetItemRectMin().x) > ImGui::GetTreeNodeToLabelSpacing())
 	{

@@ -13,10 +13,10 @@ namespace AmberUI::Widgets
 		virtual ~TreeNode() override = default;
 
 		void Open();
-
 		void Close();
-
 		bool IsOpened() const;
+
+		void ScrollTo();
 
 	protected:
 		virtual void DrawImplementation() override;
@@ -37,5 +37,6 @@ namespace AmberUI::Widgets
 		bool m_shouldOpen = false;
 		bool m_shouldClose = false;
 		bool m_isOpened = false;
+		bool m_shouldScrollTo = false;
 	};
 }
