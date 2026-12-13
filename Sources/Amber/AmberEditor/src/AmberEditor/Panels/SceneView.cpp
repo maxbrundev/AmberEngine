@@ -465,16 +465,9 @@ void AmberEditor::Panels::SceneView::RebuildSelectedActorsData()
 
 	if (selectedActorsCount > 1)
 	{
-		glm::vec3 center(0.0f);
+		const glm::vec3 selectedActorsCenterWorldPosition = EDITOR_EXEC(GetSelectedActorsCenterWorldPosition());
 
-		for (AmberCore::ECS::Actor* actor : selectedActors)
-		{
-			center += actor->Transform.GetWorldPosition();
-		}
-
-		center /= static_cast<float>(selectedActors.size());
-
-		m_selectionTransform.SetWorldPosition(center);
+		m_selectionTransform.SetWorldPosition(selectedActorsCenterWorldPosition);
 		m_selectionTransform.SetWorldScale({ 1.0f, 1.0f, 1.0f });
 		m_selectionTransform.SetWorldRotation(glm::quat());
 
@@ -483,7 +476,7 @@ void AmberEditor::Panels::SceneView::RebuildSelectedActorsData()
 			SelectedActorData selectedActorData;
 
 			selectedActorData.Actor = actor;
-			selectedActorData.OffsetPosition = actor->Transform.GetWorldPosition() - center;
+			selectedActorData.OffsetPosition = actor->Transform.GetWorldPosition() - selectedActorsCenterWorldPosition;
 			selectedActorData.OffsetScale = actor->Transform.GetWorldScale();
 			selectedActorData.OffsetRotation = actor->Transform.GetWorldRotation();
 			m_selectedActorsData.push_back(selectedActorData);

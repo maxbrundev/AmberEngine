@@ -79,6 +79,7 @@ namespace AmberEditor::Core
 		AmberCore::ECS::Actor& GetSelectedActor() const;
 
 		const std::vector<AmberCore::ECS::Actor*>& GetSelectedActors() const;
+		glm::vec3 GetSelectedActorsCenterWorldPosition() const;
 
 		void DelayAction(std::function<void()> p_action, uint32_t p_frames = 1);
 

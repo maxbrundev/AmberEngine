@@ -483,6 +483,25 @@ const std::vector<AmberCore::ECS::Actor*>& AmberEditor::Core::EditorAction::GetS
 	return m_selectedActors;
 }
 
+glm::vec3 AmberEditor::Core::EditorAction::GetSelectedActorsCenterWorldPosition() const
+{
+	if (m_selectedActors.empty())
+	{
+		return glm::vec3(0.0f);
+	}
+
+	glm::vec3 centerWorldPosition(0.0f);
+
+	for (AmberCore::ECS::Actor* actor : m_selectedActors)
+	{
+		centerWorldPosition += actor->Transform.GetWorldPosition();
+	}
+
+	centerWorldPosition /= static_cast<float>(m_selectedActors.size());
+
+	return centerWorldPosition;
+}
+
 void AmberEditor::Core::EditorAction::DelayAction(std::function<void()> p_action, uint32_t p_frames)
 {
 	m_delayedActions.emplace_back(p_frames + 1, p_action);

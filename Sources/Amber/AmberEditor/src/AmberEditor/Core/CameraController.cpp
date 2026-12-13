@@ -404,23 +404,15 @@ void AmberEditor::Core::CameraController::HandleCameraZoom() const
 void AmberEditor::Core::CameraController::ComputeActorTargetInfo()
 {
 	const std::vector<AmberCore::ECS::Actor*>& selectedActors = EDITOR_EXEC(GetSelectedActors());
-
-	glm::vec3 targetPosition(0.0f);
-
-	for (AmberCore::ECS::Actor* actor : selectedActors)
-	{
-		targetPosition += actor->Transform.GetWorldPosition();
-	}
-
-	targetPosition /= static_cast<float>(selectedActors.size());
+	const glm::vec3 selectedActorsCenterWorldPosition = EDITOR_EXEC(GetSelectedActorsCenterWorldPosition());
 
 	float targetDistance = 0.0f;
 
 	for (AmberCore::ECS::Actor* actor : selectedActors)
 	{
-		targetDistance = std::max(targetDistance, glm::distance(targetPosition, actor->Transform.GetWorldPosition()) + GetActorFocusDist(*actor));
+		targetDistance = std::max(targetDistance, glm::distance(selectedActorsCenterWorldPosition, actor->Transform.GetWorldPosition()) + GetActorFocusDist(*actor));
 	}
 
-	m_actorTargetInfo.Position = targetPosition;
+	m_actorTargetInfo.Position = selectedActorsCenterWorldPosition;
 	m_actorTargetInfo.Distance = targetDistance;
 }
