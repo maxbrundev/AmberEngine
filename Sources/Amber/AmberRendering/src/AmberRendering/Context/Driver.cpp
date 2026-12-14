@@ -234,8 +234,8 @@ void AmberRendering::Context::Driver::GLDebugMessageCallback(uint32_t p_source, 
 	switch (p_type)
 	{
 	case GL_DEBUG_TYPE_ERROR:               output += "Type: Error";				break;
-	case GL_DEBUG_TYPE_DEPRECATED_BEHAVIOR: output += "Type: Deprecated Behaviour"; break;
-	case GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR:  output += "Type: Undefined Behaviour";	break;
+	case GL_DEBUG_TYPE_DEPRECATED_BEHAVIOR: output += "Type: Deprecated Behavior";	break;
+	case GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR:  output += "Type: Undefined Behavior";	break;
 	case GL_DEBUG_TYPE_PORTABILITY:         output += "Type: Portability";			break;
 	case GL_DEBUG_TYPE_PERFORMANCE:         output += "Type: Performance";			break;
 	case GL_DEBUG_TYPE_MARKER:              output += "Type: Marker";				break;

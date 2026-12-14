@@ -9,7 +9,7 @@ namespace AmberRendering::Data
 		static const Color BLUE;
 		static const Color WHITE;
 		static const Color BLACK;
-		static const Color GREY;
+		static const Color GRAY;
 		static const Color YELLOW;
 		static const Color CYAN;
 		static const Color MAGENTA;

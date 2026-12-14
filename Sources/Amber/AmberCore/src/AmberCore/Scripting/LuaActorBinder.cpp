@@ -54,15 +54,15 @@ void AmberCore::Scripting::LuaActorBinder::BindActor(sol::state& p_luaState)
 		"GetAudioListener", &ECS::Actor::GetComponent<ECS::Components::CAudioListener>,
 		"GetCharacterController", &ECS::Actor::GetComponent<ECS::Components::CCharacterController>,
 
-		"GetBehaviour", [](ECS::Actor& p_this, const std::string& p_name)
+		"GetBehavior", [](ECS::Actor& p_this, const std::string& p_name)
 		{
 			sol::table result = sol::nil;
 
-			ECS::Components::Behaviour* behaviour = p_this.GetBehaviour(p_name);
+			ECS::Components::Behavior* behavior = p_this.GetBehavior(p_name);
 
-			if (behaviour)
+			if (behavior)
 			{
-				result = behaviour->GetTable();
+				result = behavior->GetTable();
 			}
 
 			return result;
@@ -99,11 +99,11 @@ void AmberCore::Scripting::LuaActorBinder::BindActor(sol::state& p_luaState)
 		"RemoveAudioListener", &ECS::Actor::RemoveComponent<ECS::Components::CAudioListener>,
 		"RemoveCharacterController", &ECS::Actor::RemoveComponent<ECS::Components::CCharacterController>,
 
-		"AddBehaviour", &ECS::Actor::AddBehaviour,
-		"RemoveBehaviour", sol::overload
+		"AddBehavior", &ECS::Actor::AddBehavior,
+		"RemoveBehavior", sol::overload
 		(
-			sol::resolve<bool(ECS::Components::Behaviour&)>(&ECS::Actor::RemoveBehaviour),
-			sol::resolve<bool(const std::string&)>(&ECS::Actor::RemoveBehaviour)
+			sol::resolve<bool(ECS::Components::Behavior&)>(&ECS::Actor::RemoveBehavior),
+			sol::resolve<bool(const std::string&)>(&ECS::Actor::RemoveBehavior)
 		)
 	);
 }

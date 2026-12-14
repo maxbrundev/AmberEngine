@@ -4,7 +4,7 @@
 
 #include <sol/sol.hpp>
 
-#include "AmberCore/ECS/Components/Behaviour.h"
+#include "AmberCore/ECS/Components/Behavior.h"
 
 namespace AmberCore::Scripting
 {
@@ -17,8 +17,8 @@ namespace AmberCore::Scripting
 		void CreateLuaContextAndBindGlobals();
 		void DestroyLuaContext();
 
-		void Consider(ECS::Components::Behaviour* p_toConsider);
-		void Unconsider(ECS::Components::Behaviour* p_toUnconsider);
+		void Consider(ECS::Components::Behavior* p_toConsider);
+		void Unconsider(ECS::Components::Behavior* p_toUnconsider);
 
 		void RefreshAll();
 		bool IsOk() const;
@@ -26,7 +26,7 @@ namespace AmberCore::Scripting
 	private:
 		std::unique_ptr<sol::state> m_luaState;
 		std::string m_scriptRootFolder;
-		std::vector<ECS::Components::Behaviour*> m_behaviours;
+		std::vector<ECS::Components::Behavior*> m_behaviors;
 		bool m_isOk;
 	};
 }

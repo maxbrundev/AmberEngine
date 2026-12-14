@@ -148,7 +148,7 @@ void AmberEditor::Panels::SceneView::HandleActorPicking()
 
 		AmberCore::ECS::Actor* actorUnderMouse = EDITOR_CONTEXT(SceneManager).GetCurrentScene()->FindActorByID(actorID);
 
-		std::optional<AmberEditor::Core::GizmoBehaviour::EDirection> direction = m_gizmoOperations.IsPicking() ? m_gizmoOperations.GetDirection() : EDITOR_EXEC(IsAnyActorSelected()) && pixel[0] == 255 && pixel[1] == 255 && pixel[2] >= 252 && pixel[2] <= 254 ? static_cast<AmberEditor::Core::GizmoBehaviour::EDirection>(pixel[2] - 252) : std::optional<AmberEditor::Core::GizmoBehaviour::EDirection>{};
+		std::optional<AmberEditor::Core::GizmoBehavior::EDirection> direction = m_gizmoOperations.IsPicking() ? m_gizmoOperations.GetDirection() : EDITOR_EXEC(IsAnyActorSelected()) && pixel[0] == 255 && pixel[1] == 255 && pixel[2] >= 252 && pixel[2] <= 254 ? static_cast<AmberEditor::Core::GizmoBehavior::EDirection>(pixel[2] - 252) : std::optional<AmberEditor::Core::GizmoBehavior::EDirection>{};
 
 		m_highlightedActor = {};
 		m_highlightedGizmoDirection = {};

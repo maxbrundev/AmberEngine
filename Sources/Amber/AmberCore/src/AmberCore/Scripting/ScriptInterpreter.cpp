@@ -10,8 +10,8 @@ m_scriptRootFolder(p_scriptRootFolder)
 {
 	CreateLuaContextAndBindGlobals();
 
-	ECS::Components::Behaviour::CREATED_EVENT += std::bind(&ScriptInterpreter::Consider, this, std::placeholders::_1);
-	ECS::Components::Behaviour::DESTROYED_EVENT += std::bind(&ScriptInterpreter::Unconsider, this, std::placeholders::_1);
+	ECS::Components::Behavior::CREATED_EVENT += std::bind(&ScriptInterpreter::Consider, this, std::placeholders::_1);
+	ECS::Components::Behavior::DESTROYED_EVENT += std::bind(&ScriptInterpreter::Unconsider, this, std::placeholders::_1);
 }
 
 AmberCore::Scripting::ScriptInterpreter::~ScriptInterpreter()
@@ -28,9 +28,9 @@ void AmberCore::Scripting::ScriptInterpreter::CreateLuaContextAndBindGlobals()
 		LuaBinder::CallBinders(*m_luaState);
 		m_isOk = true;
 
-		std::for_each(m_behaviours.begin(), m_behaviours.end(), [this](ECS::Components::Behaviour* p_behaviour)
+		std::for_each(m_behaviors.begin(), m_behaviors.end(), [this](ECS::Components::Behavior* p_behavior)
 		{
-			if (!p_behaviour->RegisterToLuaContext(*m_luaState, m_scriptRootFolder))
+			if (!p_behavior->RegisterToLuaContext(*m_luaState, m_scriptRootFolder))
 			{
 				m_isOk = false;
 			}
@@ -47,9 +47,9 @@ void AmberCore::Scripting::ScriptInterpreter::DestroyLuaContext()
 {
 	if (m_luaState)
 	{
-		std::for_each(m_behaviours.begin(), m_behaviours.end(), [](ECS::Components::Behaviour* p_behaviour)
+		std::for_each(m_behaviors.begin(), m_behaviors.end(), [](ECS::Components::Behavior* p_behavior)
 		{
-			p_behaviour->UnregisterFromLuaContext();
+			p_behavior->UnregisterFromLuaContext();
 		});
 
 		m_luaState.reset();
@@ -57,11 +57,11 @@ void AmberCore::Scripting::ScriptInterpreter::DestroyLuaContext()
 	}
 }
 
-void AmberCore::Scripting::ScriptInterpreter::Consider(ECS::Components::Behaviour* p_toConsider)
+void AmberCore::Scripting::ScriptInterpreter::Consider(ECS::Components::Behavior* p_toConsider)
 {
 	if (m_luaState)
 	{
-		m_behaviours.push_back(p_toConsider);
+		m_behaviors.push_back(p_toConsider);
 
 		if (!p_toConsider->RegisterToLuaContext(*m_luaState, m_scriptRootFolder))
 		{
@@ -70,17 +70,17 @@ void AmberCore::Scripting::ScriptInterpreter::Consider(ECS::Components::Behaviou
 	}
 }
 
-void AmberCore::Scripting::ScriptInterpreter::Unconsider(ECS::Components::Behaviour* p_toUnconsider)
+void AmberCore::Scripting::ScriptInterpreter::Unconsider(ECS::Components::Behavior* p_toUnconsider)
 {
 	if (m_luaState)
 	{
 		p_toUnconsider->UnregisterFromLuaContext();
 	}
 
-	m_behaviours.erase(std::remove_if(m_behaviours.begin(), m_behaviours.end(), [p_toUnconsider](ECS::Components::Behaviour* p_behaviour)
+	m_behaviors.erase(std::remove_if(m_behaviors.begin(), m_behaviors.end(), [p_toUnconsider](ECS::Components::Behavior* p_behavior)
 	{
-		return p_toUnconsider == p_behaviour;
-	}), m_behaviours.end());
+		return p_toUnconsider == p_behavior;
+	}), m_behaviors.end());
 }
 
 void AmberCore::Scripting::ScriptInterpreter::RefreshAll()

@@ -12,11 +12,11 @@ namespace AmberCore::ECS
 
 namespace AmberCore::ECS::Components
 {
-	class Behaviour : public AComponent
+	class Behavior : public AComponent
 	{
 	public:
-		Behaviour(ECS::Actor& p_owner, const std::string& p_name);
-		virtual ~Behaviour() override;
+		Behavior(ECS::Actor& p_owner, const std::string& p_name);
+		virtual ~Behavior() override;
 
 		virtual std::string GetName() override;
 
@@ -48,8 +48,8 @@ namespace AmberCore::ECS::Components
 		virtual void OnInspector(AmberUI::WidgetContainer& p_root) override;
 
 	public:
-		static AmberTools::Eventing::Event<Behaviour*> CREATED_EVENT;
-		static AmberTools::Eventing::Event<Behaviour*> DESTROYED_EVENT;
+		static AmberTools::Eventing::Event<Behavior*> CREATED_EVENT;
+		static AmberTools::Eventing::Event<Behavior*> DESTROYED_EVENT;
 
 		const std::string Name;
 
@@ -58,4 +58,4 @@ namespace AmberCore::ECS::Components
 	};
 }
 
-#include "AmberCore/ECS/Components/Behaviour.inl"
+#include "AmberCore/ECS/Components/Behavior.inl"

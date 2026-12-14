@@ -11,7 +11,7 @@ namespace AmberEditor::Core
 		SCALE
 	};
 
-	class GizmoBehaviour
+	class GizmoBehavior
 	{
 	public:
 		enum class EDirection
@@ -21,7 +21,7 @@ namespace AmberEditor::Core
 			Z
 		};
 
-		bool IsSnappedBehaviourEnabled() const;
+		bool IsSnappedBehaviorEnabled() const;
 
 		void StartPicking(AmberCore::ECS::Actor& p_target, const glm::vec3& p_cameraPosition, EGizmoOperation p_operation, EDirection p_direction);
 		void StartPicking(AmberMaths::Transform& p_target, const glm::vec3& p_cameraPosition, EGizmoOperation p_operation, EDirection p_direction);

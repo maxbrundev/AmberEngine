@@ -5,7 +5,7 @@
 #include "AmberCore/ECS/Components/CCamera.h"
 #include "AmberCore/ECS/Components/CModelRenderer.h"
 #include "AmberEditor/Core/Context.h"
-#include "AmberEditor/Core/GizmoBehaviour.h"
+#include "AmberEditor/Core/GizmoBehavior.h"
 
 namespace AmberEditor::Core
 {

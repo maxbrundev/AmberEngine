@@ -2,7 +2,7 @@
 
 #include "AmberCore/ECS/Components/AComponent.h"
 #include "AmberRendering/Resources/Model.h"
-#include "AmberRendering/Settings/EFrustumBehaviour.h"
+#include "AmberRendering/Settings/EFrustumBehavior.h"
 #include "AmberRendering/Settings/EFrustumBounding.h"
 #include "AmberTools/Eventing/Event.h"
 
@@ -19,8 +19,8 @@ namespace AmberCore::ECS::Components
 		void SetModel(AmberRendering::Resources::Model* p_model);
 		AmberRendering::Resources::Model* GetModel() const;
 
-		void SetFrustumBehaviour(AmberRendering::Settings::EFrustumBehaviour p_boundingMode);
-		AmberRendering::Settings::EFrustumBehaviour GetFrustumBehaviour() const;
+		void SetFrustumBehavior(AmberRendering::Settings::EFrustumBehavior p_boundingMode);
+		AmberRendering::Settings::EFrustumBehavior GetFrustumBehavior() const;
 
 		void SetFrustumBounding(AmberRendering::Settings::EFrustumBounding p_boundingMode);
 		AmberRendering::Settings::EFrustumBounding GetFrustumBounding() const;
@@ -39,7 +39,7 @@ namespace AmberCore::ECS::Components
 		AmberRendering::Resources::Model* m_model = nullptr;
 		AmberTools::Eventing::Event<> m_modelChangedEvent;
 		AmberRendering::Geometry::BoundingSphere m_customBoundingSphere = { {}, 1.0f };
-		AmberRendering::Settings::EFrustumBehaviour m_frustumBehaviour = AmberRendering::Settings::EFrustumBehaviour::CULL_MODEL;
+		AmberRendering::Settings::EFrustumBehavior m_frustumBehavior = AmberRendering::Settings::EFrustumBehavior::CULL_MODEL;
 		AmberRendering::Settings::EFrustumBounding m_frustumBounding = AmberRendering::Settings::EFrustumBounding::SPHERE;
 	};
 }

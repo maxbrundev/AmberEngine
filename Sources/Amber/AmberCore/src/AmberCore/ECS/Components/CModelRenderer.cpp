@@ -33,14 +33,14 @@ AmberRendering::Resources::Model* AmberCore::ECS::Components::CModelRenderer::Ge
 	return m_model;
 }
 
-void AmberCore::ECS::Components::CModelRenderer::SetFrustumBehaviour(AmberRendering::Settings::EFrustumBehaviour p_boundingMode)
+void AmberCore::ECS::Components::CModelRenderer::SetFrustumBehavior(AmberRendering::Settings::EFrustumBehavior p_boundingMode)
 {
-	m_frustumBehaviour = p_boundingMode;
+	m_frustumBehavior = p_boundingMode;
 }
 
-AmberRendering::Settings::EFrustumBehaviour AmberCore::ECS::Components::CModelRenderer::GetFrustumBehaviour() const
+AmberRendering::Settings::EFrustumBehavior AmberCore::ECS::Components::CModelRenderer::GetFrustumBehavior() const
 {
-	return m_frustumBehaviour;
+	return m_frustumBehavior;
 }
 
 void AmberCore::ECS::Components::CModelRenderer::SetFrustumBounding(AmberRendering::Settings::EFrustumBounding p_boundingMode)
@@ -71,7 +71,7 @@ std::string AmberCore::ECS::Components::CModelRenderer::GetName()
 void AmberCore::ECS::Components::CModelRenderer::OnSerialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
 	Helpers::Serializer::SerializeModel(p_doc, p_node, "model", m_model);
-	Helpers::Serializer::SerializeInt(p_doc, p_node, "frustum_behaviour", static_cast<int>(m_frustumBehaviour));
+	Helpers::Serializer::SerializeInt(p_doc, p_node, "frustum_behavior", static_cast<int>(m_frustumBehavior));
 	Helpers::Serializer::SerializeInt(p_doc, p_node, "frustum_bounding", static_cast<int>(m_frustumBounding));
 	Helpers::Serializer::SerializeVec3(p_doc, p_node, "custom_bounding_sphere_position", m_customBoundingSphere.Position);
 	Helpers::Serializer::SerializeFloat(p_doc, p_node, "custom_bounding_sphere_radius", m_customBoundingSphere.Radius);
@@ -81,9 +81,9 @@ void AmberCore::ECS::Components::CModelRenderer::OnDeserialize(tinyxml2::XMLDocu
 {
 	Helpers::Serializer::DeserializeModel(p_doc, p_node, "model", m_model);
 
-	if (p_node->FirstChildElement("frustum_behaviour"))
+	if (p_node->FirstChildElement("frustum_behavior"))
 	{
-		m_frustumBehaviour = static_cast<AmberRendering::Settings::EFrustumBehaviour>(Helpers::Serializer::DeserializeInt(p_doc, p_node, "frustum_behaviour"));
+		m_frustumBehavior = static_cast<AmberRendering::Settings::EFrustumBehavior>(Helpers::Serializer::DeserializeInt(p_doc, p_node, "frustum_behavior"));
 		m_frustumBounding = static_cast<AmberRendering::Settings::EFrustumBounding>(Helpers::Serializer::DeserializeInt(p_doc, p_node, "frustum_bounding"));
 		m_customBoundingSphere.Position = Helpers::Serializer::DeserializeVec3(p_doc, p_node, "custom_bounding_sphere_position");
 		m_customBoundingSphere.Radius = Helpers::Serializer::DeserializeFloat(p_doc, p_node, "custom_bounding_sphere_radius");
@@ -130,8 +130,8 @@ void AmberCore::ECS::Components::CModelRenderer::OnInspector(AmberUI::WidgetCont
 		}
 	};
 
-	AmberCore::Helpers::GUIDrawer::CreateTitle(p_root, "Frustum Culling Behaviour");
-	auto& frustumMode = p_root.CreateWidget<AmberUI::Widgets::ComboBox>(static_cast<int>(m_frustumBehaviour));
+	AmberCore::Helpers::GUIDrawer::CreateTitle(p_root, "Frustum Culling Behavior");
+	auto& frustumMode = p_root.CreateWidget<AmberUI::Widgets::ComboBox>(static_cast<int>(m_frustumBehavior));
 	frustumMode.Choices.emplace(0, "Disabled");
 	frustumMode.Choices.emplace(1, "Cull model");
 	frustumMode.Choices.emplace(2, "Cull model & sub-meshes");
@@ -153,7 +153,7 @@ void AmberCore::ECS::Components::CModelRenderer::OnInspector(AmberUI::WidgetCont
 
 	frustumMode.ValueChangedEvent += [this, &boundingMode, &centerWidget, &centerLabel, &radiusWidget, &radiusLabel](int p_choice)
 	{
-		m_frustumBehaviour = static_cast<AmberRendering::Settings::EFrustumBehaviour>(p_choice);
+		m_frustumBehavior = static_cast<AmberRendering::Settings::EFrustumBehavior>(p_choice);
 		centerWidget.Enabled = centerLabel.Enabled = radiusWidget.Enabled = radiusLabel.Enabled = p_choice == 3;
 
 		int boundingModeCurrentChoice = p_choice == 3 ? 0 : boundingMode.CurrentChoice;
@@ -178,5 +178,5 @@ void AmberCore::ECS::Components::CModelRenderer::OnInspector(AmberUI::WidgetCont
 		}
 	};
 
-	centerWidget.Enabled = centerLabel.Enabled = radiusWidget.Enabled = radiusLabel.Enabled = m_frustumBehaviour == AmberRendering::Settings::EFrustumBehaviour::CULL_CUSTOM;
+	centerWidget.Enabled = centerLabel.Enabled = radiusWidget.Enabled = radiusLabel.Enabled = m_frustumBehavior == AmberRendering::Settings::EFrustumBehavior::CULL_CUSTOM;
 }

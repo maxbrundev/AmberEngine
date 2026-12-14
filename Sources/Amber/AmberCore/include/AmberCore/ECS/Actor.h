@@ -2,7 +2,7 @@
 
 #include "AmberCore/API/ISerializable.h"
 #include "AmberCore/ECS/Components/AComponent.h"
-#include "AmberCore/ECS/Components/Behaviour.h"
+#include "AmberCore/ECS/Components/Behavior.h"
 #include "AmberCore/ECS/Components/CTransform.h"
 #include "AmberTools/Eventing/Event.h"
 
@@ -19,8 +19,8 @@ namespace AmberCore::ECS
 		AmberTools::Eventing::Event<Components::AComponent&> ComponentAddedEvent;
 		AmberTools::Eventing::Event<Components::AComponent&> ComponentRemovedEvent;
 
-		AmberTools::Eventing::Event<Components::Behaviour&> BehaviourAddedEvent;
-		AmberTools::Eventing::Event<Components::Behaviour&> BehaviourRemovedEvent;
+		AmberTools::Eventing::Event<Components::Behavior&> BehaviorAddedEvent;
+		AmberTools::Eventing::Event<Components::Behavior&> BehaviorRemovedEvent;
 
 	public:
 		Actor(int64_t p_actorID, const std::string& p_name, const std::string& p_tag);
@@ -92,11 +92,11 @@ namespace AmberCore::ECS
 
 		std::vector<std::shared_ptr<Components::AComponent>>& GetComponents();
 
-		Components::Behaviour& AddBehaviour(const std::string& p_name);
-		bool RemoveBehaviour(Components::Behaviour& p_behaviour);
-		bool RemoveBehaviour(const std::string& p_name);
-		Components::Behaviour* GetBehaviour(const std::string& p_name);
-		std::unordered_map<std::string, Components::Behaviour>& GetBehaviours();
+		Components::Behavior& AddBehavior(const std::string& p_name);
+		bool RemoveBehavior(Components::Behavior& p_behavior);
+		bool RemoveBehavior(const std::string& p_name);
+		Components::Behavior* GetBehavior(const std::string& p_name);
+		std::unordered_map<std::string, Components::Behavior>& GetBehaviors();
 
 		void SetName(std::string p_name);
 		void SetTag(const std::string& p_tag);
@@ -163,7 +163,7 @@ namespace AmberCore::ECS
 		int64_t m_parentID = 0;
 		std::vector<Actor*> m_children;
 		std::vector<std::shared_ptr<Components::AComponent>> m_components;
-		std::unordered_map<std::string, Components::Behaviour> m_behaviours;
+		std::unordered_map<std::string, Components::Behavior> m_behaviors;
 
 	public:
 		Components::CTransform& Transform;

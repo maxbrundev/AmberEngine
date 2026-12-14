@@ -8,7 +8,7 @@
 #define COLOR_GREEN   AmberDebug::Green
 #define COLOR_YELLOW  AmberDebug::Yellow
 #define COLOR_WHITE   AmberDebug::White
-#define COLOR_DEFAULT AmberDebug::Grey
+#define COLOR_DEFAULT AmberDebug::Gray
 
 namespace AmberDebug
 {
@@ -55,7 +55,7 @@ namespace AmberDebug
 		return p_stream;
 	}
 
-	inline std::ostream& Grey(std::ostream& p_stream)
+	inline std::ostream& Gray(std::ostream& p_stream)
 	{
 		HANDLE hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(hStdout,

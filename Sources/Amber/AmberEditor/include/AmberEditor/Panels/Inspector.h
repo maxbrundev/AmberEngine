@@ -23,7 +23,7 @@ namespace AmberEditor::Panels
 
 	private:
 		void DrawComponent(AmberCore::ECS::Components::AComponent& p_component) const;
-		void DrawBehaviour(AmberCore::ECS::Components::Behaviour& p_behaviour) const;
+		void DrawBehavior(AmberCore::ECS::Components::Behavior& p_behavior) const;
 
 	private:
 		AmberUI::Widgets::Group* m_actorInfo;
@@ -33,8 +33,8 @@ namespace AmberEditor::Panels
 
 		uint64_t m_componentAddedListener = 0;
 		uint64_t m_componentRemovedListener = 0;
-		uint64_t m_behaviourAddedListener = 0;
-		uint64_t m_behaviourRemovedListener = 0;
+		uint64_t m_behaviorAddedListener = 0;
+		uint64_t m_behaviorRemovedListener = 0;
 		uint64_t m_destroyedListener = 0;
 	};
 }

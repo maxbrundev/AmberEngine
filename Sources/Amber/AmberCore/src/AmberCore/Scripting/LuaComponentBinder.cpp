@@ -53,12 +53,12 @@ void AmberCore::Scripting::LuaComponentBinder::BindComponent(sol::state& p_luaSt
 		"GetWorldRight", &ECS::Components::CTransform::GetWorldRight
 		);
 
-	p_luaState.new_enum<AmberRendering::Settings::EFrustumBehaviour>("FrustumBehaviour",
+	p_luaState.new_enum<AmberRendering::Settings::EFrustumBehavior>("FrustumBehavior",
 		{
-			{"DISABLED", AmberRendering::Settings::EFrustumBehaviour::DISABLED},
-			{"CULL_MODEL", AmberRendering::Settings::EFrustumBehaviour::CULL_MODEL},
-			{"CULL_MESHES", AmberRendering::Settings::EFrustumBehaviour::CULL_MESHES},
-			{"CULL_CUSTOM", AmberRendering::Settings::EFrustumBehaviour::CULL_CUSTOM}
+			{"DISABLED", AmberRendering::Settings::EFrustumBehavior::DISABLED},
+			{"CULL_MODEL", AmberRendering::Settings::EFrustumBehavior::CULL_MODEL},
+			{"CULL_MESHES", AmberRendering::Settings::EFrustumBehavior::CULL_MESHES},
+			{"CULL_CUSTOM", AmberRendering::Settings::EFrustumBehavior::CULL_CUSTOM}
 		});
 
 	p_luaState.new_enum<AmberRendering::Settings::EFrustumBounding>("FrustumBounding",
@@ -72,8 +72,8 @@ void AmberCore::Scripting::LuaComponentBinder::BindComponent(sol::state& p_luaSt
 		sol::base_classes, sol::bases<ECS::Components::AComponent>(),
 		"GetModel", &ECS::Components::CModelRenderer::GetModel,
 		"SetModel", &ECS::Components::CModelRenderer::SetModel,
-		"GetFrustumBehaviour", &ECS::Components::CModelRenderer::GetFrustumBehaviour,
-		"SetFrustumBehaviour", &ECS::Components::CModelRenderer::SetFrustumBehaviour,
+		"GetFrustumBehavior", &ECS::Components::CModelRenderer::GetFrustumBehavior,
+		"SetFrustumBehavior", &ECS::Components::CModelRenderer::SetFrustumBehavior,
 		"GetFrustumBounding", &ECS::Components::CModelRenderer::GetFrustumBounding,
 		"SetFrustumBounding", &ECS::Components::CModelRenderer::SetFrustumBounding
 		);

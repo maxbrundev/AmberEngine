@@ -61,7 +61,7 @@ AmberCore::ECS::Actor::~Actor()
 	RemoveParent();
 
 	std::for_each(m_components.begin(), m_components.end(), [&](std::shared_ptr<Components::AComponent> p_component) { ComponentRemovedEvent.Invoke(*p_component); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& p_behaviour) { BehaviourRemovedEvent.Invoke(std::ref(p_behaviour.second)); });
+	std::for_each(m_behaviors.begin(), m_behaviors.end(), [&](auto& p_behavior) { BehaviorRemovedEvent.Invoke(std::ref(p_behavior.second)); });
 	std::for_each(m_children.begin(), m_children.end(), [](Actor* p_actor) { delete p_actor; });
 }
 
@@ -85,11 +85,11 @@ std::vector<std::shared_ptr<AmberCore::ECS::Components::AComponent>>& AmberCore:
 	return m_components;
 }
 
-AmberCore::ECS::Components::Behaviour& AmberCore::ECS::Actor::AddBehaviour(const std::string& p_name)
+AmberCore::ECS::Components::Behavior& AmberCore::ECS::Actor::AddBehavior(const std::string& p_name)
 {
-	m_behaviours.try_emplace(p_name, *this, p_name);
-	Components::Behaviour& newInstance = m_behaviours.at(p_name);
-	BehaviourAddedEvent.Invoke(newInstance);
+	m_behaviors.try_emplace(p_name, *this, p_name);
+	Components::Behavior& newInstance = m_behaviors.at(p_name);
+	BehaviorAddedEvent.Invoke(newInstance);
 
 	if (!m_sleeping && IsActive())
 	{
@@ -101,13 +101,13 @@ AmberCore::ECS::Components::Behaviour& AmberCore::ECS::Actor::AddBehaviour(const
 	return newInstance;
 }
 
-bool AmberCore::ECS::Actor::RemoveBehaviour(Components::Behaviour& p_behaviour)
+bool AmberCore::ECS::Actor::RemoveBehavior(Components::Behavior& p_behavior)
 {
 	bool found = false;
 
-	for (auto& [name, behaviour] : m_behaviours)
+	for (auto& [name, behavior] : m_behaviors)
 	{
-		if (&behaviour == &p_behaviour)
+		if (&behavior == &p_behavior)
 		{
 			found = true;
 			break;
@@ -116,7 +116,7 @@ bool AmberCore::ECS::Actor::RemoveBehaviour(Components::Behaviour& p_behaviour)
 
 	if (found)
 	{
-		return RemoveBehaviour(p_behaviour.Name);
+		return RemoveBehavior(p_behavior.Name);
 	}
 	else
 	{
@@ -124,14 +124,14 @@ bool AmberCore::ECS::Actor::RemoveBehaviour(Components::Behaviour& p_behaviour)
 	}
 }
 
-bool AmberCore::ECS::Actor::RemoveBehaviour(const std::string& p_name)
+bool AmberCore::ECS::Actor::RemoveBehavior(const std::string& p_name)
 {
-	Components::Behaviour* found = GetBehaviour(p_name);
+	Components::Behavior* found = GetBehavior(p_name);
 
 	if (found)
 	{
-		BehaviourRemovedEvent.Invoke(*found);
-		return m_behaviours.erase(p_name);
+		BehaviorRemovedEvent.Invoke(*found);
+		return m_behaviors.erase(p_name);
 	}
 	else
 	{
@@ -139,9 +139,9 @@ bool AmberCore::ECS::Actor::RemoveBehaviour(const std::string& p_name)
 	}
 }
 
-AmberCore::ECS::Components::Behaviour* AmberCore::ECS::Actor::GetBehaviour(const std::string& p_name)
+AmberCore::ECS::Components::Behavior* AmberCore::ECS::Actor::GetBehavior(const std::string& p_name)
 {
-	if (auto result = m_behaviours.find(p_name); result != m_behaviours.end())
+	if (auto result = m_behaviors.find(p_name); result != m_behaviors.end())
 	{
 		return &result->second;
 	}
@@ -149,9 +149,9 @@ AmberCore::ECS::Components::Behaviour* AmberCore::ECS::Actor::GetBehaviour(const
 	return nullptr;
 }
 
-std::unordered_map<std::string, AmberCore::ECS::Components::Behaviour>& AmberCore::ECS::Actor::GetBehaviours()
+std::unordered_map<std::string, AmberCore::ECS::Components::Behavior>& AmberCore::ECS::Actor::GetBehaviors()
 {
-	return m_behaviours;
+	return m_behaviors;
 }
 
 void AmberCore::ECS::Actor::SetName(std::string p_name)
@@ -338,32 +338,32 @@ void AmberCore::ECS::Actor::OnAwake()
 {
 	m_awake = true;
 	std::for_each(m_components.begin(), m_components.end(), [](auto element) { element->OnAwake(); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [](auto& element) { element.second.OnAwake(); });
+	std::for_each(m_behaviors.begin(), m_behaviors.end(), [](auto& element) { element.second.OnAwake(); });
 }
 
 void AmberCore::ECS::Actor::OnStart()
 {
 	m_started = true;
 	std::for_each(m_components.begin(), m_components.end(), [](auto element) { element->OnStart(); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [](auto& element) { element.second.OnStart(); });
+	std::for_each(m_behaviors.begin(), m_behaviors.end(), [](auto& element) { element.second.OnStart(); });
 }
 
 void AmberCore::ECS::Actor::OnEnable()
 {
 	std::for_each(m_components.begin(), m_components.end(), [](auto element) { element->OnEnable(); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [](auto& element) { element.second.OnEnable(); });
+	std::for_each(m_behaviors.begin(), m_behaviors.end(), [](auto& element) { element.second.OnEnable(); });
 }
 
 void AmberCore::ECS::Actor::OnDisable()
 {
 	std::for_each(m_components.begin(), m_components.end(), [](auto element) { element->OnDisable(); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [](auto& element) { element.second.OnDisable(); });
+	std::for_each(m_behaviors.begin(), m_behaviors.end(), [](auto& element) { element.second.OnDisable(); });
 }
 
 void AmberCore::ECS::Actor::OnDestroy()
 {
 	std::for_each(m_components.begin(), m_components.end(), [](auto element) { element->OnDestroy(); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [](auto& element) { element.second.OnDestroy(); });
+	std::for_each(m_behaviors.begin(), m_behaviors.end(), [](auto& element) { element.second.OnDestroy(); });
 }
 
 void AmberCore::ECS::Actor::OnUpdate(float p_deltaTime)
@@ -371,7 +371,7 @@ void AmberCore::ECS::Actor::OnUpdate(float p_deltaTime)
 	if (IsActive())
 	{
 		std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnUpdate(p_deltaTime); });
-		std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnUpdate(p_deltaTime); });
+		std::for_each(m_behaviors.begin(), m_behaviors.end(), [&](auto& element) { element.second.OnUpdate(p_deltaTime); });
 	}
 }
 
@@ -380,7 +380,7 @@ void AmberCore::ECS::Actor::OnFixedUpdate(float p_deltaTime)
 	if (IsActive())
 	{
 		std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnFixedUpdate(p_deltaTime); });
-		std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnFixedUpdate(p_deltaTime); });
+		std::for_each(m_behaviors.begin(), m_behaviors.end(), [&](auto& element) { element.second.OnFixedUpdate(p_deltaTime); });
 	}
 }
 
@@ -389,44 +389,44 @@ void AmberCore::ECS::Actor::OnLateUpdate(float p_deltaTime)
 	if (IsActive())
 	{
 		std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnLateUpdate(p_deltaTime); });
-		std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnLateUpdate(p_deltaTime); });
+		std::for_each(m_behaviors.begin(), m_behaviors.end(), [&](auto& element) { element.second.OnLateUpdate(p_deltaTime); });
 	}
 }
 
 void AmberCore::ECS::Actor::OnCollisionEnter(Components::CPhysicalObject& p_otherObject)
 {
 	std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnCollisionEnter(p_otherObject); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnCollisionEnter(p_otherObject); });
+	std::for_each(m_behaviors.begin(), m_behaviors.end(), [&](auto& element) { element.second.OnCollisionEnter(p_otherObject); });
 }
 
 void AmberCore::ECS::Actor::OnCollisionStay(Components::CPhysicalObject& p_otherObject)
 {
 	std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnCollisionStay(p_otherObject); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnCollisionStay(p_otherObject); });
+	std::for_each(m_behaviors.begin(), m_behaviors.end(), [&](auto& element) { element.second.OnCollisionStay(p_otherObject); });
 }
 
 void AmberCore::ECS::Actor::OnCollisionExit(Components::CPhysicalObject& p_otherObject)
 {
 	std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnCollisionExit(p_otherObject); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnCollisionExit(p_otherObject); });
+	std::for_each(m_behaviors.begin(), m_behaviors.end(), [&](auto& element) { element.second.OnCollisionExit(p_otherObject); });
 }
 
 void AmberCore::ECS::Actor::OnTriggerEnter(Components::CPhysicalObject& p_otherObject)
 {
 	std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnTriggerEnter(p_otherObject); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnTriggerEnter(p_otherObject); });
+	std::for_each(m_behaviors.begin(), m_behaviors.end(), [&](auto& element) { element.second.OnTriggerEnter(p_otherObject); });
 }
 
 void AmberCore::ECS::Actor::OnTriggerStay(Components::CPhysicalObject& p_otherObject)
 {
 	std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnTriggerStay(p_otherObject); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnTriggerStay(p_otherObject); });
+	std::for_each(m_behaviors.begin(), m_behaviors.end(), [&](auto& element) { element.second.OnTriggerStay(p_otherObject); });
 }
 
 void AmberCore::ECS::Actor::OnTriggerExit(Components::CPhysicalObject& p_otherObject)
 {
 	std::for_each(m_components.begin(), m_components.end(), [&](auto element) { element->OnTriggerExit(p_otherObject); });
-	std::for_each(m_behaviours.begin(), m_behaviours.end(), [&](auto& element) { element.second.OnTriggerExit(p_otherObject); });
+	std::for_each(m_behaviors.begin(), m_behaviors.end(), [&](auto& element) { element.second.OnTriggerExit(p_otherObject); });
 }
 
 std::vector<AmberCore::ECS::Actor*>& AmberCore::ECS::Actor::GetChildren()
@@ -462,20 +462,20 @@ void AmberCore::ECS::Actor::OnSerialize(tinyxml2::XMLDocument& p_doc, tinyxml2::
 		component->OnSerialize(p_doc, data);
 	}
 
-	tinyxml2::XMLNode* behavioursNode = p_doc.NewElement("behaviours");
-	actorNode->InsertEndChild(behavioursNode);
+	tinyxml2::XMLNode* behaviorsNode = p_doc.NewElement("behaviors");
+	actorNode->InsertEndChild(behaviorsNode);
 
-	for (auto& behaviour : m_behaviours)
+	for (auto& behavior : m_behaviors)
 	{
-		tinyxml2::XMLNode* behaviourNode = p_doc.NewElement("behaviour");
-		behavioursNode->InsertEndChild(behaviourNode);
+		tinyxml2::XMLNode* behaviorNode = p_doc.NewElement("behavior");
+		behaviorsNode->InsertEndChild(behaviorNode);
 
-		Helpers::Serializer::SerializeString(p_doc, behaviourNode, "type", behaviour.first);
+		Helpers::Serializer::SerializeString(p_doc, behaviorNode, "type", behavior.first);
 
 		tinyxml2::XMLElement* data = p_doc.NewElement("data");
-		behaviourNode->InsertEndChild(data);
+		behaviorNode->InsertEndChild(data);
 
-		behaviour.second.OnSerialize(p_doc, data);
+		behavior.second.OnSerialize(p_doc, data);
 	}
 }
 
@@ -571,20 +571,20 @@ void AmberCore::ECS::Actor::OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2
 	}
 
 	{
-		tinyxml2::XMLNode* behavioursRoot = p_node->FirstChildElement("behaviours");
+		tinyxml2::XMLNode* behaviorsRoot = p_node->FirstChildElement("behaviors");
 
-		if (behavioursRoot)
+		if (behaviorsRoot)
 		{
-			tinyxml2::XMLElement* currentBehaviour = behavioursRoot->FirstChildElement("behaviour");
+			tinyxml2::XMLElement* currentBehavior = behaviorsRoot->FirstChildElement("behavior");
 
-			while (currentBehaviour)
+			while (currentBehavior)
 			{
-				std::string behaviourType = currentBehaviour->FirstChildElement("type")->GetText();
+				std::string behaviorType = currentBehavior->FirstChildElement("type")->GetText();
 
-				Components::Behaviour& behaviour = AddBehaviour(behaviourType);
-				behaviour.OnDeserialize(p_doc, currentBehaviour->FirstChildElement("data"));
+				Components::Behavior& behavior = AddBehavior(behaviorType);
+				behavior.OnDeserialize(p_doc, currentBehavior->FirstChildElement("data"));
 
-				currentBehaviour = currentBehaviour->NextSiblingElement("behaviour");
+				currentBehavior = currentBehavior->NextSiblingElement("behavior");
 			}
 		}
 	}

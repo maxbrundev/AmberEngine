@@ -1,6 +1,6 @@
 #include "Amberpch.h"
 
-#include "AmberEditor/Core/GizmoBehaviour.h"
+#include "AmberEditor/Core/GizmoBehavior.h"
 
 #include "AmberEditor/Core/EditorAction.h"
 #include "AmberEditor/Settings/EditorSettings.h"
@@ -19,13 +19,13 @@ glm::vec3 SnapValue(const glm::vec3& p_value, float p_step)
 	return result;
 }
 
-bool AmberEditor::Core::GizmoBehaviour::IsSnappedBehaviourEnabled() const
+bool AmberEditor::Core::GizmoBehavior::IsSnappedBehaviorEnabled() const
 {
 	const std::unique_ptr<AmberWindowing::Inputs::InputManager>& inputManager = EDITOR_CONTEXT(InputManager);
 	return inputManager->GetKey(AmberWindowing::Inputs::EKey::KEY_LEFT_CONTROL) == AmberWindowing::Inputs::EKeyState::KEY_DOWN || inputManager->GetKey(AmberWindowing::Inputs::EKey::KEY_RIGHT_CONTROL) == AmberWindowing::Inputs::EKeyState::KEY_DOWN;
 }
 
-void AmberEditor::Core::GizmoBehaviour::StartPicking(AmberCore::ECS::Actor& p_target, const glm::vec3& p_cameraPosition, EGizmoOperation p_operation, EDirection p_direction)
+void AmberEditor::Core::GizmoBehavior::StartPicking(AmberCore::ECS::Actor& p_target, const glm::vec3& p_cameraPosition, EGizmoOperation p_operation, EDirection p_direction)
 {
 	m_target = &p_target;
 	m_firstMouse = true;
@@ -36,7 +36,7 @@ void AmberEditor::Core::GizmoBehaviour::StartPicking(AmberCore::ECS::Actor& p_ta
 	m_direction = p_direction;
 }
 
-void AmberEditor::Core::GizmoBehaviour::StartPicking(AmberMaths::Transform& p_target, const glm::vec3& p_cameraPosition, EGizmoOperation p_operation, EDirection p_direction)
+void AmberEditor::Core::GizmoBehavior::StartPicking(AmberMaths::Transform& p_target, const glm::vec3& p_cameraPosition, EGizmoOperation p_operation, EDirection p_direction)
 {
 	m_targetTransform = &p_target;
 	m_firstMouse = true;
@@ -47,13 +47,13 @@ void AmberEditor::Core::GizmoBehaviour::StartPicking(AmberMaths::Transform& p_ta
 	m_direction = p_direction;
 }
 
-void AmberEditor::Core::GizmoBehaviour::StopPicking()
+void AmberEditor::Core::GizmoBehavior::StopPicking()
 {
 	m_target = nullptr;
 	m_targetTransform = nullptr;
 }
 
-glm::vec3 AmberEditor::Core::GizmoBehaviour::GetFakeDirection() const
+glm::vec3 AmberEditor::Core::GizmoBehavior::GetFakeDirection() const
 {
 	glm::vec3 result = glm::vec3();
 
@@ -73,7 +73,7 @@ glm::vec3 AmberEditor::Core::GizmoBehaviour::GetFakeDirection() const
 	return result;
 }
 
-glm::vec3 AmberEditor::Core::GizmoBehaviour::GetRealDirection(bool p_relative) const
+glm::vec3 AmberEditor::Core::GizmoBehavior::GetRealDirection(bool p_relative) const
 {
 	glm::vec3 result = glm::vec3();
 
@@ -93,7 +93,7 @@ glm::vec3 AmberEditor::Core::GizmoBehaviour::GetRealDirection(bool p_relative) c
 	return result;
 }
 
-glm::vec2 AmberEditor::Core::GizmoBehaviour::GetScreenDirection(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec2& p_viewSize) const
+glm::vec2 AmberEditor::Core::GizmoBehavior::GetScreenDirection(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec2& p_viewSize) const
 {
 	glm::vec3 start = m_originalTransform.GetWorldPosition();
 	glm::vec3 end = m_originalTransform.GetWorldPosition() + GetRealDirection(true) * 0.01f;
@@ -126,7 +126,7 @@ glm::vec2 AmberEditor::Core::GizmoBehaviour::GetScreenDirection(const glm::mat4&
 	return glm::normalize(result);
 }
 
-void AmberEditor::Core::GizmoBehaviour::ApplyTranslation(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec3& p_cameraPosition, const glm::vec2& p_viewSize)
+void AmberEditor::Core::GizmoBehavior::ApplyTranslation(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec3& p_cameraPosition, const glm::vec2& p_viewSize)
 {
 	glm::vec3 ray = GetMouseRay(m_currentMouse, p_viewMatrix, p_projectionMatrix, p_viewSize);
 
@@ -161,7 +161,7 @@ void AmberEditor::Core::GizmoBehaviour::ApplyTranslation(const glm::mat4& p_view
 
 	glm::vec3 translationVector = point - planePoint + m_initialOffset;
 
-	if (IsSnappedBehaviourEnabled())
+	if (IsSnappedBehaviorEnabled())
 	{
 		translationVector = SnapValue(translationVector, Settings::EditorSettings::TRANSLATION_SNAP_UNIT);
 	}
@@ -178,7 +178,7 @@ void AmberEditor::Core::GizmoBehaviour::ApplyTranslation(const glm::mat4& p_view
 	}
 }
 
-void AmberEditor::Core::GizmoBehaviour::ApplyRotation(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec2& p_viewSize) const
+void AmberEditor::Core::GizmoBehavior::ApplyRotation(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec2& p_viewSize) const
 {
 	float unitsPerPixel = 0.2f;
 	glm::quat originRotation = m_originalTransform.GetWorldRotation();
@@ -189,7 +189,7 @@ void AmberEditor::Core::GizmoBehaviour::ApplyRotation(const glm::mat4& p_viewMat
 	glm::vec2 totalDisplacement = m_currentMouse - m_originMouse;
 	float rotationCoefficient = glm::dot(totalDisplacement, screenDirection) * unitsPerPixel;
 
-	if (IsSnappedBehaviourEnabled())
+	if (IsSnappedBehaviorEnabled())
 	{
 		rotationCoefficient = SnapValue(rotationCoefficient, Settings::EditorSettings::ROTATION_SNAP_UNIT);
 	}
@@ -206,7 +206,7 @@ void AmberEditor::Core::GizmoBehaviour::ApplyRotation(const glm::mat4& p_viewMat
 	}
 }
 
-void AmberEditor::Core::GizmoBehaviour::ApplyScale(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec2& p_viewSize) const
+void AmberEditor::Core::GizmoBehavior::ApplyScale(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec2& p_viewSize) const
 {
 	float unitsPerPixel = 0.01f;
 	glm::vec3 originScale = m_originalTransform.GetWorldScale();
@@ -216,7 +216,7 @@ void AmberEditor::Core::GizmoBehaviour::ApplyScale(const glm::mat4& p_viewMatrix
 	glm::vec2 totalDisplacement = m_currentMouse - m_originMouse;
 	float scaleCoefficient = glm::dot(totalDisplacement, screenDirection) * unitsPerPixel;
 
-	if (IsSnappedBehaviourEnabled())
+	if (IsSnappedBehaviorEnabled())
 	{
 		scaleCoefficient = SnapValue(scaleCoefficient, Settings::EditorSettings::SCALING_SNAP_UNIT);
 	}
@@ -238,7 +238,7 @@ void AmberEditor::Core::GizmoBehaviour::ApplyScale(const glm::mat4& p_viewMatrix
 	}
 }
 
-void AmberEditor::Core::GizmoBehaviour::ApplyOperation(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec3& p_cameraPosition, const glm::vec2& p_viewSize)
+void AmberEditor::Core::GizmoBehavior::ApplyOperation(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec3& p_cameraPosition, const glm::vec2& p_viewSize)
 {
 	switch (m_currentOperation)
 	{
@@ -256,7 +256,7 @@ void AmberEditor::Core::GizmoBehaviour::ApplyOperation(const glm::mat4& p_viewMa
 	}
 }
 
-void AmberEditor::Core::GizmoBehaviour::SetCurrentMouse(const glm::vec2& p_mousePosition)
+void AmberEditor::Core::GizmoBehavior::SetCurrentMouse(const glm::vec2& p_mousePosition)
 {
 	if (m_firstMouse)
 	{
@@ -269,17 +269,17 @@ void AmberEditor::Core::GizmoBehaviour::SetCurrentMouse(const glm::vec2& p_mouse
 	}
 }
 
-bool AmberEditor::Core::GizmoBehaviour::IsPicking() const
+bool AmberEditor::Core::GizmoBehavior::IsPicking() const
 {
 	return m_target || m_targetTransform;
 }
 
-AmberEditor::Core::GizmoBehaviour::EDirection AmberEditor::Core::GizmoBehaviour::GetDirection() const
+AmberEditor::Core::GizmoBehavior::EDirection AmberEditor::Core::GizmoBehavior::GetDirection() const
 {
 	return m_direction;
 }
 
-glm::vec3 AmberEditor::Core::GizmoBehaviour::GetMouseRay(const glm::vec2& p_mousePos, const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec2& p_viewSize)
+glm::vec3 AmberEditor::Core::GizmoBehavior::GetMouseRay(const glm::vec2& p_mousePos, const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec2& p_viewSize)
 {
 	float x = 2.0f * (p_mousePos.x / p_viewSize.x) - 1.0f;
 	float y = 1.0f - 2.0f * (p_mousePos.y / p_viewSize.y);

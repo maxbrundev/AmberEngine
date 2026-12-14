@@ -1,13 +1,13 @@
 #pragma once
 
-#include "AmberCore/ECS/Components/Behaviour.h"
+#include "AmberCore/ECS/Components/Behavior.h"
 
 #include "AmberDebug/Logger.h"
 
 namespace AmberCore::ECS::Components
 {
 	template<typename... Args>
-	inline void Behaviour::LuaCall(const std::string& p_functionName, Args&&... p_args)
+	inline void Behavior::LuaCall(const std::string& p_functionName, Args&&... p_args)
 	{
 		if (m_object.valid())
 		{

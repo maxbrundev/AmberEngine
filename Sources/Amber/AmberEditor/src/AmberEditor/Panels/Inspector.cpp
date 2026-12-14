@@ -156,7 +156,7 @@ m_targetActor(nullptr)
 		addScriptButton.TextColor = AmberRendering::Data::Color::WHITE;
 		addScriptButton.ClickedEvent += [&scriptSelectorWidget, this]
 		{
-			GetTargetActor()->AddBehaviour(scriptSelectorWidget.Content);
+			GetTargetActor()->AddBehavior(scriptSelectorWidget.Content);
 		};
 	}
 
@@ -189,8 +189,8 @@ void AmberEditor::Panels::Inspector::FocusActor(AmberCore::ECS::Actor& p_actor)
 
 	m_componentAddedListener = m_targetActor->ComponentAddedEvent += [this](auto& p_unused) { EDITOR_EXEC(DelayAction([this] { Refresh(); })); };
 	m_componentRemovedListener = m_targetActor->ComponentRemovedEvent += [this](auto& p_unused) { EDITOR_EXEC(DelayAction([this] { Refresh(); })); };
-	m_behaviourAddedListener = m_targetActor->BehaviourAddedEvent += [this](auto& p_unused) { EDITOR_EXEC(DelayAction([this] { Refresh(); })); };
-	m_behaviourRemovedListener = m_targetActor->BehaviourRemovedEvent += [this](auto& p_unused) { EDITOR_EXEC(DelayAction([this] { Refresh(); })); };
+	m_behaviorAddedListener = m_targetActor->BehaviorAddedEvent += [this](auto& p_unused) { EDITOR_EXEC(DelayAction([this] { Refresh(); })); };
+	m_behaviorRemovedListener = m_targetActor->BehaviorRemovedEvent += [this](auto& p_unused) { EDITOR_EXEC(DelayAction([this] { Refresh(); })); };
 
 	m_inspectorHeader->Enabled = true;
 
@@ -207,8 +207,8 @@ void AmberEditor::Panels::Inspector::Unfocus()
 	{
 		m_targetActor->ComponentAddedEvent -= m_componentAddedListener;
 		m_targetActor->ComponentRemovedEvent -= m_componentRemovedListener;
-		m_targetActor->BehaviourAddedEvent -= m_behaviourAddedListener;
-		m_targetActor->BehaviourRemovedEvent -= m_behaviourRemovedListener;
+		m_targetActor->BehaviorAddedEvent -= m_behaviorAddedListener;
+		m_targetActor->BehaviorRemovedEvent -= m_behaviorRemovedListener;
 
 		EDITOR_EVENT(ActorUnselectedEvent).Invoke(*m_targetActor);
 
@@ -241,9 +241,9 @@ void AmberEditor::Panels::Inspector::CreateActorInspector(AmberCore::ECS::Actor&
 		DrawComponent(*instance);
 	}
 
-	for (auto& [name, behaviour] : p_target.GetBehaviours())
+	for (auto& [name, behavior] : p_target.GetBehaviors())
 	{
-		DrawBehaviour(behaviour);
+		DrawBehavior(behavior);
 	}
 }
 
@@ -280,15 +280,15 @@ void AmberEditor::Panels::Inspector::DrawComponent(AmberCore::ECS::Components::A
 	}
 }
 
-void AmberEditor::Panels::Inspector::DrawBehaviour(AmberCore::ECS::Components::Behaviour& p_behaviour) const
+void AmberEditor::Panels::Inspector::DrawBehavior(AmberCore::ECS::Components::Behavior& p_behavior) const
 {
-	if (auto inspectorItem = dynamic_cast<AmberCore::API::IInspectorItem*>(&p_behaviour); inspectorItem != nullptr)
+	if (auto inspectorItem = dynamic_cast<AmberCore::API::IInspectorItem*>(&p_behavior); inspectorItem != nullptr)
 	{
-		auto& header = m_actorInfo->CreateWidget<AmberUI::Widgets::GroupCollapsible>(p_behaviour.Name);
+		auto& header = m_actorInfo->CreateWidget<AmberUI::Widgets::GroupCollapsible>(p_behavior.Name);
 		header.Closable = true;
-		header.CloseEvent += [this, &header, &p_behaviour]
+		header.CloseEvent += [this, &header, &p_behavior]
 		{
-			p_behaviour.Owner.RemoveBehaviour(p_behaviour);
+			p_behavior.Owner.RemoveBehavior(p_behavior);
 		};
 		auto& columns = header.CreateWidget<AmberUI::Widgets::Columns<2>>();
 		columns.Widths[0] = 200;

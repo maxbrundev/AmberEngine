@@ -2,7 +2,7 @@
 
 namespace AmberRendering::Settings
 {
-	enum class EFrustumBehaviour
+	enum class EFrustumBehavior
 	{
 		DISABLED = 0,
 		CULL_MODEL = 1,

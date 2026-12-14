@@ -141,7 +141,7 @@ void AmberRendering::Core::Renderer::SetViewport(uint32_t p_x, uint32_t p_y, uin
 std::vector<AmberRendering::Resources::Mesh*> AmberRendering::Core::Renderer::GetMeshesInFrustum
 (
 	const AmberRendering::Resources::Model& p_model,
-	const AmberRendering::Settings::EFrustumBehaviour p_frustumBehaviour,
+	const AmberRendering::Settings::EFrustumBehavior p_frustumBehavior,
 	const AmberRendering::Settings::EFrustumBounding p_boundingMode,
 	const AmberRendering::Geometry::BoundingSphere& p_modelCustomBoundingSphere,
 	const AmberMaths::Transform& p_modelTransform,
@@ -151,13 +151,13 @@ std::vector<AmberRendering::Resources::Mesh*> AmberRendering::Core::Renderer::Ge
 {
 	const bool frustumPerModel = AmberRendering::Settings::IsFlagSet(Settings::ECullingOptions::FRUSTUM_PER_MODEL, p_cullingOptions);
 
-	const AmberRendering::Geometry::BoundingSphere& modelBoundingSphere = p_frustumBehaviour == Settings::EFrustumBehaviour::CULL_CUSTOM ? p_modelCustomBoundingSphere : p_model.GetBoundingSphere();
+	const AmberRendering::Geometry::BoundingSphere& modelBoundingSphere = p_frustumBehavior == Settings::EFrustumBehavior::CULL_CUSTOM ? p_modelCustomBoundingSphere : p_model.GetBoundingSphere();
 
 	bool isModelInFrustum = false;
 
 	if (frustumPerModel)
 	{
-		if (p_boundingMode == Settings::EFrustumBounding::SPHERE || p_frustumBehaviour == Settings::EFrustumBehaviour::CULL_CUSTOM)
+		if (p_boundingMode == Settings::EFrustumBounding::SPHERE || p_frustumBehavior == Settings::EFrustumBehavior::CULL_CUSTOM)
 		{
 			isModelInFrustum = p_frustum.BoundingSphereInFrustum(modelBoundingSphere, p_modelTransform);
 		}

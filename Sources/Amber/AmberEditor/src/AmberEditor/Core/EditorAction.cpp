@@ -707,9 +707,9 @@ void AmberEditor::Core::EditorAction::PropagateScriptRename(std::string p_previo
 	{
 		for (AmberCore::ECS::Actor* actor : currentScene->GetActors())
 		{
-			if (actor->RemoveBehaviour(p_previousName))
+			if (actor->RemoveBehavior(p_previousName))
 			{
-				actor->AddBehaviour(p_newName);
+				actor->AddBehavior(p_newName);
 			}
 		}
 	}

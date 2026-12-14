@@ -31,11 +31,11 @@ namespace AmberEditor::Panels
 	private:
 		AmberCore::SceneSystem::SceneManager& m_sceneManager;
 		AmberEditor::Core::CameraController m_cameraController;
-		AmberEditor::Core::GizmoBehaviour m_gizmoOperations;
+		AmberEditor::Core::GizmoBehavior m_gizmoOperations;
 		AmberEditor::Core::EGizmoOperation m_currentOperation = AmberEditor::Core::EGizmoOperation::TRANSLATE;
 		AmberRendering::Buffers::FrameBuffer m_actorPickingFramebuffer;
 		std::optional<std::reference_wrapper<AmberCore::ECS::Actor>> m_highlightedActor;
-		std::optional<AmberEditor::Core::GizmoBehaviour::EDirection> m_highlightedGizmoDirection;
+		std::optional<AmberEditor::Core::GizmoBehavior::EDirection> m_highlightedGizmoDirection;
 
 		glm::vec2 m_selectionStartPosition;
 		glm::vec2 m_selectionEndPosition;
