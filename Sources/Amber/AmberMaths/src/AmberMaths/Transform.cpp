@@ -3,6 +3,16 @@
 #include "AmberMaths/Transform.h"
 
 AmberMaths::Transform::Transform(const glm::vec3& p_localPosition, const glm::vec3& p_localRotation, const glm::vec3& p_localScale) :
+m_localPosition(0.0f),
+m_localRotationEuler(0.0f),
+m_localScale(1.0f),
+m_worldPosition(0.0f),
+m_worldRotationEuler(0.0f),
+m_worldScale(1.0f),
+m_localMatrix(1.0f),
+m_worldMatrix(1.0f),
+m_worldRotation(1.0f, 0.0f, 0.0f, 0.0f),
+m_localRotation(1.0f, 0.0f, 0.0f, 0.0f),
 m_parent(nullptr),
 m_notificationHandlerID(-1)
 {
@@ -176,7 +186,7 @@ void AmberMaths::Transform::SetLocalRotationEuler(const glm::vec3& p_newRotation
 
 void AmberMaths::Transform::SetLocalRotation(const glm::quat& p_newRotation)
 {
-	GenerateMatricesLocal(m_localPosition, glm::degrees(glm::eulerAngles(p_newRotation)), m_localScale);
+	GenerateMatricesLocal(m_localPosition, GetClosestRotationEuler(p_newRotation, m_localRotationEuler), m_localScale);
 }
 
 void AmberMaths::Transform::SetLocalScale(const glm::vec3& p_newScale)
@@ -196,7 +206,7 @@ void AmberMaths::Transform::SetWorldRotationEuler(const glm::vec3& p_newRotation
 
 void AmberMaths::Transform::SetWorldRotation(const glm::quat& p_newRotation)
 {
-	GenerateMatricesWorld(m_worldPosition, glm::degrees(glm::eulerAngles(p_newRotation)), m_worldScale);
+	GenerateMatricesWorld(m_worldPosition, GetClosestRotationEuler(p_newRotation, m_worldRotationEuler), m_worldScale);
 }
 
 void AmberMaths::Transform::SetWorldScale(const glm::vec3& p_newScale)
@@ -325,7 +335,7 @@ void AmberMaths::Transform::PreDecomposeWorldMatrix()
 
 	m_worldRotation = glm::quat_cast(worldRotationMatrix);
 
-	m_worldRotationEuler = glm::eulerAngles(m_worldRotation) * (180.0f / glm::pi<float>());
+	m_worldRotationEuler = GetClosestRotationEuler(m_worldRotation, m_worldRotationEuler);
 }
 
 void AmberMaths::Transform::PreDecomposeLocalMatrix()
@@ -365,5 +375,34 @@ void AmberMaths::Transform::PreDecomposeLocalMatrix()
 
 	m_localRotation = glm::quat_cast(localRotationMatrix);
 
-	m_localRotationEuler = glm::eulerAngles(m_localRotation) * (180.0f / glm::pi<float>());
+	m_localRotationEuler = GetClosestRotationEuler(m_localRotation, m_localRotationEuler);
+}
+
+glm::vec3 AmberMaths::Transform::GetClosestRotationEuler(const glm::quat& p_rotation, const glm::vec3& p_previousRotationEuler)
+{
+	// A rotation can be written with several Euler angles, and glm::eulerAngles always returns the same ones (X and Z between -180 and 180, Y between -90 and 90).
+	// A rotation of (0, 100, 0) would come back as (180, 80, 180): the inspector angles would jump and editing Y would then rotate the other way,
+	// so we return the angles that are the closest to the previous ones.
+	// Same idea as FRotator::GetEquivalentRotator and FRotator::SetClosestToMe in Unreal Engine (Math/Rotator.h):
+	// https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Core/TRotator/GetEquivalentRotator
+	// https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Core/TRotator/SetClosestToMe
+	// Blender does the same in mat3_normalized_to_compatible_eul and compatible_eul ("uses 2 methods to retrieve eulers, and picks the closest"):
+	// https://github.com/blender/blender/blob/v3.6.0/source/blender/blenlib/intern/math_rotation.c
+	// Its rotate tool calls the variant with a rotation order (mat3_to_compatible_eulO) in ElementRotation_ex, with the current rotation as the previous angles:
+	// https://github.com/blender/blender/blob/v3.6.0/source/blender/editors/transform/transform_mode.c
+	glm::vec3 rotationEuler = glm::degrees(glm::eulerAngles(p_rotation));
+
+	// The same rotation always has a second set of Euler angles: (x + 180, 180 - y, z + 180). For example (180, 80, 180) and (0, 100, 0) are the same rotation.
+	glm::vec3 equivalentRotationEuler = glm::vec3(rotationEuler.x + 180.0f, 180.0f - rotationEuler.y, rotationEuler.z + 180.0f);
+
+	// Add or remove full turns to bring each angle next to the previous one (-170 becomes 190 when the previous angle was 170).
+	rotationEuler -= 360.0f * glm::round((rotationEuler - p_previousRotationEuler) / 360.0f);
+	equivalentRotationEuler -= 360.0f * glm::round((equivalentRotationEuler - p_previousRotationEuler) / 360.0f);
+
+	if (glm::distance(rotationEuler, p_previousRotationEuler) <= glm::distance(equivalentRotationEuler, p_previousRotationEuler))
+	{
+		return rotationEuler;
+	}
+
+	return equivalentRotationEuler;
 }

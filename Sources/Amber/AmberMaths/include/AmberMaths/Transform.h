@@ -62,6 +62,8 @@ namespace AmberMaths
 		const glm::mat4& GetLocalMatrix() const;
 		const glm::mat4& GetWorldMatrix() const;
 
+		static glm::vec3 GetClosestRotationEuler(const glm::quat& p_rotation, const glm::vec3& p_previousRotationEuler);
+
 	private:
 		void PreDecomposeWorldMatrix();
 		void PreDecomposeLocalMatrix();
