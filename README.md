@@ -27,13 +27,15 @@ AmberEngine is a personal 3D game engine written in C++ with Lua as its scriptin
 ## What's different from Overload
 It is based on [Overload](https://github.com/Overload-Technologies/Overload) and follows its architecture, while diverging where it aims for a simpler or improved design:
 - Plugin-free UI module: widgets expose events directly instead of Overload's plugin system, and widget containers are draw-safe (widgets can be created, removed or transferred while the UI is drawing)
-- Multiple actor selection
+- Multiple actor selection with ctrl + click additive selection
 - Lasso selection with group gizmo transforms
-- Hierarchy quality of life improvements: drag and drop in-between reordering with insertion preview, actor creation menu directly from the Hierarchy panel
+- Multiple selection Inspector: common components, add and remove components on the whole selection, transform editing with mixed values
+- Editor camera focus and orbit on the whole selection
+- Hierarchy quality of life improvements: drag and drop in-between reordering with insertion preview, actor creation menu directly from the Hierarchy panel, node tree highlight, auto scroll to the selected node
+- Shortcut to duplicate the selected actors
+- AABB and OBB frustum culling
 - Ambient box light OBB shading
 - Layout management
-- GLM as the mathematics library
-- Various editor quality of life features
 
 ## Features
 - Lua scripting
