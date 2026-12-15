@@ -361,9 +361,14 @@ void AmberEditor::Panels::Inspector::CreateActorsInspector()
 		}
 	}
 
+	DrawCommonComponents(commonComponents.at("Transform"));
+
 	for (auto& [name, instances] : commonComponents)
 	{
-		DrawCommonComponents(instances);
+		if (name != "Transform")
+		{
+			DrawCommonComponents(instances);
+		}
 	}
 
 	for (auto& [name, behaviors] : commonBehaviors)
