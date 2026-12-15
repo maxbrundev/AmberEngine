@@ -14,6 +14,9 @@ namespace AmberUI::Widgets
 
 	public:
 		bool Value;
+		bool HasMixedValue;
 		std::string Label;
+
+		AmberTools::Eventing::Event<bool&> CheckMixedValueEvent;
 	};
 }

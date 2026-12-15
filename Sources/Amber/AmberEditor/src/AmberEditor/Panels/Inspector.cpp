@@ -64,7 +64,34 @@ AmberUI::Panels::APanelWindow(p_title, p_opened, p_panelSettings)
 			targetActor.Actor->SetActive(p_active);
 		}
 	};
-	AmberCore::Helpers::GUIDrawer::DrawBoolean(headerColumns, "Active", activeGatherer, activeProvider);
+
+	AmberUI::Widgets::CheckBox& activeCheckBox = AmberCore::Helpers::GUIDrawer::DrawBoolean(headerColumns, "Active", activeGatherer, activeProvider);
+
+	activeCheckBox.CheckMixedValueEvent += [this](bool& p_hasMixedValue)
+	{
+		p_hasMixedValue = false;
+
+		if (m_targetActors.empty())
+		{
+			return;
+		}
+
+		bool isActive = m_targetActors.front().Actor->IsSelfActive();
+
+		for (TargetActor& targetActor : m_targetActors)
+		{
+			if (targetActor.Actor == m_targetActors.front().Actor)
+			{
+				continue;
+			}
+
+			if (targetActor.Actor->IsSelfActive() != isActive)
+			{
+				p_hasMixedValue = true;
+				break;
+			}
+		}
+	};
 
 	{
 		auto& componentSelectorWidget = m_inspectorHeader->CreateWidget<AmberUI::Widgets::ComboBox>(0);

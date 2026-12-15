@@ -4,6 +4,7 @@
 #include "AmberRendering/Resources/Model.h"
 #include "AmberRendering/Resources/Texture.h"
 #include "AmberUI/WidgetContainer.h"
+#include "AmberUI/Widgets/CheckBox.h"
 #include "AmberUI/Widgets/DragMultipleScalars.h"
 #include "AmberUI/Widgets/DragSingleScalar.h"
 #include "AmberUI/Widgets/Image.h"
@@ -42,7 +43,7 @@ namespace AmberCore::Helpers
 
 		static void DrawBoolean(AmberUI::WidgetContainer& p_root, const std::string& p_name, bool& p_data);
 		static void DrawVec2(AmberUI::WidgetContainer& p_root, const std::string& p_name, glm::vec2& p_data, float p_step = 1.f, float p_min = MIN_FLOAT, float p_max = MAX_FLOAT);
-		static void DrawBoolean(AmberUI::WidgetContainer& p_root, const std::string& p_name, const std::function<bool(void)>& p_gatherer, const std::function<void(bool)>& p_provider);
+		static AmberUI::Widgets::CheckBox& DrawBoolean(AmberUI::WidgetContainer& p_root, const std::string& p_name, const std::function<bool(void)>& p_gatherer, const std::function<void(bool)>& p_provider);
 
 		template <typename T>
 		static void DrawScalar(AmberUI::WidgetContainer& p_root, const std::string& p_title, T& p_data, float p_step = 1.f, T p_min = std::numeric_limits<T>::min(), T p_max = std::numeric_limits<T>::max());

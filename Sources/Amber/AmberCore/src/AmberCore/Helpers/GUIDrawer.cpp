@@ -56,13 +56,15 @@ void AmberCore::Helpers::GUIDrawer::DrawBoolean(AmberUI::WidgetContainer& p_root
 	checkBox.RegisterReference(p_data);
 }
 
-void AmberCore::Helpers::GUIDrawer::DrawBoolean(AmberUI::WidgetContainer& p_root, const std::string& p_name, const std::function<bool()>& p_gatherer, const std::function<void(bool)>& p_provider)
+AmberUI::Widgets::CheckBox& AmberCore::Helpers::GUIDrawer::DrawBoolean(AmberUI::WidgetContainer& p_root, const std::string& p_name, const std::function<bool()>& p_gatherer, const std::function<void(bool)>& p_provider)
 {
 	CreateTitle(p_root, p_name);
 
 	auto& checkBox = p_root.CreateWidget<AmberUI::Widgets::CheckBox>();
 
 	checkBox.SetGathererAndProvider(p_gatherer, p_provider);
+
+	return checkBox;
 }
 
 void AmberCore::Helpers::GUIDrawer::DrawVec2(AmberUI::WidgetContainer& p_root, const std::string& p_name, glm::vec2& p_data, float p_step, float p_min, float p_max)
