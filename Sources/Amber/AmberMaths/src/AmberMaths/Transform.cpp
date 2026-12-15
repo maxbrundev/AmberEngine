@@ -395,7 +395,8 @@ glm::vec3 AmberMaths::Transform::GetClosestRotationEuler(const glm::quat& p_rota
 	// The same rotation always has a second set of Euler angles: (x + 180, 180 - y, z + 180). For example (180, 80, 180) and (0, 100, 0) are the same rotation.
 	glm::vec3 equivalentRotationEuler = glm::vec3(rotationEuler.x + 180.0f, 180.0f - rotationEuler.y, rotationEuler.z + 180.0f);
 
-	// Add or remove full turns to bring each angle next to the previous one (-170 becomes 190 when the previous angle was 170).
+	// Add or remove full turns (360) to bring each angle next to the previous one.
+	// For example an angle of 170 rotated by 20 comes back as -170: adding a full turn gives 190.
 	rotationEuler -= 360.0f * glm::round((rotationEuler - p_previousRotationEuler) / 360.0f);
 	equivalentRotationEuler -= 360.0f * glm::round((equivalentRotationEuler - p_previousRotationEuler) / 360.0f);
 
