@@ -980,11 +980,14 @@ void AmberEditor::Core::EditorAction::StopPlaying()
 		bool loadedFromDisk = m_context.SceneManager.IsCurrentSceneLoadedFromDisk();
 		std::string sceneSourcePath = m_context.SceneManager.GetCurrentSceneSourcePath();
 
-		int64_t focusedActorID = -1;
+		std::vector<int64_t> focusedActorsID;
+		const std::vector<Panels::Inspector::TargetActor>& targetActors = EDITOR_PANEL(AmberEditor::Panels::Inspector, "Inspector").GetTargetActors();
 
-		if (AmberCore::ECS::Actor* targetActor = EDITOR_PANEL(AmberEditor::Panels::Inspector, "Inspector").GetTargetActor())
+		focusedActorsID.reserve(targetActors.size());
+
+		for (const Panels::Inspector::TargetActor& targetActor : targetActors)
 		{
-			focusedActorID = targetActor->GetID();
+			focusedActorsID.emplace_back(targetActor.Actor->GetID());
 		}
 
 		m_context.SceneManager.LoadSceneFromMemory(m_sceneBackup);
@@ -997,9 +1000,22 @@ void AmberEditor::Core::EditorAction::StopPlaying()
 
 		m_sceneBackup.Clear();
 		EDITOR_PANEL(AmberEditor::Panels::SceneView, "Scene View").Focus();
-		if (AmberCore::ECS::Actor* actorInstance = m_context.SceneManager.GetCurrentScene()->FindActorByID(focusedActorID))
+
+		std::vector<AmberCore::ECS::Actor*> foundActors;
+
+		foundActors.reserve(focusedActorsID.size());
+
+		for (int64_t focusActorID : focusedActorsID)
 		{
-			EDITOR_PANEL(AmberEditor::Panels::Inspector, "Inspector").FocusActor(*actorInstance);
+			if (AmberCore::ECS::Actor* actorInstance = m_context.SceneManager.GetCurrentScene()->FindActorByID(focusActorID))
+			{
+				foundActors.emplace_back(actorInstance);
+			}
+		}
+
+		if (!foundActors.empty())
+		{
+			EDITOR_PANEL(AmberEditor::Panels::Inspector, "Inspector").FocusActors(foundActors);
 		}
 	}
 }
@@ -1031,6 +1047,10 @@ void AmberEditor::Core::EditorAction::UpdateActorSelection()
 	if (m_selectedActors.size() == 1)
 	{
 		EDITOR_PANEL(AmberEditor::Panels::Inspector, "Inspector").FocusActor(*m_selectedActors[0]);
+	}
+	else if (m_selectedActors.size() > 1)
+	{
+		EDITOR_PANEL(AmberEditor::Panels::Inspector, "Inspector").FocusActors(m_selectedActors);
 	}
 	else
 	{

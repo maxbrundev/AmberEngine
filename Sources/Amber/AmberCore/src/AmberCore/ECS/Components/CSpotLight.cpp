@@ -118,3 +118,8 @@ void AmberCore::ECS::Components::CSpotLight::OnInspector(AmberUI::WidgetContaine
 	AmberCore::Helpers::GUIDrawer::DrawScalar<float>(p_root, "Linear", m_data.Linear, 0.005f, 0.f);
 	AmberCore::Helpers::GUIDrawer::DrawScalar<float>(p_root, "Quadratic", m_data.Quadratic, 0.005f, 0.f);
 }
+
+void AmberCore::ECS::Components::CSpotLight::OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components)
+{
+	OnInspector(p_root);
+}

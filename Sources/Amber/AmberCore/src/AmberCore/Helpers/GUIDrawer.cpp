@@ -96,7 +96,7 @@ void AmberCore::Helpers::GUIDrawer::DrawString(AmberUI::WidgetContainer& p_root,
 	inputText.SetGathererAndProvider(p_gatherer, p_provider);
 }
 
-void AmberCore::Helpers::GUIDrawer::DrawVec3(AmberUI::WidgetContainer& p_root, const std::string& p_title, const std::function<glm::vec3()>& p_gatherer, const std::function<void(glm::vec3)>& p_provider, float p_step, float p_min, float p_max)
+AmberUI::Widgets::DragMultipleScalars<float, 3>& AmberCore::Helpers::GUIDrawer::DrawVec3(AmberUI::WidgetContainer& p_root, const std::string& p_title, const std::function<glm::vec3()>& p_gatherer, const std::function<void(glm::vec3)>& p_provider, float p_step, float p_min, float p_max)
 {
 	CreateTitle(p_root, p_title);
 
@@ -114,6 +114,8 @@ void AmberCore::Helpers::GUIDrawer::DrawVec3(AmberUI::WidgetContainer& p_root, c
 	});
 
 	dragMultipleScalars.SetGathererAndProvider(registerGatherer, registerProvider);
+
+	return dragMultipleScalars;
 }
 
 void AmberCore::Helpers::GUIDrawer::DrawColor(AmberUI::WidgetContainer& p_root, const std::string& p_name, std::function<AmberRendering::Data::Color()> p_gatherer, std::function<void(AmberRendering::Data::Color)> p_provider, bool p_hasAlpha)

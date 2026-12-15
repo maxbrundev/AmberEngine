@@ -60,3 +60,8 @@ void AmberCore::ECS::Components::CAmbientBoxLight::OnInspector(AmberUI::WidgetCo
 
 	AmberCore::Helpers::GUIDrawer::DrawVec3(p_root, "Size", sizeGatherer, sizeProvider, 0.1f, 0.0f);
 }
+
+void AmberCore::ECS::Components::CAmbientBoxLight::OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components)
+{
+	OnInspector(p_root);
+}

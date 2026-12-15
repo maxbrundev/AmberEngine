@@ -158,3 +158,8 @@ void AmberCore::ECS::Components::Behavior::OnInspector(AmberUI::WidgetContainer&
 		p_root.CreateWidget<AmberUI::Widgets::TextColored>("Check the console for more information", AmberRendering::Data::Color::WHITE);
 	}
 }
+
+void AmberCore::ECS::Components::Behavior::OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components)
+{
+	OnInspector(p_root);
+}

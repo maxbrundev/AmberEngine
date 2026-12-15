@@ -54,3 +54,8 @@ void AmberCore::ECS::Components::CLight::OnInspector(AmberUI::WidgetContainer& p
 	AmberCore::Helpers::GUIDrawer::DrawColor(p_root, "Color", m_data.Color);
 	AmberCore::Helpers::GUIDrawer::DrawScalar<float>(p_root, "Intensity", m_data.Intensity, 0.005f, AmberCore::Helpers::GUIDrawer::MIN_FLOAT, AmberCore::Helpers::GUIDrawer::MAX_FLOAT);
 }
+
+void AmberCore::ECS::Components::CLight::OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components)
+{
+	OnInspector(p_root);
+}

@@ -286,3 +286,8 @@ void AmberCore::ECS::Components::CMaterialRenderer::OnInspector(AmberUI::WidgetC
 
 	UpdateMaterialList();
 }
+
+void AmberCore::ECS::Components::CMaterialRenderer::OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components)
+{
+	OnInspector(p_root);
+}

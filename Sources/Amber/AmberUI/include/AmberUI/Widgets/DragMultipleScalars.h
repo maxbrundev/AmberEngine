@@ -30,6 +30,7 @@ namespace AmberUI::Widgets
 		m_dataType(p_dataType)
 		{
 			Values.fill(p_value);
+			MultipleValues.fill(false);
 		}
 
 		virtual ~DragMultipleScalars() override = default;
@@ -54,11 +55,36 @@ namespace AmberUI::Widgets
 				}
 			}
 
-			if (ImGui::DragScalarN((Label + this->m_widgetID).c_str(), m_dataType, Values.data(), Size, Speed, &Min, &Max, Format.c_str()))
+			MultipleValues.fill(false);
+
+			CheckMultipleValuesEvent.Invoke(MultipleValues);
+
+			const float spacing = ImGui::GetStyle().ItemInnerSpacing.x;
+			const float itemWidth = (ImGui::CalcItemWidth() - spacing * (Size - 1)) / Size;
+
+			ImGui::PushID((Label + this->m_widgetID).c_str());
+
+			for (size_t i = 0; i < Size; ++i)
 			{
-				ValueChangedEvent.Invoke(Values);
-				this->NotifyChange();
+				ImGui::PushID(static_cast<int>(i));
+
+				if (i > 0)
+				{
+					ImGui::SameLine(0.0f, spacing);
+				}
+
+				ImGui::SetNextItemWidth(itemWidth);
+
+				if (ImGui::DragScalar("", m_dataType, &Values[i], Speed, &Min, &Max, MultipleValues[i] ? "--" : Format.c_str()))
+				{
+					ValueChangedEvent.Invoke(Values);
+					this->NotifyChange();
+				}
+
+				ImGui::PopID();
 			}
+
+			ImGui::PopID();
 		}
 
 	public:
@@ -66,9 +92,11 @@ namespace AmberUI::Widgets
 		T Max;
 		float Speed;
 		std::array<T, Size> Values;
+		std::array<bool, Size> MultipleValues;
 		std::string Label;
 		std::string Format;
 		AmberTools::Eventing::Event<std::array<T, Size>&> ValueChangedEvent;
+		AmberTools::Eventing::Event<std::array<bool, Size>&> CheckMultipleValuesEvent;
 
 	protected:
 		ImGuiDataType_ m_dataType;

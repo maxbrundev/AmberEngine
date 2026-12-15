@@ -28,6 +28,11 @@ void AmberCore::ECS::Components::CAudioListener::OnInspector(AmberUI::WidgetCont
 {
 }
 
+void AmberCore::ECS::Components::CAudioListener::OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components)
+{
+	OnInspector(p_root);
+}
+
 void AmberCore::ECS::Components::CAudioListener::OnEnable()
 {
 	m_audioListener.SetEnabled(true);

@@ -4,6 +4,7 @@
 #include "AmberRendering/Resources/Model.h"
 #include "AmberRendering/Resources/Texture.h"
 #include "AmberUI/WidgetContainer.h"
+#include "AmberUI/Widgets/DragMultipleScalars.h"
 #include "AmberUI/Widgets/DragSingleScalar.h"
 #include "AmberUI/Widgets/Image.h"
 #include "AmberUI/Widgets/Text.h"
@@ -49,7 +50,7 @@ namespace AmberCore::Helpers
 		static void DrawScalar(AmberUI::WidgetContainer& p_root, const std::string& p_name, std::function<T(void)> p_gatherer, std::function<void(T)> p_provider, float p_step = 1.f, T p_min = std::numeric_limits<T>::min(), T p_max = std::numeric_limits<T>::max());
 		static void DrawColor(AmberUI::WidgetContainer& p_root, const std::string& p_title, AmberRendering::Data::Color& p_color, bool p_hasAlpha = false);
 		static void DrawString(AmberUI::WidgetContainer& p_root, const std::string& p_title, const std::function<std::string(void)>& p_gatherer, const std::function<void(std::string)>& p_provider);
-		static void DrawVec3(AmberUI::WidgetContainer& p_root, const std::string& p_title, const std::function<glm::vec3(void)>& p_gatherer, const std::function<void(glm::vec3)>& p_provider, float p_step = 1.0f, float p_min = MIN_FLOAT, float p_max = MAX_FLOAT);
+		static AmberUI::Widgets::DragMultipleScalars<float, 3>& DrawVec3(AmberUI::WidgetContainer& p_root, const std::string& p_title, const std::function<glm::vec3(void)>& p_gatherer, const std::function<void(glm::vec3)>& p_provider, float p_step = 1.0f, float p_min = MIN_FLOAT, float p_max = MAX_FLOAT);
 		static void DrawColor(AmberUI::WidgetContainer& p_root, const std::string& p_name, std::function<AmberRendering::Data::Color(void)> p_gatherer, std::function<void(AmberRendering::Data::Color)> p_provider, bool p_hasAlpha = false);
 		static AmberUI::Widgets::Text& DrawMesh(AmberUI::WidgetContainer& p_root, const std::string& p_title, AmberRendering::Resources::Model*& p_data, AmberTools::Eventing::Event<>* p_updateNotifier = nullptr);
 		static AmberUI::Widgets::Image& DrawTexture(AmberUI::WidgetContainer& p_root, const std::string& p_name, AmberRendering::Resources::Texture*& p_data, AmberTools::Eventing::Event<>* p_updateNotifier = nullptr);

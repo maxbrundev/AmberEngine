@@ -87,18 +87,25 @@ std::vector<std::shared_ptr<AmberCore::ECS::Components::AComponent>>& AmberCore:
 
 AmberCore::ECS::Components::Behavior& AmberCore::ECS::Actor::AddBehavior(const std::string& p_name)
 {
-	m_behaviors.try_emplace(p_name, *this, p_name);
-	Components::Behavior& newInstance = m_behaviors.at(p_name);
-	BehaviorAddedEvent.Invoke(newInstance);
+	auto [behavior, isInserted] = m_behaviors.try_emplace(p_name, *this, p_name);
+
+	Components::Behavior& instance = behavior->second;
+
+	if (!isInserted)
+	{
+		return instance;
+	}
+
+	BehaviorAddedEvent.Invoke(instance);
 
 	if (!m_sleeping && IsActive())
 	{
-		newInstance.OnAwake();
-		newInstance.OnEnable();
-		newInstance.OnStart();
+		instance.OnAwake();
+		instance.OnEnable();
+		instance.OnStart();
 	}
 
-	return newInstance;
+	return instance;
 }
 
 bool AmberCore::ECS::Actor::RemoveBehavior(Components::Behavior& p_behavior)

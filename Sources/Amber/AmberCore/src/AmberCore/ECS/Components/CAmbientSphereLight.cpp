@@ -49,3 +49,8 @@ void AmberCore::ECS::Components::CAmbientSphereLight::OnInspector(AmberUI::Widge
 
 	AmberCore::Helpers::GUIDrawer::DrawScalar<float>(p_root, "Radius", m_data.Constant, 0.1f, 0.0f);
 }
+
+void AmberCore::ECS::Components::CAmbientSphereLight::OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components)
+{
+	OnInspector(p_root);
+}

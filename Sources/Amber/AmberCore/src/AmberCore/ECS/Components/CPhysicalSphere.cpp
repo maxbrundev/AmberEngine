@@ -53,3 +53,8 @@ void AmberCore::ECS::Components::CPhysicalSphere::OnInspector(AmberUI::WidgetCon
 
 	AmberCore::Helpers::GUIDrawer::DrawScalar<float>(p_root, "Radius", std::bind(&CPhysicalSphere::GetRadius, this), std::bind(&CPhysicalSphere::SetRadius, this, std::placeholders::_1), 0.1f, 0.f, 100000.f);
 }
+
+void AmberCore::ECS::Components::CPhysicalSphere::OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components)
+{
+	OnInspector(p_root);
+}

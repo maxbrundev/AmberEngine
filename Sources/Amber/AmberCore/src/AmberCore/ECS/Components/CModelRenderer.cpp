@@ -180,3 +180,8 @@ void AmberCore::ECS::Components::CModelRenderer::OnInspector(AmberUI::WidgetCont
 
 	centerWidget.Enabled = centerLabel.Enabled = radiusWidget.Enabled = radiusLabel.Enabled = m_frustumBehavior == AmberRendering::Settings::EFrustumBehavior::CULL_CUSTOM;
 }
+
+void AmberCore::ECS::Components::CModelRenderer::OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components)
+{
+	OnInspector(p_root);
+}

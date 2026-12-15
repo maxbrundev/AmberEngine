@@ -48,8 +48,9 @@ namespace AmberCore::ECS::Components
 		virtual std::string GetName() = 0;
 
 		virtual void OnInspector(AmberUI::WidgetContainer& p_root) override = 0;
+		
+		virtual void OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components) override = 0;
 
-	public:
 		Actor& Owner;
 	};
 }

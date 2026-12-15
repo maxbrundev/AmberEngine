@@ -14,27 +14,34 @@ namespace AmberEditor::Panels
 		virtual ~Inspector() override;
 
 		void FocusActor(AmberCore::ECS::Actor& p_actor);
+		void FocusActors(const std::vector<AmberCore::ECS::Actor*>& p_actors);
 		void Unfocus();
 
-		void CreateActorInspector(AmberCore::ECS::Actor& p_target);
-		AmberCore::ECS::Actor* GetTargetActor() const;
+		struct TargetActor
+		{
+			AmberCore::ECS::Actor* Actor;
+
+			uint64_t ComponentAddedListener = 0;
+			uint64_t ComponentRemovedListener = 0;
+			uint64_t BehaviorAddedListener = 0;
+			uint64_t BehaviorRemovedListener = 0;
+		};
+
+		const std::vector<TargetActor>& GetTargetActors() const;
+
+		void CreateActorsInspector();
 
 		void Refresh();
 
 	private:
-		void DrawComponent(AmberCore::ECS::Components::AComponent& p_component) const;
-		void DrawBehavior(AmberCore::ECS::Components::Behavior& p_behavior) const;
+		void DrawCommonComponents(const std::vector<AmberCore::ECS::Components::AComponent*>& p_components) const;
+		void DrawCommonBehaviors(const std::vector<AmberCore::ECS::Components::Behavior*>& p_behaviors) const;
 
 	private:
 		AmberUI::Widgets::Group* m_actorInfo;
 		AmberUI::Widgets::Group* m_inspectorHeader;
 		AmberUI::Widgets::ComboBox* m_componentSelectorWidget;
-		AmberCore::ECS::Actor* m_targetActor;
 
-		uint64_t m_componentAddedListener = 0;
-		uint64_t m_componentRemovedListener = 0;
-		uint64_t m_behaviorAddedListener = 0;
-		uint64_t m_behaviorRemovedListener = 0;
-		uint64_t m_destroyedListener = 0;
+		std::vector<TargetActor> m_targetActors;
 	};
 }

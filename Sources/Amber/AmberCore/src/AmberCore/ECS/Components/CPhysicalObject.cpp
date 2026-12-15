@@ -181,6 +181,11 @@ void AmberCore::ECS::Components::CPhysicalObject::OnInspector(AmberUI::WidgetCon
 	};
 }
 
+void AmberCore::ECS::Components::CPhysicalObject::OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components)
+{
+	OnInspector(p_root);
+}
+
 void AmberCore::ECS::Components::CPhysicalObject::Init()
 {
 	m_physicalObject->SetEnabled(false);

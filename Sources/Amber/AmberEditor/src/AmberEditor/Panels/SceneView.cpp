@@ -459,11 +459,9 @@ void AmberEditor::Panels::SceneView::RebuildSelectedActorsData()
 {
 	const std::vector<AmberCore::ECS::Actor*>& selectedActors = EDITOR_EXEC(GetSelectedActors());
 
-	const size_t selectedActorsCount = selectedActors.size();
-
 	m_selectedActorsData.clear();
 
-	if (selectedActorsCount > 1)
+	if (selectedActors.size() > 1)
 	{
 		const glm::vec3 selectedActorsCenterWorldPosition = EDITOR_EXEC(GetSelectedActorsCenterWorldPosition());
 

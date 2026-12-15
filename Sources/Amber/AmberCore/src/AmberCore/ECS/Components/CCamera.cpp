@@ -136,6 +136,11 @@ void AmberCore::ECS::Components::CCamera::OnInspector(AmberUI::WidgetContainer& 
 	};
 }
 
+void AmberCore::ECS::Components::CCamera::OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components)
+{
+	OnInspector(p_root);
+}
+
 void AmberCore::ECS::Components::CCamera::OnSerialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
 	Helpers::Serializer::SerializeFloat(p_doc, p_node, "fov", m_camera.GetFov());

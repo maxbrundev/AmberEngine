@@ -208,6 +208,11 @@ void AmberCore::ECS::Components::CAudioSource::OnInspector(AmberUI::WidgetContai
 	}, nullptr);
 }
 
+void AmberCore::ECS::Components::CAudioSource::OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components)
+{
+	OnInspector(p_root);
+}
+
 void AmberCore::ECS::Components::CAudioSource::OnEnable()
 {
 	if (m_autoPlay)

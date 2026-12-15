@@ -53,3 +53,8 @@ void AmberCore::ECS::Components::CPhysicalBox::OnInspector(AmberUI::WidgetContai
 
 	AmberCore::Helpers::GUIDrawer::DrawVec3(p_root, "Size", std::bind(&CPhysicalBox::GetSize, this), std::bind(&CPhysicalBox::SetSize, this, std::placeholders::_1), 0.1f, 0.f, 100000.f);
 }
+
+void AmberCore::ECS::Components::CPhysicalBox::OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components)
+{
+	OnInspector(p_root);
+}

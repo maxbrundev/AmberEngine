@@ -525,3 +525,8 @@ void AmberCore::ECS::Components::CCharacterController::OnInspector(AmberUI::Widg
 	AmberCore::Helpers::GUIDrawer::DrawScalar<float>(p_root, "Eye Smoothing", m_eyeSmoothing, 0.1f, 0.0f, 100.0f);
 	AmberCore::Helpers::GUIDrawer::DrawScalar<float>(p_root, "Fov Smoothing", m_fovSmoothing, 0.1f, 0.0f, 100.0f);
 }
+
+void AmberCore::ECS::Components::CCharacterController::OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components)
+{
+	OnInspector(p_root);
+}

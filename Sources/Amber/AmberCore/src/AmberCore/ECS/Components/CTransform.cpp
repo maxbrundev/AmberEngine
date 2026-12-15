@@ -189,3 +189,108 @@ void AmberCore::ECS::Components::CTransform::OnInspector(AmberUI::WidgetContaine
 	AmberCore::Helpers::GUIDrawer::DrawVec3(p_root, "Rotation", std::bind(&CTransform::GetLocalRotationEuler, this), std::bind(&CTransform::SetLocalRotationEuler, this, std::placeholders::_1), 0.05f);
 	AmberCore::Helpers::GUIDrawer::DrawVec3(p_root, "Scale", std::bind(&CTransform::GetLocalScale, this), std::bind(&CTransform::SetLocalScale, this, std::placeholders::_1), 0.05f, 0.0001f);
 }
+
+void AmberCore::ECS::Components::CTransform::OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components)
+{
+	auto positionGatherer = [this] { return GetLocalPosition(); };
+
+	using Vec3Setter = void (CTransform::*)(glm::vec3);
+	using Vec3Getter = const glm::vec3& (CTransform::*)() const;
+
+	auto vec3Provider = [p_components](glm::vec3 p_value, Vec3Setter p_vec3Setter, Vec3Getter p_vec3Getter)
+	{
+		CTransform* frontTransformComponent = static_cast<CTransform*>(p_components.front());
+
+		glm::vec3 frontValue = (frontTransformComponent->*p_vec3Getter)();
+
+		for (AComponent* component : p_components)
+		{
+			CTransform* transformComponent = static_cast<CTransform*>(component);
+
+			glm::vec3 currentValue = (transformComponent->*p_vec3Getter)();
+
+			if (frontValue.x != p_value.x)
+			{
+				currentValue.x = p_value.x;
+			}
+
+			if (frontValue.y != p_value.y)
+			{
+				currentValue.y = p_value.y;
+			}
+
+			if (frontValue.z != p_value.z)
+			{
+				currentValue.z = p_value.z;
+			}
+
+			(transformComponent->*p_vec3Setter)(currentValue);
+		}
+	};
+
+	auto checkMultipleValues = [p_components](std::array<bool, 3>& p_array, Vec3Getter p_vec3Getter)
+	{
+		glm::vec3 frontValue = (static_cast<CTransform*>(p_components.front())->*p_vec3Getter)();
+
+		for (AComponent* component : p_components)
+		{
+			CTransform* transformComponent = static_cast<CTransform*>(component);
+
+			glm::vec3 currentValue = (transformComponent->*p_vec3Getter)();
+
+			if (frontValue.x != currentValue.x)
+			{
+				p_array[0] = true;
+			}
+
+			if (frontValue.y != currentValue.y)
+			{
+				p_array[1] = true;
+			}
+
+			if (frontValue.z != currentValue.z)
+			{
+				p_array[2] = true;
+			}
+
+			if (std::all_of(p_array.begin(), p_array.end(), [](bool p_value) { return p_value; }))
+			{
+				break;
+			}
+		}
+	};
+
+	auto positionProvider = [vec3Provider](glm::vec3 p_value)
+	{
+		vec3Provider(p_value, &CTransform::SetLocalPosition, &CTransform::GetLocalPosition);
+	};
+
+	auto rotationProvider = [vec3Provider](glm::vec3 p_value)
+	{
+		vec3Provider(p_value, &CTransform::SetLocalRotationEuler, &CTransform::GetLocalRotationEuler);
+	};
+
+	auto scaleProvider = [vec3Provider](glm::vec3 p_value)
+	{
+		vec3Provider(p_value, &CTransform::SetLocalScale, &CTransform::GetLocalScale);
+	};
+
+	auto& dragMultipleScalarsPositionWidget = AmberCore::Helpers::GUIDrawer::DrawVec3(p_root, "Position", positionGatherer, positionProvider, 0.05f);
+	auto& dragMultipleScalarsRotationWidget = AmberCore::Helpers::GUIDrawer::DrawVec3(p_root, "Rotation", std::bind(&CTransform::GetLocalRotationEuler, this), rotationProvider, 0.05f);
+	auto& dragMultipleScalarsScaleWidget = AmberCore::Helpers::GUIDrawer::DrawVec3(p_root, "Scale", std::bind(&CTransform::GetLocalScale, this), scaleProvider, 0.05f, 0.0001f);
+
+	dragMultipleScalarsPositionWidget.CheckMultipleValuesEvent += [checkMultipleValues](std::array<bool, 3>& p_array)
+	{
+		checkMultipleValues(p_array, &CTransform::GetLocalPosition);
+	};
+
+	dragMultipleScalarsRotationWidget.CheckMultipleValuesEvent += [checkMultipleValues](std::array<bool, 3>& p_array)
+	{
+		checkMultipleValues(p_array, &CTransform::GetLocalRotationEuler);
+	};
+
+	dragMultipleScalarsScaleWidget.CheckMultipleValuesEvent += [checkMultipleValues](std::array<bool, 3>& p_array)
+	{
+		checkMultipleValues(p_array, &CTransform::GetLocalScale);
+	};
+}
