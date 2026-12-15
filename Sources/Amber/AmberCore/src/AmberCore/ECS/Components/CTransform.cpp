@@ -228,7 +228,7 @@ void AmberCore::ECS::Components::CTransform::OnInspector(AmberUI::WidgetContaine
 		}
 	};
 
-	auto checkMultipleValues = [p_components](std::array<bool, 3>& p_array, Vec3Getter p_vec3Getter)
+	auto checkMixedValues = [p_components](std::array<bool, 3>& p_hasMixedValues, Vec3Getter p_vec3Getter)
 	{
 		glm::vec3 frontValue = (static_cast<CTransform*>(p_components.front())->*p_vec3Getter)();
 
@@ -240,20 +240,20 @@ void AmberCore::ECS::Components::CTransform::OnInspector(AmberUI::WidgetContaine
 
 			if (frontValue.x != currentValue.x)
 			{
-				p_array[0] = true;
+				p_hasMixedValues[0] = true;
 			}
 
 			if (frontValue.y != currentValue.y)
 			{
-				p_array[1] = true;
+				p_hasMixedValues[1] = true;
 			}
 
 			if (frontValue.z != currentValue.z)
 			{
-				p_array[2] = true;
+				p_hasMixedValues[2] = true;
 			}
 
-			if (std::all_of(p_array.begin(), p_array.end(), [](bool p_value) { return p_value; }))
+			if (std::all_of(p_hasMixedValues.begin(), p_hasMixedValues.end(), [](bool p_value) { return p_value; }))
 			{
 				break;
 			}
@@ -279,18 +279,18 @@ void AmberCore::ECS::Components::CTransform::OnInspector(AmberUI::WidgetContaine
 	auto& dragMultipleScalarsRotationWidget = AmberCore::Helpers::GUIDrawer::DrawVec3(p_root, "Rotation", std::bind(&CTransform::GetLocalRotationEuler, this), rotationProvider, 0.05f);
 	auto& dragMultipleScalarsScaleWidget = AmberCore::Helpers::GUIDrawer::DrawVec3(p_root, "Scale", std::bind(&CTransform::GetLocalScale, this), scaleProvider, 0.05f, 0.0001f);
 
-	dragMultipleScalarsPositionWidget.CheckMultipleValuesEvent += [checkMultipleValues](std::array<bool, 3>& p_array)
+	dragMultipleScalarsPositionWidget.CheckMixedValuesEvent += [checkMixedValues](std::array<bool, 3>& p_hasMixedValues)
 	{
-		checkMultipleValues(p_array, &CTransform::GetLocalPosition);
+		checkMixedValues(p_hasMixedValues, &CTransform::GetLocalPosition);
 	};
 
-	dragMultipleScalarsRotationWidget.CheckMultipleValuesEvent += [checkMultipleValues](std::array<bool, 3>& p_array)
+	dragMultipleScalarsRotationWidget.CheckMixedValuesEvent += [checkMixedValues](std::array<bool, 3>& p_hasMixedValues)
 	{
-		checkMultipleValues(p_array, &CTransform::GetLocalRotationEuler);
+		checkMixedValues(p_hasMixedValues, &CTransform::GetLocalRotationEuler);
 	};
 
-	dragMultipleScalarsScaleWidget.CheckMultipleValuesEvent += [checkMultipleValues](std::array<bool, 3>& p_array)
+	dragMultipleScalarsScaleWidget.CheckMixedValuesEvent += [checkMixedValues](std::array<bool, 3>& p_hasMixedValues)
 	{
-		checkMultipleValues(p_array, &CTransform::GetLocalScale);
+		checkMixedValues(p_hasMixedValues, &CTransform::GetLocalScale);
 	};
 }

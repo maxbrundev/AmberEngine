@@ -30,7 +30,7 @@ namespace AmberUI::Widgets
 		m_dataType(p_dataType)
 		{
 			Values.fill(p_value);
-			MultipleValues.fill(false);
+			HasMixedValues.fill(false);
 		}
 
 		virtual ~DragMultipleScalars() override = default;
@@ -55,9 +55,9 @@ namespace AmberUI::Widgets
 				}
 			}
 
-			MultipleValues.fill(false);
+			HasMixedValues.fill(false);
 
-			CheckMultipleValuesEvent.Invoke(MultipleValues);
+			CheckMixedValuesEvent.Invoke(HasMixedValues);
 
 			const float spacing = ImGui::GetStyle().ItemInnerSpacing.x;
 			const float itemWidth = (ImGui::CalcItemWidth() - spacing * (Size - 1)) / Size;
@@ -75,7 +75,7 @@ namespace AmberUI::Widgets
 
 				ImGui::SetNextItemWidth(itemWidth);
 
-				if (ImGui::DragScalar("", m_dataType, &Values[i], Speed, &Min, &Max, MultipleValues[i] ? "--" : Format.c_str()))
+				if (ImGui::DragScalar("", m_dataType, &Values[i], Speed, &Min, &Max, HasMixedValues[i] ? "--" : Format.c_str()))
 				{
 					ValueChangedEvent.Invoke(Values);
 					this->NotifyChange();
@@ -92,11 +92,11 @@ namespace AmberUI::Widgets
 		T Max;
 		float Speed;
 		std::array<T, Size> Values;
-		std::array<bool, Size> MultipleValues;
+		std::array<bool, Size> HasMixedValues;
 		std::string Label;
 		std::string Format;
 		AmberTools::Eventing::Event<std::array<T, Size>&> ValueChangedEvent;
-		AmberTools::Eventing::Event<std::array<bool, Size>&> CheckMultipleValuesEvent;
+		AmberTools::Eventing::Event<std::array<bool, Size>&> CheckMixedValuesEvent;
 
 	protected:
 		ImGuiDataType_ m_dataType;
