@@ -162,18 +162,18 @@ AmberUI::Panels::APanelWindow(p_title, p_opened, p_panelSettings)
 				switch (componentSelectorWidget.CurrentChoice)
 				{
 				case 0: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CModelRenderer>(); targetActor.Actor->AddComponent<AmberCore::ECS::Components::CMaterialRenderer>(); break;
-				case 1: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CCamera>(); break;
-				case 2: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CPhysicalBox>(); break;
-				case 3: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CPhysicalSphere>(); break;
-				case 4: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CPhysicalCapsule>(); break;
-				case 5: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CPointLight>();			break;
-				case 6: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CDirectionalLight>();	break;
-				case 7: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CSpotLight>();			break;
+				case 1: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CCamera>();					break;
+				case 2: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CPhysicalBox>();			break;
+				case 3: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CPhysicalSphere>();			break;
+				case 4: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CPhysicalCapsule>();		break;
+				case 5: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CPointLight>();				break;
+				case 6: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CDirectionalLight>();		break;
+				case 7: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CSpotLight>();				break;
 				case 8: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CAmbientBoxLight>();		break;
-				case 9: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CAmbientSphereLight>();	break;
-				case 10: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CMaterialRenderer>();	break;
-				case 11: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CAudioSource>();		break;
-				case 12: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CAudioListener>();		break;
+				case 9: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CAmbientSphereLight>();		break;
+				case 10: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CMaterialRenderer>();		break;
+				case 11: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CAudioSource>();			break;
+				case 12: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CAudioListener>();			break;
 				case 13: targetActor.Actor->AddComponent<AmberCore::ECS::Components::CCharacterController>();	break;
 				}
 			}
@@ -191,19 +191,19 @@ AmberUI::Panels::APanelWindow(p_title, p_opened, p_panelSettings)
 
 				switch (p_value)
 				{
-				case 0: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CModelRenderer>();		break;
-				case 1: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CCamera>();				break;
-				case 2: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CPhysicalObject>();		break;
-				case 3: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CPhysicalObject>();		break;
-				case 4: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CPhysicalObject>();		break;
-				case 5: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CPointLight>();			break;
-				case 6: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CDirectionalLight>();	break;
-				case 7: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CSpotLight>();			break;
-				case 8: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CAmbientBoxLight>();	break;
-				case 9: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CAmbientSphereLight>();	break;
-				case 10: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CMaterialRenderer>();	break;
-				case 11: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CAudioSource>();		break;
-				case 12: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CAudioListener>();		break;
+				case 0: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CModelRenderer>();			break;
+				case 1: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CCamera>();					break;
+				case 2: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CPhysicalObject>();			break;
+				case 3: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CPhysicalObject>();			break;
+				case 4: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CPhysicalObject>();			break;
+				case 5: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CPointLight>();				break;
+				case 6: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CDirectionalLight>();		break;
+				case 7: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CSpotLight>();				break;
+				case 8: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CAmbientBoxLight>();			break;
+				case 9: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CAmbientSphereLight>();		break;
+				case 10: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CMaterialRenderer>();		break;
+				case 11: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CAudioSource>();			break;
+				case 12: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CAudioListener>();			break;
 				case 13: isComponentFound = targetActor.Actor->GetComponent<AmberCore::ECS::Components::CCharacterController>();	break;
 				}
 
