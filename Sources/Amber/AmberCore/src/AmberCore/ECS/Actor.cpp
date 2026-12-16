@@ -161,9 +161,9 @@ std::unordered_map<std::string, AmberCore::ECS::Components::Behavior>& AmberCore
 	return m_behaviors;
 }
 
-void AmberCore::ECS::Actor::SetName(std::string p_name)
+void AmberCore::ECS::Actor::SetName(const std::string& p_name)
 {
-	m_name = std::move(p_name);
+	m_name = p_name;
 }
 
 void AmberCore::ECS::Actor::SetTag(const std::string& p_tag)

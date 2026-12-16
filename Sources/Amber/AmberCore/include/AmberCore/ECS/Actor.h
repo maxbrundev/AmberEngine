@@ -98,7 +98,7 @@ namespace AmberCore::ECS
 		Components::Behavior* GetBehavior(const std::string& p_name);
 		std::unordered_map<std::string, Components::Behavior>& GetBehaviors();
 
-		void SetName(std::string p_name);
+		void SetName(const std::string& p_name);
 		void SetTag(const std::string& p_tag);
 		void SetID(int64_t p_id);
 

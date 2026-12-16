@@ -107,14 +107,14 @@ void AmberEditor::Panels::Hierarchy::SetupActorTreeNode(AmberUI::Widgets::TreeNo
 			renameInputText.Content = p_actor->GetName();
 		};
 
-		renameInputText.EnterPressedEvent += [p_actor](std::string p_newName)
+		renameInputText.EnterPressedEvent += [p_actor](const std::string& p_newName)
 		{
 			if (p_newName.empty())
 			{
 				return;
 			}
 
-			p_actor->SetName(std::move(p_newName));
+			p_actor->SetName(p_newName);
 		};
 	}
 

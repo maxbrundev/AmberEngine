@@ -36,23 +36,64 @@ AmberUI::Panels::APanelWindow(p_title, p_opened, p_panelSettings)
 
 	auto& headerColumns = m_inspectorHeader->CreateWidget<AmberUI::Widgets::Columns<2>>();
 
-	auto nameGatherer = [this] { return m_targetActors.size() == 1 ? m_targetActors.front().Actor->GetName() : m_targetActors.size() > 1 ? "multiple values" : "%undef%"; };
-	auto nameProvider = [this](const std::string& p_newName)
+	using StringSetter = void (AmberCore::ECS::Actor::*)(const std::string&);
+	using StringGetter = const std::string& (AmberCore::ECS::Actor::*)() const;
+
+	auto stringGatherer = [this](StringGetter p_stringGetter)
 	{
-		if (m_targetActors.size() == 1 && !p_newName.empty())
+		if (m_targetActors.empty())
 		{
-			m_targetActors.front().Actor->SetName(p_newName);
+			return "%undef%";
 		}
+
+		const std::string& stringValue = (m_targetActors.front().Actor->*p_stringGetter)();
+
+		for (TargetActor& targetActor : m_targetActors)
+		{
+			if (targetActor.Actor == m_targetActors.front().Actor)
+			{
+				continue;
+			}
+
+			if ((targetActor.Actor->*p_stringGetter)() != stringValue)
+			{
+				return "--";
+			}
+		}
+
+		return stringValue.c_str();
+	};
+
+	auto stringProvider = [this](const std::string& p_stringValue, StringSetter p_stringSetter, bool p_allowEmptyValue)
+	{
+		if (!p_allowEmptyValue && p_stringValue.empty())
+		{
+			return;
+		}
+
+		for (TargetActor& targetActor : m_targetActors)
+		{
+			(targetActor.Actor->*p_stringSetter)(p_stringValue);
+		}
+	};
+
+	auto nameGatherer = [stringGatherer]
+	{
+		return stringGatherer(&AmberCore::ECS::Actor::GetName);
+	};
+	auto nameProvider = [stringProvider](const std::string& p_newName)
+	{
+		stringProvider(p_newName, &AmberCore::ECS::Actor::SetName, false);
 	};
 	AmberCore::Helpers::GUIDrawer::DrawString(headerColumns, "Name", nameGatherer, nameProvider);
 
-	auto tagGatherer = [this] { return !m_targetActors.empty() ? m_targetActors.front().Actor->GetTag() : "%undef%"; };
-	auto tagProvider = [this](const std::string& p_newName)
+	auto tagGatherer = [stringGatherer]
 	{
-		for (TargetActor& targetActor : m_targetActors)
-		{
-			targetActor.Actor->SetTag(p_newName);
-		}
+		return stringGatherer(&AmberCore::ECS::Actor::GetTag);
+	};
+	auto tagProvider = [stringProvider](const std::string& p_newName)
+	{
+		stringProvider(p_newName, &AmberCore::ECS::Actor::SetTag, true);
 	};
 	AmberCore::Helpers::GUIDrawer::DrawString(headerColumns, "Tag", tagGatherer, tagProvider);
 
