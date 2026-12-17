@@ -9,6 +9,7 @@ m_window(p_window)
 	m_keyReleasedEventListenerId = m_window.KeyReleasedEvent.AddListener(std::bind(&InputManager::OnKeyReleased, this, std::placeholders::_1));
 	m_mousePressedEventListenerId = m_window.MouseButtonPressedEvent.AddListener(std::bind(&InputManager::OnMouseButtonPressed, this, std::placeholders::_1));
 	m_mouseReleasedEventListenerId = m_window.MouseButtonReleasedEvent.AddListener(std::bind(&InputManager::OnMouseButtonReleased, this, std::placeholders::_1));
+	m_mouseScrollEventListenerId = m_window.MouseScrollEvent.AddListener(std::bind(&InputManager::OnMouseScroll, this, std::placeholders::_1, std::placeholders::_2));
 }
 
 AmberWindowing::Inputs::InputManager::~InputManager()
@@ -17,12 +18,14 @@ AmberWindowing::Inputs::InputManager::~InputManager()
 	m_window.KeyReleasedEvent.RemoveListener(m_keyReleasedEventListenerId);
 	m_window.MouseButtonPressedEvent.RemoveListener(m_mousePressedEventListenerId);
 	m_window.MouseButtonReleasedEvent.RemoveListener(m_mouseReleasedEventListenerId);
+	m_window.MouseScrollEvent.RemoveListener(m_mouseScrollEventListenerId);
 }
 
 void AmberWindowing::Inputs::InputManager::ClearEvents()
 {
 	m_keyEvents.clear();
 	m_mouseEvents.clear();
+	m_mouseScroll = 0.0;
 }
 
 AmberWindowing::Inputs::EKeyState AmberWindowing::Inputs::InputManager::GetKey(EKey p_key) const
@@ -86,6 +89,11 @@ std::pair<double, double> AmberWindowing::Inputs::InputManager::GetMousePosition
 	return result;
 }
 
+double AmberWindowing::Inputs::InputManager::GetMouseScroll() const
+{
+	return m_mouseScroll;
+}
+
 void AmberWindowing::Inputs::InputManager::OnKeyPressed(int p_key)
 {
 	m_keyEvents[static_cast<EKey>(p_key)] = EKeyState::KEY_DOWN;
@@ -104,4 +112,9 @@ void AmberWindowing::Inputs::InputManager::OnMouseButtonPressed(int p_button)
 void AmberWindowing::Inputs::InputManager::OnMouseButtonReleased(int p_button)
 {
 	m_mouseEvents[static_cast<EMouseButton>(p_button)] = EMouseButtonState::MOUSE_UP;
+}
+
+void AmberWindowing::Inputs::InputManager::OnMouseScroll(double p_xOffset, double p_yOffset)
+{
+	m_mouseScroll += p_yOffset;
 }

@@ -26,12 +26,14 @@ namespace AmberWindowing::Inputs
 		bool IsMouseButtonReleased(EMouseButton p_button) const;
 
 		std::pair<double, double> GetMousePosition() const;
+		double GetMouseScroll() const;
 
 	private:
 		void OnKeyPressed(int p_key);
 		void OnKeyReleased(int p_key);
 		void OnMouseButtonPressed(int p_button);
 		void OnMouseButtonReleased(int p_button);
+		void OnMouseScroll(double p_xOffset, double p_yOffset);
 
 	private:
 		AmberWindowing::Context::Window& m_window;
@@ -40,8 +42,11 @@ namespace AmberWindowing::Inputs
 		uint64_t m_keyReleasedEventListenerId;
 		uint64_t m_mousePressedEventListenerId;
 		uint64_t m_mouseReleasedEventListenerId;
+		uint64_t m_mouseScrollEventListenerId;
 
 		std::unordered_map<EKey, EKeyState> m_keyEvents;
 		std::unordered_map<EMouseButton, EMouseButtonState> m_mouseEvents;
+
+		double m_mouseScroll = 0.0;
 	};
 }

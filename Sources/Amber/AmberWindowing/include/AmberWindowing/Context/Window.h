@@ -15,6 +15,7 @@ namespace AmberWindowing::Context
 		AmberTools::Eventing::Event<int> KeyReleasedEvent;
 		AmberTools::Eventing::Event<int> MouseButtonPressedEvent;
 		AmberTools::Eventing::Event<int> MouseButtonReleasedEvent;
+		AmberTools::Eventing::Event<double, double> MouseScrollEvent;
 		AmberTools::Eventing::Event<double, double> CursorPositionEvent;
 
 		AmberTools::Eventing::Event<uint16_t, uint16_t> ResizeEvent;
@@ -58,6 +59,7 @@ namespace AmberWindowing::Context
 
 		void BindKeyCallback() const;
 		void BindMouseCallback() const;
+		void BindScrollCallback() const;
 		void BindCursorPosCallback() const;
 		void BindResizeCallback() const;
 		void BindFramebufferResizeCallback() const;

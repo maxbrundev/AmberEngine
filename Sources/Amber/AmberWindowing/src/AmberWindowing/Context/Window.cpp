@@ -22,6 +22,7 @@ m_fullscreen(p_windowSettings.FullScreen)
 
 	BindKeyCallback();
 	BindMouseCallback();
+	BindScrollCallback();
 	BindResizeCallback();
 	BindFramebufferResizeCallback();
 
@@ -228,6 +229,21 @@ void AmberWindowing::Context::Window::BindMouseCallback() const
 	};
 
 	glfwSetMouseButtonCallback(m_glfwWindow, mouseCallback);
+}
+
+void AmberWindowing::Context::Window::BindScrollCallback() const
+{
+	auto scrollCallback = [](GLFWwindow* p_window, double p_xOffset, double p_yOffset)
+	{
+		Window* windowInstance = FindInstance(p_window);
+
+		if (windowInstance)
+		{
+			windowInstance->MouseScrollEvent.Invoke(p_xOffset, p_yOffset);
+		}
+	};
+
+	glfwSetScrollCallback(m_glfwWindow, scrollCallback);
 }
 
 void AmberWindowing::Context::Window::BindCursorPosCallback() const
