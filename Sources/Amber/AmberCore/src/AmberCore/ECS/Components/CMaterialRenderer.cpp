@@ -21,12 +21,6 @@ AmberCore::ECS::Components::CMaterialRenderer::CMaterialRenderer(Actor& p_owner)
 AComponent(p_owner)
 {
 	m_materials.fill(nullptr);
-
-	for (uint8_t i = 0; i < MAX_MATERIAL_COUNT; i++)
-	{
-		m_materialFields[i].fill(nullptr);
-	}
-
 	UpdateMaterialList();
 }
 
@@ -152,18 +146,6 @@ void AmberCore::ECS::Components::CMaterialRenderer::UpdateMaterialList()
 			m_materialNames[i] = "";
 		}
 	}
-
-	for (uint8_t i = 0; i < m_materialFields.size(); i++)
-	{
-		if (m_materialFields[i][0])
-		{
-			bool enabled = !m_materialNames[i].empty();
-			m_materialFields[i][0]->Enabled = enabled;
-			m_materialFields[i][1]->Enabled = enabled;
-			m_materialFields[i][2]->Enabled = enabled;
-			reinterpret_cast<AmberUI::Widgets::Text*>(m_materialFields[i][0])->Content = m_materialNames[i];
-		}
-	}
 }
 
 void AmberCore::ECS::Components::CMaterialRenderer::SetUserMatrixElement(uint32_t p_row, uint32_t p_column, float p_value)
@@ -237,51 +219,58 @@ void AmberCore::ECS::Components::CMaterialRenderer::OnDeserialize(tinyxml2::XMLD
 	UpdateMaterialList();
 }
 
-std::array<AmberUI::Widgets::AWidget*, 3> CustomMaterialDrawer(AmberUI::WidgetContainer& p_root, const std::string& p_name, AmberCore::Resources::Material*& p_data)
+void CustomMaterialDrawer(AmberUI::WidgetContainer& p_root, AmberCore::Resources::Material*& p_data, const std::string& p_materialName)
 {
-	std::array<AmberUI::Widgets::AWidget*, 3> widgets;
-
-	widgets[0] = &p_root.CreateWidget<AmberUI::Widgets::TextColored>(p_name, AmberCore::Helpers::GUIDrawer::TITLE_COLOR);
+	AmberUI::Widgets::TextColored& materialNameTextColored = p_root.CreateWidget<AmberUI::Widgets::TextColored>("Material", AmberCore::Helpers::GUIDrawer::TITLE_COLOR);
 
 	std::string displayedText = (p_data ? p_data->Path : std::string("Empty"));
 	auto& rightSide = p_root.CreateWidget<AmberUI::Widgets::Group>();
 
-	auto& widget = rightSide.CreateWidget<AmberUI::Widgets::Text>(displayedText);
+	AmberUI::Widgets::Text& materialPathText = rightSide.CreateWidget<AmberUI::Widgets::Text>(displayedText);
 
-	widgets[1] = &widget;
-
-	widget.AddDragDropTarget("File").DataReceivedEvent += [&widget, &p_data](auto p_receivedData)
+	materialPathText.AddDragDropTarget("File").DataReceivedEvent += [&materialPathText, &p_data](auto p_receivedData)
 	{
 		if (AmberTools::Utils::PathParser::GetFileType(p_receivedData.first) == AmberTools::Utils::PathParser::EFileType::MATERIAL)
 		{
 			if (AmberCore::Resources::Material* resource = AmberTools::Global::ServiceLocator::Get<AmberCore::ResourceManagement::MaterialManager>().GetResource(p_receivedData.first); resource)
 			{
 				p_data = resource;
-				widget.Content = p_receivedData.first;
+				materialPathText.Content = p_receivedData.first;
 			}
 		}
 	};
 
-	widget.LineBreak = false;
+	materialPathText.LineBreak = false;
 
-	auto& resetButton = rightSide.CreateWidget<AmberUI::Widgets::ButtonSmall>("Clear");
-	resetButton.IdleBackgroundColor = AmberCore::Helpers::GUIDrawer::CLEAR_BUTTON_COLOR;
-	resetButton.ClickedEvent += [&widget, &p_data]
+	AmberUI::Widgets::ButtonSmall& clearButtonSmall = rightSide.CreateWidget<AmberUI::Widgets::ButtonSmall>("Clear");
+	clearButtonSmall.IdleBackgroundColor = AmberCore::Helpers::GUIDrawer::CLEAR_BUTTON_COLOR;
+	clearButtonSmall.ClickedEvent += [&materialPathText, &p_data]
 	{
 		p_data = nullptr;
-		widget.Content = "Empty";
+		materialPathText.Content = "Empty";
 	};
 
-	widgets[2] = &resetButton;
+	auto updateMaterialWidgets = [&p_materialName, &materialNameTextColored, &materialPathText, &clearButtonSmall]
+	{
+		bool isEnabled = !p_materialName.empty();
 
-	return widgets;
+		materialNameTextColored.Enabled = isEnabled;
+		materialPathText.Enabled = isEnabled;
+		clearButtonSmall.Enabled = isEnabled;
+
+		materialNameTextColored.Content = p_materialName;
+	};
+
+	updateMaterialWidgets();
+
+	rightSide.DrawnEvent += updateMaterialWidgets;
 }
 
 void AmberCore::ECS::Components::CMaterialRenderer::OnInspector(AmberUI::WidgetContainer& p_root)
 {
 	for (uint8_t i = 0; i < m_materials.size(); i++)
 	{
-		m_materialFields[i] = CustomMaterialDrawer(p_root, "Material", m_materials[i]);
+		CustomMaterialDrawer(p_root, m_materials[i], m_materialNames[i]);
 	}
 
 	UpdateMaterialList();

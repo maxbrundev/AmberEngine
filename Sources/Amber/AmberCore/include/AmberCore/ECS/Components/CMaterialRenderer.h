@@ -14,7 +14,7 @@ namespace AmberCore::ECS::Components
 	{
 	public:
 		using MaterialList  = std::array<AmberCore::Resources::Material*, MAX_MATERIAL_COUNT>;
-		using MaterialField = std::array<std::array<AmberUI::Widgets::AWidget*, 3>, MAX_MATERIAL_COUNT>;
+		using MaterialNameList = std::array<std::string, MAX_MATERIAL_COUNT>;
 
 		static AmberTools::Eventing::Event<const std::string&, const std::string&> MATERIAL_FILES_GENERATION_REQUESTED_EVENT;
 
@@ -47,8 +47,7 @@ namespace AmberCore::ECS::Components
 
 	private:
 		MaterialList m_materials;
-		MaterialField m_materialFields;
-		std::array<std::string, MAX_MATERIAL_COUNT> m_materialNames;
+		MaterialNameList m_materialNames;
 		glm::mat4 m_userMatrix;
 	};
 }
