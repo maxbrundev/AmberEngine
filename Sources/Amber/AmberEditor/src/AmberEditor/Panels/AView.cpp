@@ -48,8 +48,7 @@ void AmberEditor::Panels::AView::Update(float p_deltaTime)
 {
 	auto [winWidth, winHeight] = GetSafeSize();
 
-	if (m_viewportSize.x > 0.0f && m_viewportSize.y > 0.0f
-		&& (m_frameBuffer.GetSize().first != winWidth || m_frameBuffer.GetSize().second != winHeight))
+	if (m_viewportSize.x > 0.0f && m_viewportSize.y > 0.0f && (m_frameBuffer.GetSize().first != winWidth || m_frameBuffer.GetSize().second != winHeight))
 	{
 		m_image->Size = glm::vec2(static_cast<float>(winWidth), static_cast<float>(winHeight));
 		ResizeFrameBuffer(winWidth, winHeight);

@@ -51,10 +51,7 @@ void AmberEditor::Panels::AssetView::Update(float p_deltaTime)
 {
 	AView::Update(p_deltaTime);
 
-	if (IsHovered())
-	{
-		m_cameraController.Update(p_deltaTime);
-	}
+	m_cameraController.Update(p_deltaTime, IsHovered());
 }
 
 void AmberEditor::Panels::AssetView::RenderImplementation()

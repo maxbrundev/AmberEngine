@@ -332,6 +332,8 @@ void AmberEditor::Panels::Hierarchy::AddActorByInstance(AmberCore::ECS::Actor& p
 	{
 		SelectActor(p_actor);
 	};
+
+	node.DoubleClickedEvent += EDITOR_BIND(MoveToTarget, std::ref(p_actor));
 }
 
 void AmberEditor::Panels::Hierarchy::DeleteActorByInstance(AmberCore::ECS::Actor& p_actor)

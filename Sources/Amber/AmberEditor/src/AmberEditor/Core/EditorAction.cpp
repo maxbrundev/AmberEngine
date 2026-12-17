@@ -478,6 +478,11 @@ AmberCore::ECS::Actor& AmberEditor::Core::EditorAction::GetSelectedActor() const
 	return *m_selectedActors.front();
 }
 
+void AmberEditor::Core::EditorAction::MoveToTarget(AmberCore::ECS::Actor& p_target)
+{
+	EDITOR_PANEL(Panels::SceneView, "Scene View").GetCameraController().MoveToTarget(p_target);
+}
+
 const std::vector<AmberCore::ECS::Actor*>& AmberEditor::Core::EditorAction::GetSelectedActors() const
 {
 	return m_selectedActors;

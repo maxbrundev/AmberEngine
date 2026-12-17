@@ -16,7 +16,7 @@
 AmberEditor::Panels::SceneView::SceneView(const std::string& p_title, bool p_opened, AmberUI::Panels::PanelSettings p_panelSettings) :
 AView(p_title, p_opened, p_panelSettings),
 m_sceneManager(AmberTools::Global::ServiceLocator::Get<AmberCore::SceneSystem::SceneManager>()),
-m_cameraController(m_camera, m_cameraPosition, m_cameraRotation, true)
+m_cameraController(m_camera, m_cameraPosition, m_cameraRotation)
 {
 	m_camera.SetClearColor({ 0.098f, 0.098f, 0.098f });
 	m_camera.SetFar(5000.0f);
@@ -46,10 +46,12 @@ void AmberEditor::Panels::SceneView::Update(float p_deltaTime)
 {
 	AView::Update(p_deltaTime);
 
-	if (IsHovered())
+	if (IsHovered() && !ImGui::IsAnyItemActive())
 	{
-		m_cameraController.Update(p_deltaTime);
+		m_cameraController.HandleFocusInputs();
 	}
+
+	m_cameraController.Update(p_deltaTime, IsHovered());
 
 	if (IsFocused() && !m_cameraController.IsRightMousePressed())
 	{

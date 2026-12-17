@@ -2,6 +2,7 @@
 
 #include <queue>
 
+#include "AmberCore/ECS/Actor.h"
 #include "AmberRendering/Entities/Camera.h"
 #include "AmberWindowing/Context/Window.h"
 #include "AmberWindowing/Inputs/InputManager.h"
@@ -11,11 +12,13 @@ namespace AmberEditor::Core
 	class CameraController
 	{
 	public:
-		CameraController(AmberRendering::Entities::Camera& p_camera, glm::vec3& p_position, glm::quat& p_rotation, bool p_enableFocusInputs = false);
+		CameraController(AmberRendering::Entities::Camera& p_camera, glm::vec3& p_position, glm::quat& p_rotation);
 		~CameraController() = default;
 
-		void Update(float p_deltaTime);
+		void Update(float p_deltaTime, bool p_isHovered);
+		void HandleFocusInputs();
 
+		void MoveToTarget(AmberCore::ECS::Actor& p_target);
 		void MoveToTarget(const glm::vec3& p_targetWorldPosition, float p_targetDistance);
 
 		void SetPosition(const glm::vec3& p_position) const;
@@ -29,10 +32,10 @@ namespace AmberEditor::Core
 		bool IsRightMousePressed() const;
 
 	private:
-		void HandleFocusInputs();
 		void HandleCameraDestinations(float p_deltaTime);
 		void HandleInputs(float p_deltaTime);
 		void HandleMouse();
+		void HandleMouseButtons(bool p_isHovered);
 		void HandleCameraZoom() const;
 
 		struct ActorTargetInfo
@@ -53,8 +56,6 @@ namespace AmberEditor::Core
 		glm::quat& m_rotation;
 
 		std::queue<std::tuple<glm::vec3, glm::quat>> m_cameraDestinations;
-
-		bool m_enableFocusInputs;
 
 		double m_lastMousePosX = 0.0f;
 		double m_lastMousePosY = 0.0f;

@@ -65,6 +65,9 @@ void AmberEditor::Core::Editor::Update(float p_deltaTime)
 	PrepareRendering(p_deltaTime);
 	RenderViews(p_deltaTime);
 	UpdateEditorPanels(p_deltaTime);
+
+	ImGui::GetIO().DisableMouseUpdate = m_context.Window->GetCursorMode() == AmberWindowing::Context::ECursorMode::DISABLED;
+
 	RenderEditorUI(p_deltaTime);
 
 	m_editorActions.ExecuteDelayedActions();
@@ -291,8 +294,6 @@ void AmberEditor::Core::Editor::UpdatePlayMode(float p_deltaTime)
 		PROFILER_SPY("Audio Update");
 		m_context.AudioEngine->Update();
 	}
-
-	ImGui::GetIO().DisableMouseUpdate = m_context.Window->GetCursorMode() == AmberWindowing::Context::ECursorMode::DISABLED;
 
 	if (m_editorActions.GetCurrentEditorMode() == EditorAction::EEditorMode::FRAME_BY_FRAME)
 	{

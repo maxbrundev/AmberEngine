@@ -77,6 +77,7 @@ namespace AmberEditor::Core
 		bool IsAnyActorSelected() const;
 		bool AreMultipleActorsSelected() const;
 		AmberCore::ECS::Actor& GetSelectedActor() const;
+		void MoveToTarget(AmberCore::ECS::Actor& p_target);
 
 		const std::vector<AmberCore::ECS::Actor*>& GetSelectedActors() const;
 		glm::vec3 GetSelectedActorsCenterWorldPosition() const;

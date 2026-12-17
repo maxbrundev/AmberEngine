@@ -14,13 +14,12 @@
 #include "AmberEditor/Core/EditorAction.h"
 #include "AmberTools/Global/ServiceLocator.h"
 
-AmberEditor::Core::CameraController::CameraController(AmberRendering::Entities::Camera& p_camera, glm::vec3& p_position, glm::quat& p_rotation, bool p_enableFocusInputs) :
+AmberEditor::Core::CameraController::CameraController(AmberRendering::Entities::Camera& p_camera, glm::vec3& p_position, glm::quat& p_rotation) :
 m_window(AmberTools::Global::ServiceLocator::Get<AmberWindowing::Context::Window>()),
 m_inputManager(AmberTools::Global::ServiceLocator::Get<AmberWindowing::Inputs::InputManager>()),
 m_camera(p_camera),
 m_position(p_position),
 m_rotation(p_rotation),
-m_enableFocusInputs(p_enableFocusInputs),
 m_targetPosition{},
 m_currentMovement{}
 {
@@ -96,52 +95,20 @@ float GetActorFocusDist(AmberCore::ECS::Actor& p_actor)
 	return distance;
 }
 
-void AmberEditor::Core::CameraController::Update(float p_deltaTime)
+void AmberEditor::Core::CameraController::Update(float p_deltaTime, bool p_isHovered)
 {
-	if (m_enableFocusInputs && !ImGui::IsAnyItemActive())
-	{
-		HandleFocusInputs();
-	}
-
 	if (!m_cameraDestinations.empty())
 	{
 		HandleCameraDestinations(p_deltaTime);
 	}
-	else
+	else if (p_isHovered)
 	{
 		HandleInputs(p_deltaTime);
 		HandleMouse();
 		HandleCameraZoom();
 	}
 
-	if (m_inputManager.IsMouseButtonPressed(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_RIGHT))
-	{
-		m_rightMousePressed = true;
-		m_window.SetCursorMode(AmberWindowing::Context::ECursorMode::DISABLED);
-	}
-
-	if (m_inputManager.IsMouseButtonReleased(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_RIGHT))
-	{
-		m_isFirstMouse = true;
-		m_rightMousePressed = false;
-		m_window.SetCursorMode(AmberWindowing::Context::ECursorMode::NORMAL);
-	}
-
-	if (m_inputManager.IsMouseButtonPressed(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_3))
-	{
-		m_middleMousePressed = true;
-		m_window.SetCursorMode(AmberWindowing::Context::ECursorMode::DISABLED);
-	}
-
-	if (m_inputManager.IsMouseButtonReleased(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_3))
-	{
-		m_isFirstMiddleMouse = true;
-		m_middleMousePressed = false;
-		m_window.SetCursorMode(AmberWindowing::Context::ECursorMode::NORMAL);
-	}
-
-	ImGuiIO& io = ImGui::GetIO();
-	io.DisableMouseUpdate = m_rightMousePressed || m_middleMousePressed;
+	HandleMouseButtons(p_isHovered);
 }
 
 void AmberEditor::Core::CameraController::SetPosition(const glm::vec3& p_position) const
@@ -184,6 +151,11 @@ const glm::vec3& AmberEditor::Core::CameraController::GetPosition() const
 bool AmberEditor::Core::CameraController::IsRightMousePressed() const
 {
 	return m_rightMousePressed;
+}
+
+void AmberEditor::Core::CameraController::MoveToTarget(AmberCore::ECS::Actor& p_target)
+{
+	MoveToTarget(p_target.Transform.GetWorldPosition(), GetActorFocusDist(p_target));
 }
 
 void AmberEditor::Core::CameraController::MoveToTarget(const glm::vec3& p_targetWorldPosition, float p_targetDistance)
@@ -396,9 +368,38 @@ void AmberEditor::Core::CameraController::HandleMouse()
 	}
 }
 
+void AmberEditor::Core::CameraController::HandleMouseButtons(bool p_isHovered)
+{
+	if (p_isHovered && m_inputManager.IsMouseButtonPressed(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_RIGHT))
+	{
+		m_rightMousePressed = true;
+		m_window.SetCursorMode(AmberWindowing::Context::ECursorMode::DISABLED);
+	}
+
+	if (m_rightMousePressed && m_inputManager.IsMouseButtonReleased(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_RIGHT))
+	{
+		m_isFirstMouse = true;
+		m_rightMousePressed = false;
+		m_window.SetCursorMode(AmberWindowing::Context::ECursorMode::NORMAL);
+	}
+
+	if (p_isHovered && m_inputManager.IsMouseButtonPressed(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_3))
+	{
+		m_middleMousePressed = true;
+		m_window.SetCursorMode(AmberWindowing::Context::ECursorMode::DISABLED);
+	}
+
+	if (m_middleMousePressed && m_inputManager.IsMouseButtonReleased(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_3))
+	{
+		m_isFirstMiddleMouse = true;
+		m_middleMousePressed = false;
+		m_window.SetCursorMode(AmberWindowing::Context::ECursorMode::NORMAL);
+	}
+}
+
 void AmberEditor::Core::CameraController::HandleCameraZoom() const
 {
-	m_position += m_rotation * glm::vec3(0.0f, 0.0f, 1.0f) * ImGui::GetIO().MouseWheel;
+	m_position += m_rotation * glm::vec3(0.0f, 0.0f, 1.0f) * static_cast<float>(m_inputManager.GetMouseScroll());
 }
 
 void AmberEditor::Core::CameraController::ComputeActorTargetInfo()
