@@ -113,7 +113,7 @@ void AmberUI::Panels::APanelWindow::SetOpened(bool p_value)
 
 void AmberUI::Panels::APanelWindow::Focus()
 {
-	// TODO: Implement window focus.
+	ImGui::SetWindowFocus(Title.c_str());
 }
 
 bool AmberUI::Panels::APanelWindow::IsHovered() const
