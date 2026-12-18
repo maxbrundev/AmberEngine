@@ -125,8 +125,6 @@ void AmberEditor::Panels::Hierarchy::SetupActorTreeNode(AmberUI::Widgets::TreeNo
 	{
 		if (p_actor != nullptr && p_actor->IsAlive())
 		{
-			p_node.Name = p_actor->GetName();
-
 			ImGuiDragDropFlags srcFlags = 0;
 			srcFlags |= ImGuiDragDropFlags_SourceNoDisableHover;
 			srcFlags |= ImGuiDragDropFlags_SourceNoHoldToOpenOthers;
@@ -219,6 +217,16 @@ AmberUI::Panels::APanelWindow(p_title, p_opened, p_panelSettings)
 	AmberCore::ECS::Actor::DETACH_EVENT += [this](AmberCore::ECS::Actor& p_actor, AmberCore::ECS::Actor* p_parentActor)
 	{
 		DetachActorNodeFromParentNode(p_actor, p_parentActor);
+	};
+
+	AmberCore::ECS::Actor::RENAMED_EVENT += [this](AmberCore::ECS::Actor& p_actor, const std::string& p_name)
+	{
+		auto foundActor = m_widgetActorLink.find(&p_actor);
+
+		if (foundActor != m_widgetActorLink.end())
+		{
+			foundActor->second->Name = p_name;
+		}
 	};
 
 	m_sceneNameText = &CreateWidget<AmberUI::Widgets::Text>();

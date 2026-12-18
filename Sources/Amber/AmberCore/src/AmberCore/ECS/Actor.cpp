@@ -22,6 +22,7 @@ AmberTools::Eventing::Event<AmberCore::ECS::Actor&> AmberCore::ECS::Actor::CREAT
 AmberTools::Eventing::Event<AmberCore::ECS::Actor&> AmberCore::ECS::Actor::DESTROY_EVENT;
 AmberTools::Eventing::Event<AmberCore::ECS::Actor&, AmberCore::ECS::Actor&> AmberCore::ECS::Actor::ATTACH_EVENT;
 AmberTools::Eventing::Event<AmberCore::ECS::Actor&, AmberCore::ECS::Actor*> AmberCore::ECS::Actor::DETACH_EVENT;
+AmberTools::Eventing::Event<AmberCore::ECS::Actor&, const std::string&> AmberCore::ECS::Actor::RENAMED_EVENT;
 
 AmberCore::ECS::Actor::Actor(int64_t p_actorID, const std::string& p_name, const std::string& p_tag) :
 m_name(p_name),
@@ -164,6 +165,7 @@ std::unordered_map<std::string, AmberCore::ECS::Components::Behavior>& AmberCore
 void AmberCore::ECS::Actor::SetName(const std::string& p_name)
 {
 	m_name = p_name;
+	RENAMED_EVENT.Invoke(*this, m_name);
 }
 
 void AmberCore::ECS::Actor::SetTag(const std::string& p_tag)
@@ -489,6 +491,8 @@ void AmberCore::ECS::Actor::OnSerialize(tinyxml2::XMLDocument& p_doc, tinyxml2::
 void AmberCore::ECS::Actor::OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
 	Helpers::Serializer::DeserializeString(p_doc, p_node, "name", m_name);
+	RENAMED_EVENT.Invoke(*this, m_name);
+
 	Helpers::Serializer::DeserializeString(p_doc, p_node, "tag", m_tag);
 	Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "active", m_active);
 	Helpers::Serializer::DeserializeInt64(p_doc, p_node, "id", m_actorID);

@@ -11,10 +11,11 @@ namespace AmberCore::ECS
 	class Actor : public API::ISerializable
 	{
 	public:
-		static AmberTools::Eventing::Event<Actor&>         CREATED_EVENT;
-		static AmberTools::Eventing::Event<Actor&>         DESTROY_EVENT;
-		static AmberTools::Eventing::Event<Actor&, Actor&> ATTACH_EVENT;
-		static AmberTools::Eventing::Event<Actor&, Actor*> DETACH_EVENT;
+		static AmberTools::Eventing::Event<Actor&>                     CREATED_EVENT;
+		static AmberTools::Eventing::Event<Actor&>                     DESTROY_EVENT;
+		static AmberTools::Eventing::Event<Actor&, Actor&>             ATTACH_EVENT;
+		static AmberTools::Eventing::Event<Actor&, Actor*>             DETACH_EVENT;
+		static AmberTools::Eventing::Event<Actor&, const std::string&> RENAMED_EVENT;
 
 		AmberTools::Eventing::Event<Components::AComponent&> ComponentAddedEvent;
 		AmberTools::Eventing::Event<Components::AComponent&> ComponentRemovedEvent;
