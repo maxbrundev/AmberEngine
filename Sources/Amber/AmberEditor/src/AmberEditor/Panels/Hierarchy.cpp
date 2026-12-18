@@ -325,18 +325,20 @@ AmberUI::Panels::APanelWindow(p_title, p_opened, p_panelSettings)
 		{
 			const bool isActorSelected = EDITOR_EXEC(IsActorInSelection(*actor));
 
-			if (!node->IsSelected && isActorSelected)
+			if (EDITOR_EXEC(GetSelectedActors()).size() == 1)
 			{
-				auto actorParentWidget = m_widgetActorLink.find(actor->GetParent());
-
-				while (actorParentWidget != m_widgetActorLink.end())
+				if (!node->IsSelected && isActorSelected)
 				{
-					actorParentWidget->second->Open();
+					auto actorParentWidget = m_widgetActorLink.find(actor->GetParent());
 
-					actorParentWidget = m_widgetActorLink.find(actorParentWidget->first->GetParent());
+					while (actorParentWidget != m_widgetActorLink.end())
+					{
+						actorParentWidget->second->Open();
+						actorParentWidget = m_widgetActorLink.find(actorParentWidget->first->GetParent());
+					}
+
+					node->ScrollTo();
 				}
-
-				node->ScrollTo();
 			}
 
 			node->IsSelected = isActorSelected;
