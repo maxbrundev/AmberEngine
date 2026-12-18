@@ -65,7 +65,7 @@ void AmberUI::Widgets::TreeNode::DrawImplementation()
 
 	flags |= ImGuiTreeNodeFlags_AllowItemOverlap;
 
-	const bool opened = ImGui::TreeNodeEx(Name.c_str(), flags);
+	const bool opened = ImGui::TreeNodeEx(m_widgetID.c_str(), flags, "%s", Name.c_str());
 
 	if (m_shouldScrollTo)
 	{
