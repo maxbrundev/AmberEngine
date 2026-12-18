@@ -118,11 +118,16 @@ public:
 
 		std::string line;
 		std::ifstream myfile(PROJECTS_FILE);
+
 		if (myfile.is_open())
 		{
+			std::vector<std::string> validLines;
+
+			bool hasInvalidLines = false;
+
 			while (getline(myfile, line))
 			{
-				if (std::filesystem::exists(line)) // TODO: Delete the line from the file.
+				if (std::filesystem::exists(line))
 				{
 					auto& text = columns.CreateWidget<AmberUI::Widgets::Text>(line);
 					auto& actions = columns.CreateWidget<AmberUI::Widgets::Group>();
@@ -163,9 +168,25 @@ public:
 					};
 
 					openButton.LineBreak = false;
+
+					validLines.push_back(line);
+				}
+				else
+				{
+					hasInvalidLines = true;
 				}
 			}
 			myfile.close();
+
+			if (hasInvalidLines)
+			{
+				std::ofstream projectsFile(PROJECTS_FILE);
+
+				for (const std::string& validLine : validLines)
+				{
+					projectsFile << validLine << std::endl;
+				}
+			}
 		}
 	}
 
