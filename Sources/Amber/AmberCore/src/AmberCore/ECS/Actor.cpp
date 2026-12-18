@@ -462,7 +462,7 @@ void AmberCore::ECS::Actor::OnSerialize(tinyxml2::XMLDocument& p_doc, tinyxml2::
 		tinyxml2::XMLNode* componentNode = p_doc.NewElement("component");
 		componentsNode->InsertEndChild(componentNode);
 
-		Helpers::Serializer::SerializeString(p_doc, componentNode, "type", typeid(*component).name());
+		Helpers::Serializer::SerializeString(p_doc, componentNode, "type", component->GetName());
 
 		// The data node is passed to the component, which serializes itself into it.
 		tinyxml2::XMLElement* data = p_doc.NewElement("data");
@@ -509,64 +509,63 @@ void AmberCore::ECS::Actor::OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2
 				std::string componentType = currentComponent->FirstChildElement("type")->GetText();
 				Components::AComponent* component = nullptr;
 
-				// TODO: Use the component name instead of typeid, which is unsafe.
-				if (componentType == typeid(Components::CTransform).name())
+				if (componentType == "Transform")
 				{
 					component = &Transform;
 				}
-				else if (componentType == typeid(Components::CPhysicalBox).name())
+				else if (componentType == "Physical Box")
 				{
 					component = &AddComponent<Components::CPhysicalBox>();
 				}
-				else if (componentType == typeid(Components::CModelRenderer).name())
+				else if (componentType == "Model Renderer")
 				{
 					component = &AddComponent<Components::CModelRenderer>();
 				}
-				else if (componentType == typeid(Components::CPhysicalSphere).name())
+				else if (componentType == "Physical Sphere")
 				{
 					component = &AddComponent<Components::CPhysicalSphere>();
 				}
-				else if (componentType == typeid(Components::CPhysicalCapsule).name())
+				else if (componentType == "Physical Capsule")
 				{
 					component = &AddComponent<Components::CPhysicalCapsule>();
 				}
-				else if (componentType == typeid(Components::CMaterialRenderer).name())
+				else if (componentType == "Material Renderer")
 				{
 					component = &AddComponent<Components::CMaterialRenderer>();
 				}
-				else if (componentType == typeid(Components::CPointLight).name())
+				else if (componentType == "Point Light")
 				{
 					component = &AddComponent<Components::CPointLight>();
 				}
-				else if (componentType == typeid(Components::CDirectionalLight).name())
+				else if (componentType == "Directional Light")
 				{
 					component = &AddComponent<Components::CDirectionalLight>();
 				}
-				else if (componentType == typeid(Components::CAmbientBoxLight).name())
+				else if (componentType == "Ambient Box Light")
 				{
 					component = &AddComponent<Components::CAmbientBoxLight>();
 				}
-				else if (componentType == typeid(Components::CCamera).name())
+				else if (componentType == "Camera")
 				{
 					component = &AddComponent<Components::CCamera>();
 				}
-				else if (componentType == typeid(Components::CAmbientSphereLight).name())
+				else if (componentType == "Ambient Sphere Light")
 				{
 					component = &AddComponent<Components::CAmbientSphereLight>();
 				}
-				else if (componentType == typeid(Components::CSpotLight).name())
+				else if (componentType == "Spot Light")
 				{
 					component = &AddComponent<Components::CSpotLight>();
 				}
-				else if (componentType == typeid(Components::CAudioSource).name())
+				else if (componentType == "Audio Source")
 				{
 					component = &AddComponent<Components::CAudioSource>();
 				}
-				else if (componentType == typeid(Components::CAudioListener).name())
+				else if (componentType == "Audio Listener")
 				{
 					component = &AddComponent<Components::CAudioListener>();
 				}
-				else if (componentType == typeid(Components::CCharacterController).name())
+				else if (componentType == "Character Controller")
 				{
 					component = &AddComponent<Components::CCharacterController>();
 				}
