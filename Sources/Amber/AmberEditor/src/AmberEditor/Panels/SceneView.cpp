@@ -233,7 +233,6 @@ void AmberEditor::Panels::SceneView::HandleActorPicking()
 void AmberEditor::Panels::SceneView::RenderScene(uint8_t p_defaultRenderState)
 {
 	AmberCore::Rendering::ECSRenderer& baseRenderer = *EDITOR_CONTEXT(Renderer).get();
-	AmberRendering::Context::Driver& driver = *EDITOR_CONTEXT(Driver).get();
 
 	AmberCore::SceneSystem::Scene& currentScene = *m_sceneManager.GetCurrentScene();
 	auto& gameView = EDITOR_PANEL(AmberEditor::Panels::GameView, "Game View");
@@ -249,9 +248,7 @@ void AmberEditor::Panels::SceneView::RenderScene(uint8_t p_defaultRenderState)
 
 	m_frameBuffer.Bind();
 
-	driver.SetStencilMask(0xFF);
 	baseRenderer.Clear(m_camera);
-	driver.SetStencilMask(0x00);
 
 	m_editorRenderer.RenderGrid(m_cameraPosition, m_gridColor, m_div, m_bias, m_lineWidth, m_majorLineWidth);
 	m_editorRenderer.RenderCameras();

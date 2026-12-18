@@ -62,9 +62,7 @@ void AmberEditor::Panels::AssetView::RenderImplementation()
 
 	m_frameBuffer.Bind();
 
-	baseRenderer.GetDriver().SetStencilMask(0xFF);
 	baseRenderer.Clear(m_camera);
-	baseRenderer.GetDriver().SetStencilMask(0x00);
 
 	uint8_t glState = baseRenderer.FetchGLState();
 	baseRenderer.ApplyStateMask(glState);

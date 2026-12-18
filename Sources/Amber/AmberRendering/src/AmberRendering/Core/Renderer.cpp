@@ -18,7 +18,10 @@ void AmberRendering::Core::Renderer::SetClearColor(float p_red, float p_green, f
 
 void AmberRendering::Core::Renderer::Clear(bool p_colorBuffer, bool p_depthBuffer, bool p_stencilBuffer) const
 {
-	// TODO: Clean this up.
+	// Back up the previous OpenGL stencil mask.
+	const uint32_t previousStencilMask = static_cast<uint32_t>(m_driver.GetInt(GL_STENCIL_WRITEMASK));
+
+	// Clear the stencil buffer with every bit writable, glClear only clears the bits allowed by the stencil mask.
 	m_driver.SetStencilMask(0xFF);
 
 	glClear
@@ -27,6 +30,9 @@ void AmberRendering::Core::Renderer::Clear(bool p_colorBuffer, bool p_depthBuffe
 		(p_depthBuffer   ? GL_DEPTH_BUFFER_BIT   : 0) |
 		(p_stencilBuffer ? GL_STENCIL_BUFFER_BIT : 0)
 	);
+
+	// Restore the previous (backed up) OpenGL stencil mask.
+	m_driver.SetStencilMask(previousStencilMask);
 }
 
 void AmberRendering::Core::Renderer::Clear(AmberRendering::Entities::Camera& p_camera, bool p_colorBuffer, bool p_depthBuffer, bool p_stencilBuffer) const

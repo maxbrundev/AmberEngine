@@ -30,6 +30,7 @@ m_context(p_context)
 	m_context.Driver->SetCapability(AmberRendering::Settings::ERenderingCapability::STENCIL_TEST, true);
 	m_context.Driver->SetStencilOperations(AmberRendering::Settings::EOperation::KEEP, AmberRendering::Settings::EOperation::KEEP, AmberRendering::Settings::EOperation::REPLACE);
 	m_context.Driver->SetStencilAlgorithm(AmberRendering::Settings::EComparisonAlgorithm::ALWAYS, 1, 0xFF);
+	m_context.Driver->SetStencilMask(0x00);
 
 	InitMaterials();
 
