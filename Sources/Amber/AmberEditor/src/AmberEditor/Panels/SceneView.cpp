@@ -40,6 +40,17 @@ m_cameraController(m_camera, m_cameraPosition, m_cameraRotation)
 	{
 		RebuildSelectedActorsData();
 	};
+
+	m_image->DrawnEvent += [this]
+	{
+		if (m_isSelecting)
+		{
+			const glm::vec2 start = m_position + m_selectionStartPosition;
+			const glm::vec2 end = m_position + m_selectionEndPosition;
+
+			ImGui::GetWindowDrawList()->AddRect(ImVec2(std::min(start.x, end.x), std::min(start.y, end.y)), ImVec2(std::max(start.x, end.x), std::max(start.y, end.y)), ImGui::GetColorU32(ImVec4(0.0f, 0.47f, 0.84f, 1.0f)));
+		}
+	};
 }
 
 void AmberEditor::Panels::SceneView::Update(float p_deltaTime)
@@ -293,38 +304,6 @@ void AmberEditor::Panels::SceneView::RenderScene(uint8_t p_defaultRenderState)
 		m_editorRenderer.RenderActorOutlinePass(m_highlightedActor.value().get(), true, false);
 		baseRenderer.ApplyStateMask(p_defaultRenderState);
 		m_editorRenderer.RenderActorOutlinePass(m_highlightedActor.value().get(), false, false);
-	}
-
-	if (m_isSelecting)
-	{
-		Core::ShapeDrawer& shapeDrawer = *EDITOR_CONTEXT(ShapeDrawer).get();
-
-		auto [viewportWidth, viewportHeight] = GetSafeSize();
-
-		glm::vec2 startPos = m_selectionStartPosition - glm::vec2(0.0f, Data::EditorConstants::EDITOR_FONT_SIZE_MEDIUM + ImGui::GetStyle().FramePadding.y * 2);
-		glm::vec2 endPos = m_selectionEndPosition - glm::vec2(0.0f, Data::EditorConstants::EDITOR_FONT_SIZE_MEDIUM + ImGui::GetStyle().FramePadding.y * 2);
-
-		glm::mat4 orthoProjection = glm::ortho(0.0f, static_cast<float>(viewportWidth), static_cast<float>(viewportHeight), 0.0f, -1.0f, 1.0f);
-		shapeDrawer.SetViewProjection(orthoProjection);
-
-		driver.SetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST, false);
-
-		// TODO: Move this part into the EditorRenderer.
-		glm::vec3 color = glm::vec3(0.0f, 0.47f, 0.84f);
-
-		glm::vec2 topLeft = { std::min(startPos.x, endPos.x), std::min(startPos.y, endPos.y) };
-		glm::vec2 topRight = { std::max(startPos.x, endPos.x), std::min(startPos.y, endPos.y) };
-		glm::vec2 bottomLeft = { std::min(startPos.x, endPos.x), std::max(startPos.y, endPos.y) };
-		glm::vec2 bottomRight = { std::max(startPos.x, endPos.x), std::max(startPos.y, endPos.y) };
-
-		shapeDrawer.DrawLine(glm::vec3(topLeft, 0.0f), glm::vec3(topRight, 0.0f), color);
-		shapeDrawer.DrawLine(glm::vec3(topRight, 0.0f), glm::vec3(bottomRight, 0.0f), color);
-		shapeDrawer.DrawLine(glm::vec3(bottomRight, 0.0f), glm::vec3(bottomLeft, 0.0f), color);
-		shapeDrawer.DrawLine(glm::vec3(bottomLeft, 0.0f), glm::vec3(topLeft, 0.0f), color);
-
-		driver.SetCapability(AmberRendering::Settings::ERenderingCapability::DEPTH_TEST, true);
-
-		shapeDrawer.SetViewProjection(m_camera.GetProjectionMatrix() * m_camera.GetViewMatrix());
 	}
 
 	m_frameBuffer.Unbind();
