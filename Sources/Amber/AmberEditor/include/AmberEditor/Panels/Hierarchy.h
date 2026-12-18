@@ -34,6 +34,7 @@ namespace AmberEditor::Panels
 
 		AmberUI::Widgets::TreeNode* m_root;
 		AmberUI::Widgets::Text* m_sceneNameText;
+		std::vector<AmberUI::Widgets::TreeNode*> m_nodesToCollapse;
 		std::unordered_map<AmberCore::ECS::Actor*, AmberUI::Widgets::TreeNode*> m_widgetActorLink;
 	};
 }

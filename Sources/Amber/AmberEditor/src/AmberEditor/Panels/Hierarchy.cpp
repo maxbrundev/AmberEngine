@@ -232,6 +232,71 @@ AmberUI::Panels::APanelWindow(p_title, p_opened, p_panelSettings)
 	m_sceneNameText = &CreateWidget<AmberUI::Widgets::Text>();
 	m_sceneNameText->Content = "New Scene";
 
+	AmberUI::Widgets::InputText& searchBar = CreateWidget<AmberUI::Widgets::InputText>("");
+
+	searchBar.ValueChangedEvent += [this](const std::string& p_value)
+	{
+		m_root->Open();
+
+		std::string nameSearched = p_value;
+
+		std::vector<AmberUI::Widgets::TreeNode*> foundNodes;
+
+		std::transform(nameSearched.begin(), nameSearched.end(), nameSearched.begin(), ::tolower);
+
+		for (auto& [actor, node] : m_widgetActorLink)
+		{
+			if (!nameSearched.empty())
+			{
+				std::string name = node->Name;
+
+				std::transform(name.begin(), name.end(), name.begin(), ::tolower);
+
+				node->Enabled = false;
+
+				if (name.find(nameSearched) != std::string::npos)
+				{
+					foundNodes.push_back(node);
+
+					auto actorParentWidget = m_widgetActorLink.find(actor->GetParent());
+
+					while (actorParentWidget != m_widgetActorLink.end())
+					{
+						foundNodes.push_back(actorParentWidget->second);
+
+						if (!actorParentWidget->second->IsOpened())
+						{
+							m_nodesToCollapse.push_back(actorParentWidget->second);
+						}
+
+						actorParentWidget->second->Open();
+
+						actorParentWidget = m_widgetActorLink.find(actorParentWidget->first->GetParent());
+					}
+				}
+			}
+			else
+			{
+				node->Enabled = true;
+			}
+		}
+
+		for (AmberUI::Widgets::TreeNode* node : foundNodes)
+		{
+			node->Enabled = true;
+		}
+
+		if (nameSearched.empty())
+		{
+			for (AmberUI::Widgets::TreeNode* node : m_nodesToCollapse)
+			{
+				node->Close();
+			}
+
+			m_nodesToCollapse.clear();
+		}
+	};
+
 	CreateWidget<AmberUI::Widgets::Separator>();
 	AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Context>().SceneManager.SceneUnloadEvent += std::bind(&Hierarchy::Clear, this);
 
@@ -291,6 +356,7 @@ void AmberEditor::Panels::Hierarchy::Clear()
 	m_root->RemoveAllWidgets();
 
 	m_widgetActorLink.clear();
+	m_nodesToCollapse.clear();
 }
 
 void AmberEditor::Panels::Hierarchy::AttachActorNodeToParentNode(AmberCore::ECS::Actor& p_actor, AmberCore::ECS::Actor& p_parentActor)
@@ -352,6 +418,8 @@ void AmberEditor::Panels::Hierarchy::DeleteActorByInstance(AmberCore::ECS::Actor
 		{
 			result->second->Destroy();
 		}
+
+		m_nodesToCollapse.erase(std::remove(m_nodesToCollapse.begin(), m_nodesToCollapse.end(), result->second), m_nodesToCollapse.end());
 
 		m_widgetActorLink.erase(result);
 	}
