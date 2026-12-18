@@ -55,8 +55,14 @@ void AmberCore::ECS::Components::CPhysicalCapsule::OnDeserialize(tinyxml2::XMLDo
 {
 	CPhysicalObject::OnDeserialize(p_doc, p_node);
 
-	SetRadius(Helpers::Serializer::DeserializeFloat(p_doc, p_node, "radius"));
-	SetHeight(Helpers::Serializer::DeserializeFloat(p_doc, p_node, "height"));
+	float radius = GetRadius();
+	float height = GetHeight();
+
+	Helpers::Serializer::DeserializeFloat(p_doc, p_node, "radius", radius);
+	Helpers::Serializer::DeserializeFloat(p_doc, p_node, "height", height);
+
+	SetRadius(radius);
+	SetHeight(height);
 }
 
 void AmberCore::ECS::Components::CPhysicalCapsule::OnInspector(AmberUI::WidgetContainer& p_root)

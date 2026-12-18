@@ -180,7 +180,15 @@ void AmberCore::ECS::Components::CTransform::OnSerialize(tinyxml2::XMLDocument& 
 
 void AmberCore::ECS::Components::CTransform::OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
-	m_transform.GenerateMatricesLocal(Helpers::Serializer::DeserializeVec3(p_doc, p_node, "position"), AmberMaths::Transform::GetClosestRotationEuler(Helpers::Serializer::DeserializeQuat(p_doc, p_node, "rotation"), m_transform.GetLocalRotationEuler()), Helpers::Serializer::DeserializeVec3(p_doc, p_node, "scale"));
+	glm::vec3 position = GetLocalPosition();
+	glm::quat rotation = GetLocalRotation();
+	glm::vec3 scale = GetLocalScale();
+
+	Helpers::Serializer::DeserializeVec3(p_doc, p_node, "position", position);
+	Helpers::Serializer::DeserializeQuat(p_doc, p_node, "rotation", rotation);
+	Helpers::Serializer::DeserializeVec3(p_doc, p_node, "scale", scale);
+
+	m_transform.GenerateMatricesLocal(position, AmberMaths::Transform::GetClosestRotationEuler(rotation, m_transform.GetLocalRotationEuler()), scale);
 }
 
 void AmberCore::ECS::Components::CTransform::OnInspector(AmberUI::WidgetContainer& p_root)

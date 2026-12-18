@@ -153,14 +153,28 @@ void AmberCore::ECS::Components::CAudioSource::OnSerialize(tinyxml2::XMLDocument
 
 void AmberCore::ECS::Components::CAudioSource::OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
+	bool spatial = IsSpatial();
+	float volume = GetVolume();
+	float pan = GetPan();
+	bool looped = IsLooped();
+	float pitch = GetPitch();
+	float attenuationThreshold = GetAttenuationThreshold();
+
 	AmberCore::Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "autoplay", m_autoPlay);
-	SetSpatial(AmberCore::Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "spatial"));
-	SetVolume(AmberCore::Helpers::Serializer::DeserializeFloat(p_doc, p_node, "volume"));
-	SetPan(AmberCore::Helpers::Serializer::DeserializeFloat(p_doc, p_node, "pan"));
-	SetLooped(AmberCore::Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "looped"));
-	SetPitch(AmberCore::Helpers::Serializer::DeserializeFloat(p_doc, p_node, "pitch"));
-	SetAttenuationThreshold(AmberCore::Helpers::Serializer::DeserializeFloat(p_doc, p_node, "attenuation_threshold"));
+	AmberCore::Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "spatial", spatial);
+	AmberCore::Helpers::Serializer::DeserializeFloat(p_doc, p_node, "volume", volume);
+	AmberCore::Helpers::Serializer::DeserializeFloat(p_doc, p_node, "pan", pan);
+	AmberCore::Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "looped", looped);
+	AmberCore::Helpers::Serializer::DeserializeFloat(p_doc, p_node, "pitch", pitch);
+	AmberCore::Helpers::Serializer::DeserializeFloat(p_doc, p_node, "attenuation_threshold", attenuationThreshold);
 	AmberCore::Helpers::Serializer::DeserializeSound(p_doc, p_node, "audio_clip", m_sound);
+
+	SetSpatial(spatial);
+	SetVolume(volume);
+	SetPan(pan);
+	SetLooped(looped);
+	SetPitch(pitch);
+	SetAttenuationThreshold(attenuationThreshold);
 }
 
 void AmberCore::ECS::Components::CAudioSource::OnInspector(AmberUI::WidgetContainer& p_root)

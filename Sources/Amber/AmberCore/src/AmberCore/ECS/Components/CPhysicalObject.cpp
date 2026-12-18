@@ -151,14 +151,32 @@ void AmberCore::ECS::Components::CPhysicalObject::OnSerialize(tinyxml2::XMLDocum
 
 void AmberCore::ECS::Components::CPhysicalObject::OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
-	SetTrigger(Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "is_trigger"));
-	SetKinematic(Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "is_kinematic"));
-	SetBounciness(Helpers::Serializer::DeserializeFloat(p_doc, p_node, "bounciness"));
-	SetMass(Helpers::Serializer::DeserializeFloat(p_doc, p_node, "mass"));
-	SetFriction(Helpers::Serializer::DeserializeFloat(p_doc, p_node, "friction"));
-	SetLinearFactor(Helpers::Serializer::DeserializeVec3(p_doc, p_node, "linear_factor"));
-	SetAngularFactor(Helpers::Serializer::DeserializeVec3(p_doc, p_node, "angular_factor"));
-	SetCollisionDetectionMode(static_cast<AmberPhysics::Entities::PhysicalObject::ECollisionDetectionMode>(Helpers::Serializer::DeserializeInt(p_doc, p_node, "collision_mode")));
+	bool isTrigger = IsTrigger();
+	bool isKinematic = IsKinematic();
+	float bounciness = GetBounciness();
+	float mass = GetMass();
+	float friction = GetFriction();
+	glm::vec3 linearFactor = GetLinearFactor();
+	glm::vec3 angularFactor = GetAngularFactor();
+	int collisionMode = static_cast<int>(GetCollisionDetectionMode());
+
+	Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "is_trigger", isTrigger);
+	Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "is_kinematic", isKinematic);
+	Helpers::Serializer::DeserializeFloat(p_doc, p_node, "bounciness", bounciness);
+	Helpers::Serializer::DeserializeFloat(p_doc, p_node, "mass", mass);
+	Helpers::Serializer::DeserializeFloat(p_doc, p_node, "friction", friction);
+	Helpers::Serializer::DeserializeVec3(p_doc, p_node, "linear_factor", linearFactor);
+	Helpers::Serializer::DeserializeVec3(p_doc, p_node, "angular_factor", angularFactor);
+	Helpers::Serializer::DeserializeInt(p_doc, p_node, "collision_mode", collisionMode);
+
+	SetTrigger(isTrigger);
+	SetKinematic(isKinematic);
+	SetBounciness(bounciness);
+	SetMass(mass);
+	SetFriction(friction);
+	SetLinearFactor(linearFactor);
+	SetAngularFactor(angularFactor);
+	SetCollisionDetectionMode(static_cast<AmberPhysics::Entities::PhysicalObject::ECollisionDetectionMode>(collisionMode));
 }
 
 void AmberCore::ECS::Components::CPhysicalObject::OnInspector(AmberUI::WidgetContainer& p_root)

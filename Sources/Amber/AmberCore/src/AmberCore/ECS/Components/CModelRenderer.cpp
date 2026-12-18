@@ -79,15 +79,17 @@ void AmberCore::ECS::Components::CModelRenderer::OnSerialize(tinyxml2::XMLDocume
 
 void AmberCore::ECS::Components::CModelRenderer::OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
-	Helpers::Serializer::DeserializeModel(p_doc, p_node, "model", m_model);
+	int frustumBehavior = static_cast<int>(m_frustumBehavior);
+	int frustumBounding = static_cast<int>(m_frustumBounding);
 
-	if (p_node->FirstChildElement("frustum_behavior"))
-	{
-		m_frustumBehavior = static_cast<AmberRendering::Settings::EFrustumBehavior>(Helpers::Serializer::DeserializeInt(p_doc, p_node, "frustum_behavior"));
-		m_frustumBounding = static_cast<AmberRendering::Settings::EFrustumBounding>(Helpers::Serializer::DeserializeInt(p_doc, p_node, "frustum_bounding"));
-		m_customBoundingSphere.Position = Helpers::Serializer::DeserializeVec3(p_doc, p_node, "custom_bounding_sphere_position");
-		m_customBoundingSphere.Radius = Helpers::Serializer::DeserializeFloat(p_doc, p_node, "custom_bounding_sphere_radius");
-	}
+	Helpers::Serializer::DeserializeModel(p_doc, p_node, "model", m_model);
+	Helpers::Serializer::DeserializeInt(p_doc, p_node, "frustum_behavior", frustumBehavior);
+	Helpers::Serializer::DeserializeInt(p_doc, p_node, "frustum_bounding", frustumBounding);
+	Helpers::Serializer::DeserializeVec3(p_doc, p_node, "custom_bounding_sphere_position", m_customBoundingSphere.Position);
+	Helpers::Serializer::DeserializeFloat(p_doc, p_node, "custom_bounding_sphere_radius", m_customBoundingSphere.Radius);
+
+	m_frustumBehavior = static_cast<AmberRendering::Settings::EFrustumBehavior>(frustumBehavior);
+	m_frustumBounding = static_cast<AmberRendering::Settings::EFrustumBounding>(frustumBounding);
 }
 
 void AmberCore::ECS::Components::CModelRenderer::OnInspector(AmberUI::WidgetContainer& p_root)

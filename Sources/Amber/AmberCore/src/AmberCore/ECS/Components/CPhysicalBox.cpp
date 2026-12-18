@@ -44,7 +44,11 @@ void AmberCore::ECS::Components::CPhysicalBox::OnDeserialize(tinyxml2::XMLDocume
 {
 	CPhysicalObject::OnDeserialize(p_doc, p_node);
 
-	SetSize(Helpers::Serializer::DeserializeVec3(p_doc, p_node, "size"));
+	glm::vec3 size = GetSize();
+
+	Helpers::Serializer::DeserializeVec3(p_doc, p_node, "size", size);
+
+	SetSize(size);
 }
 
 void AmberCore::ECS::Components::CPhysicalBox::OnInspector(AmberUI::WidgetContainer& p_root)

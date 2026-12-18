@@ -155,19 +155,30 @@ void AmberCore::ECS::Components::CCamera::OnSerialize(tinyxml2::XMLDocument& p_d
 
 void AmberCore::ECS::Components::CCamera::OnDeserialize(tinyxml2::XMLDocument& p_doc, tinyxml2::XMLNode* p_node)
 {
-	m_camera.SetFov(Helpers::Serializer::DeserializeFloat(p_doc, p_node, "fov"));
-	m_camera.SetSize(Helpers::Serializer::DeserializeFloat(p_doc, p_node, "size"));
-	m_camera.SetNear(Helpers::Serializer::DeserializeFloat(p_doc, p_node, "near"));
-	m_camera.SetFar(Helpers::Serializer::DeserializeFloat(p_doc, p_node, "far"));
-	m_camera.SetClearColor(Helpers::Serializer::DeserializeVec3(p_doc, p_node, "clear_color"));
-	m_camera.SetFrustumGeometryCulling(Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "frustum_geometry_culling"));
-	m_camera.SetFrustumLightCulling(Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "frustum_light_culling"));
+	float fov = m_camera.GetFov();
+	float size = m_camera.GetSize();
+	float nearPlane = m_camera.GetNear();
+	float farPlane = m_camera.GetFar();
+	glm::vec3 clearColor = m_camera.GetClearColor();
+	bool frustumGeometryCulling = m_camera.HasFrustumGeometryCulling();
+	bool frustumLightCulling = m_camera.HasFrustumLightCulling();
+	int projectionMode = static_cast<int>(m_camera.GetProjectionMode());
 
-	// Only apply "projection_mode" if it exists in the serialized component, otherwise keep the default setting (Perspective).
-	// Having each component call setters in `OnDeserialize` even when no XML node has been found for a given property is bad practice.
-	// TODO: Rework this system. It was out of the scope of the orthographic projection change, so it is left as is for now.
-	if (p_node->FirstChildElement("projection_mode"))
-	{
-		m_camera.SetProjectionMode(static_cast<AmberRendering::Settings::EProjectionMode>(Helpers::Serializer::DeserializeInt(p_doc, p_node, "projection_mode")));
-	}
+	Helpers::Serializer::DeserializeFloat(p_doc, p_node, "fov", fov);
+	Helpers::Serializer::DeserializeFloat(p_doc, p_node, "size", size);
+	Helpers::Serializer::DeserializeFloat(p_doc, p_node, "near", nearPlane);
+	Helpers::Serializer::DeserializeFloat(p_doc, p_node, "far", farPlane);
+	Helpers::Serializer::DeserializeVec3(p_doc, p_node, "clear_color", clearColor);
+	Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "frustum_geometry_culling", frustumGeometryCulling);
+	Helpers::Serializer::DeserializeBoolean(p_doc, p_node, "frustum_light_culling", frustumLightCulling);
+	Helpers::Serializer::DeserializeInt(p_doc, p_node, "projection_mode", projectionMode);
+
+	m_camera.SetFov(fov);
+	m_camera.SetSize(size);
+	m_camera.SetNear(nearPlane);
+	m_camera.SetFar(farPlane);
+	m_camera.SetClearColor(clearColor);
+	m_camera.SetFrustumGeometryCulling(frustumGeometryCulling);
+	m_camera.SetFrustumLightCulling(frustumLightCulling);
+	m_camera.SetProjectionMode(static_cast<AmberRendering::Settings::EProjectionMode>(projectionMode));
 }

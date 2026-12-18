@@ -45,7 +45,10 @@ void AmberCore::ECS::Components::CAmbientBoxLight::OnDeserialize(tinyxml2::XMLDo
 {
 	CLight::OnDeserialize(p_doc, p_node);
 
-	glm::vec3 size = Helpers::Serializer::DeserializeVec3(p_doc, p_node, "size");
+	glm::vec3 size = { m_data.Constant, m_data.Linear, m_data.Quadratic };
+
+	Helpers::Serializer::DeserializeVec3(p_doc, p_node, "size", size);
+
 	m_data.Constant = size.x;
 	m_data.Linear = size.y;
 	m_data.Quadratic = size.z;
