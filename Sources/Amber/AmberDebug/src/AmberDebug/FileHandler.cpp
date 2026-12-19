@@ -21,6 +21,9 @@ void AmberDebug::FileHandler::Log(const LogData& p_logData)
 {
 	if (!OUTPUT_FILE.is_open())
 	{
+		std::error_code err;
+		std::filesystem::create_directories(std::filesystem::path(LOG_FILE_PATH).parent_path(), err);
+
 		OUTPUT_FILE.open(LOG_FILE_PATH, std::ios_base::app);
 	}
 
