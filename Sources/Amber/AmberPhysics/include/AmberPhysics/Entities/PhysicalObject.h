@@ -122,6 +122,8 @@ namespace AmberPhysics::Entities
 		ECollisionDetectionMode m_collisionMode = ECollisionDetectionMode::DISCRETE;
 
 		std::any m_userData;
+		glm::vec3 m_previousPosition = { 0.0f, 0.0f, 0.0f };
+		glm::quat m_previousRotation = { 1.0f, 0.0f, 0.0f, 0.0f };
 		glm::vec3 m_previousScale = { 0.0f, 0.0f, 0.0f };
 		static AmberTools::Eventing::Event<PhysicalObject&> CREATED_EVENT;
 		static AmberTools::Eventing::Event<PhysicalObject&> DESTROYED_EVENT;

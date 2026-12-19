@@ -36,6 +36,8 @@ namespace AmberPhysics::Core
 
 		void ResetCollisionEvents();
 		void CheckCollisionStopEvents();
+		void SendCollisionStayEvents();
+		bool AreInContact(Entities::PhysicalObject& p_first, Entities::PhysicalObject& p_second);
 
 		static bool CollisionCallback(btManifoldPoint& p_manifoldPoint, const btCollisionObjectWrapper* p_object1, int p_id1, int p_index1, const btCollisionObjectWrapper* p_object2, int p_id2, int p_index2);
 		void SetCollisionCallback();

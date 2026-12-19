@@ -48,11 +48,13 @@ void AmberPhysics::Entities::PhysicalObject::Init()
 
 void AmberPhysics::Entities::PhysicalObject::AddForce(const glm::vec3& p_force)
 {
+	m_body->activate();
 	m_body->applyCentralForce(Tools::Conversion::ToBtVector3(p_force));
 }
 
 void AmberPhysics::Entities::PhysicalObject::AddImpulse(const glm::vec3& p_impulse)
 {
+	m_body->activate();
 	m_body->applyCentralImpulse(Tools::Conversion::ToBtVector3(p_impulse));
 }
 
@@ -156,31 +158,37 @@ void AmberPhysics::Entities::PhysicalObject::SetCollisionDetectionMode(ECollisio
 
 void AmberPhysics::Entities::PhysicalObject::SetBounciness(float p_bounciness)
 {
+	m_body->activate();
 	m_body->setRestitution(p_bounciness);
 }
 
 void AmberPhysics::Entities::PhysicalObject::SetFriction(float p_friction)
 {
+	m_body->activate();
 	m_body->setFriction(p_friction);
 }
 
 void AmberPhysics::Entities::PhysicalObject::SetLinearVelocity(const glm::vec3& p_linearVelocity)
 {
+	m_body->activate();
 	m_body->setLinearVelocity(Tools::Conversion::ToBtVector3(p_linearVelocity));
 }
 
 void AmberPhysics::Entities::PhysicalObject::SetAngularVelocity(const glm::vec3& p_angularVelocity)
 {
+	m_body->activate();
 	m_body->setAngularVelocity(Tools::Conversion::ToBtVector3(p_angularVelocity));
 }
 
 void AmberPhysics::Entities::PhysicalObject::SetLinearFactor(const glm::vec3& p_linearFactor)
 {
+	m_body->activate();
 	m_body->setLinearFactor(Tools::Conversion::ToBtVector3(p_linearFactor));
 }
 
 void AmberPhysics::Entities::PhysicalObject::SetAngularFactor(const glm::vec3& p_angularFactor)
 {
+	m_body->activate();
 	m_body->setAngularFactor(Tools::Conversion::ToBtVector3(p_angularFactor));
 }
 
@@ -196,6 +204,9 @@ void AmberPhysics::Entities::PhysicalObject::SetTrigger(bool p_trigger)
 	}
 
 	m_trigger = p_trigger;
+
+	// The bodies resting on this one have to wake up, like in SetKinematic.
+	RecreateBody();
 }
 
 void AmberPhysics::Entities::PhysicalObject::SetKinematic(bool p_kinematic)
@@ -238,7 +249,19 @@ bool AmberPhysics::Entities::PhysicalObject::IsEnabled() const
 
 void AmberPhysics::Entities::PhysicalObject::UpdateBtTransform()
 {
-	m_body->setWorldTransform(Tools::Conversion::ToBtTransform(*m_transform));
+	if (m_transform->GetWorldPosition() != m_previousPosition || m_transform->GetWorldRotation() != m_previousRotation)
+	{
+		m_previousPosition = m_transform->GetWorldPosition();
+		m_previousRotation = m_transform->GetWorldRotation();
+
+		// A kinematic body reads its transform from the motion state.
+		const btTransform transform = Tools::Conversion::ToBtTransform(*m_transform);
+		m_body->setWorldTransform(transform);
+		m_motion->setWorldTransform(transform);
+
+		// Forced, otherwise Bullet ignores the activation of a kinematic body.
+		m_body->activate(true);
+	}
 
 	if (glm::distance(m_transform->GetWorldScale(), m_previousScale) >= 0.01f)
 	{
@@ -253,8 +276,18 @@ void AmberPhysics::Entities::PhysicalObject::UpdateFTransform()
 	if (!m_kinematic)
 	{
 		const btTransform& result = m_body->getWorldTransform();
-		m_transform->SetLocalPosition(Tools::Conversion::ToVector3(result.getOrigin()));
-		m_transform->SetLocalRotation(Tools::Conversion::ToQuaternion(result.getRotation()));
+		m_transform->SetWorldPosition(Tools::Conversion::ToVector3(result.getOrigin()));
+		m_transform->SetWorldRotation(Tools::Conversion::ToQuaternion(result.getRotation()));
+
+		m_previousPosition = m_transform->GetWorldPosition();
+		m_previousRotation = m_transform->GetWorldRotation();
+	}
+	else
+	{
+		// A kinematic body is only awake for the steps where it moved, otherwise the bodies resting on it could never sleep.
+		m_body->setLinearVelocity(btVector3(0.0f, 0.0f, 0.0f));
+		m_body->setAngularVelocity(btVector3(0.0f, 0.0f, 0.0f));
+		SetActivationState(EActivationState::SLEEPING);
 	}
 }
 
@@ -302,14 +335,22 @@ void AmberPhysics::Entities::PhysicalObject::CreateBody(const Settings::BodySett
 	m_body->setAngularFactor(p_bodySettings.AngularFactor);
 	m_body->setUserPointer(this);
 
+	// Bullet's default values (0.8 and 1.0) put to sleep bodies that are still visibly moving.
+	m_body->setSleepingThresholds(0.1f, 0.1f);
+
+	SetCollisionDetectionMode(m_collisionMode);
+
 	AddFlag(btCollisionObject::CF_CUSTOM_MATERIAL_CALLBACK);
+
+	if (m_kinematic)
+	{
+		AddFlag(btCollisionObject::CF_KINEMATIC_OBJECT);
+	}
 
 	if (p_bodySettings.IsTrigger)
 	{
 		AddFlag(btCollisionObject::CF_NO_CONTACT_RESPONSE);
 	}
-
-	SetActivationState(EActivationState::ALWAYS_ACTIVE); // TODO: Avoid using ALWAYS_ACTIVE.
 
 	if (m_enabled)
 	{

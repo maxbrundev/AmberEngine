@@ -34,6 +34,7 @@ void AmberPhysics::Core::PhysicsEngine::PostUpdate()
 	std::for_each(m_physicalObjects.begin(), m_physicalObjects.end(), std::mem_fn(&Entities::PhysicalObject::UpdateFTransform));
 
 	CheckCollisionStopEvents();
+	SendCollisionStayEvents();
 }
 
 bool AmberPhysics::Core::PhysicsEngine::Update(float p_deltaTime)
@@ -88,6 +89,12 @@ std::optional<AmberPhysics::Entities::RaycastHit> AmberPhysics::Core::PhysicsEng
 
 void AmberPhysics::Core::PhysicsEngine::SetGravity(const glm::vec3& p_gravity)
 {
+	// Bullet only gives the new gravity to the bodies that are awake.
+	for (Entities::PhysicalObject& object : m_physicalObjects)
+	{
+		object.GetBody().activate();
+	}
+
 	m_world->setGravity(Tools::Conversion::ToBtVector3(p_gravity));
 }
 
@@ -145,10 +152,23 @@ void AmberPhysics::Core::PhysicsEngine::Unconsider(Entities::PhysicalObject& p_t
 void AmberPhysics::Core::PhysicsEngine::Consider(btRigidBody& p_toConsider)
 {
 	m_world->addRigidBody(&p_toConsider);
+
+	// Bullet adds the bodies without mass asleep, the sleeping bodies they overlap would not collide with them.
+	p_toConsider.activate(true);
 }
 
 void AmberPhysics::Core::PhysicsEngine::Unconsider(btRigidBody& p_toUnconsider)
 {
+	// Bullet does not wake up the bodies in contact with a removed body.
+	for (auto& element : COLLISION_EVENTS)
+	{
+		if (&element.first.first->GetBody() == &p_toUnconsider || &element.first.second->GetBody() == &p_toUnconsider)
+		{
+			element.first.first->GetBody().activate();
+			element.first.second->GetBody().activate();
+		}
+	}
+
 	m_world->removeRigidBody(&p_toUnconsider);
 }
 
@@ -156,8 +176,68 @@ void AmberPhysics::Core::PhysicsEngine::ResetCollisionEvents()
 {
 	for (auto& element : COLLISION_EVENTS)
 	{
-		element.second = false;
+		// Bullet skips the pairs where both bodies sleep, so their contact is still there after the step.
+		element.second = !element.first.first->GetBody().isActive() && !element.first.second->GetBody().isActive();
 	}
+}
+
+void AmberPhysics::Core::PhysicsEngine::SendCollisionStayEvents()
+{
+	// The pairs that stopped colliding were removed by CheckCollisionStopEvents.
+	for (auto& element : COLLISION_EVENTS)
+	{
+		Entities::PhysicalObject* object1 = element.first.first;
+		Entities::PhysicalObject* object2 = element.first.second;
+
+		// Object 1 (Stay event)
+		if (object1->IsTrigger())
+		{
+			object1->TriggerStayEvent.Invoke(*object2);
+		}
+		else
+		{
+			if (!object2->IsTrigger())
+			{
+				object1->CollisionStayEvent.Invoke(*object2);
+			}
+		}
+		// Object 2 (Stay event)
+		if (object2->IsTrigger())
+		{
+			object2->TriggerStayEvent.Invoke(*object1);
+		}
+		else
+		{
+			if (!object1->IsTrigger())
+			{
+				object2->CollisionStayEvent.Invoke(*object1);
+			}
+		}
+	}
+}
+
+bool AmberPhysics::Core::PhysicsEngine::AreInContact(Entities::PhysicalObject& p_first, Entities::PhysicalObject& p_second)
+{
+	// Bullet keeps the contact points of two bodies that touch without overlapping, but the collision callback is not called for them.
+	for (int i = 0; i < m_dispatcher->getNumManifolds(); ++i)
+	{
+		const btPersistentManifold* manifold = m_dispatcher->getManifoldByIndexInternal(i);
+
+		if (manifold->getNumContacts() > 0)
+		{
+			if (manifold->getBody0() == &p_first.GetBody() && manifold->getBody1() == &p_second.GetBody())
+			{
+				return true;
+			}
+
+			if (manifold->getBody0() == &p_second.GetBody() && manifold->getBody1() == &p_first.GetBody())
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
 }
 
 void AmberPhysics::Core::PhysicsEngine::CheckCollisionStopEvents()
@@ -166,8 +246,12 @@ void AmberPhysics::Core::PhysicsEngine::CheckCollisionStopEvents()
 	{
 		std::pair<Entities::PhysicalObject*, Entities::PhysicalObject*> objects = it->first;
 
-		if (!it->second)
+		if (!it->second && !AreInContact(*objects.first, *objects.second))
 		{
+			// A body that was resting on the other one has to wake up to fall.
+			objects.first->GetBody().activate();
+			objects.second->GetBody().activate();
+
 			if (!objects.first->IsTrigger() && !objects.second->IsTrigger())
 			{
 				objects.first->CollisionStopEvent.Invoke(*objects.second);
@@ -201,6 +285,12 @@ bool AmberPhysics::Core::PhysicsEngine::CollisionCallback(btManifoldPoint& p_man
 
 	if (object1 && object2)
 	{
+		// Bullet does not always give the two objects of a pair in the same order.
+		if (object2 < object1)
+		{
+			std::swap(object1, object2);
+		}
+
 		// Pairs where both objects are triggers are ignored.
 		if (!object1->IsTrigger() || !object2->IsTrigger())
 		{
@@ -233,66 +323,10 @@ bool AmberPhysics::Core::PhysicsEngine::CollisionCallback(btManifoldPoint& p_man
 						object2->CollisionStartEvent.Invoke(*object1);
 					}
 				}
-
-				// Object 1 (Stay event)
-				if (object1->IsTrigger())
-				{
-					object1->TriggerStayEvent.Invoke(*object2);
-				}
-				else
-				{
-					if (!object2->IsTrigger())
-					{
-						object1->CollisionStayEvent.Invoke(*object2);
-					}
-				}
-				// Object 2 (Stay event)
-				if (object2->IsTrigger())
-				{
-					object2->TriggerStayEvent.Invoke(*object1);
-				}
-				else
-				{
-					if (!object1->IsTrigger())
-					{
-						object2->CollisionStayEvent.Invoke(*object1);
-					}
-				}
-
-				COLLISION_EVENTS[{ object1, object2 }] = true;
 			}
-			else
-			{
-				if (!COLLISION_EVENTS[{ object1, object2 }])
-				{
-					// Object 1 (Stay event)
-					if (object1->IsTrigger())
-					{
-						object1->TriggerStayEvent.Invoke(*object2);
-					}
-					else
-					{
-						if (!object2->IsTrigger())
-						{
-							object1->CollisionStayEvent.Invoke(*object2);
-						}
-					}
-					// Object 2 (Stay event)
-					if (object2->IsTrigger())
-					{
-						object2->TriggerStayEvent.Invoke(*object1);
-					}
-					else
-					{
-						if (!object1->IsTrigger())
-						{
-							object2->CollisionStayEvent.Invoke(*object1);
-						}
-					}
 
-					COLLISION_EVENTS[{ object1, object2 }] = true;
-				}
-			}
+			// The Stay events are sent after the step, with the pairs of sleeping bodies.
+			COLLISION_EVENTS[{ object1, object2 }] = true;
 		}
 	}
 
