@@ -129,6 +129,7 @@ namespace AmberPhysics::Entities
 		static AmberTools::Eventing::Event<PhysicalObject&> DESTROYED_EVENT;
 		static AmberTools::Eventing::Event<btRigidBody&> CONSIDER_EVENT;
 		static AmberTools::Eventing::Event<btRigidBody&> UNCONSIDER_EVENT;
+		static AmberTools::Eventing::Event<btRigidBody&> WAKE_CONTACTS_EVENT;
 
 		std::unique_ptr<btMotionState> m_motion;
 		std::unique_ptr<btRigidBody> m_body;

@@ -106,6 +106,8 @@ void AmberPhysics::Core::PhysicsEngine::ListenToPhysicalObjects()
 
 	Entities::PhysicalObject::CONSIDER_EVENT   += std::bind(static_cast<void(PhysicsEngine::*)(btRigidBody&)>(&PhysicsEngine::Consider), this, std::placeholders::_1);
 	Entities::PhysicalObject::UNCONSIDER_EVENT += std::bind(static_cast<void(PhysicsEngine::*)(btRigidBody&)>(&PhysicsEngine::Unconsider), this, std::placeholders::_1);
+
+	Entities::PhysicalObject::WAKE_CONTACTS_EVENT += std::bind(&PhysicsEngine::WakeContacts, this, std::placeholders::_1);
 }
 
 void AmberPhysics::Core::PhysicsEngine::Consider(Entities::PhysicalObject& p_toConsider)
@@ -155,17 +157,24 @@ void AmberPhysics::Core::PhysicsEngine::Consider(btRigidBody& p_toConsider)
 
 void AmberPhysics::Core::PhysicsEngine::Unconsider(btRigidBody& p_toUnconsider)
 {
-	// Bullet does not wake up the bodies in contact with a removed body.
+	WakeContacts(p_toUnconsider);
+
+	m_world->removeRigidBody(&p_toUnconsider);
+}
+
+void AmberPhysics::Core::PhysicsEngine::WakeContacts(btRigidBody& p_body)
+{
+	// Bullet does not wake up the bodies in contact with a body that is removed or that changes.
+	p_body.activate();
+
 	for (auto& element : COLLISION_EVENTS)
 	{
-		if (&element.first.first->GetBody() == &p_toUnconsider || &element.first.second->GetBody() == &p_toUnconsider)
+		if (&element.first.first->GetBody() == &p_body || &element.first.second->GetBody() == &p_body)
 		{
 			element.first.first->GetBody().activate();
 			element.first.second->GetBody().activate();
 		}
 	}
-
-	m_world->removeRigidBody(&p_toUnconsider);
 }
 
 void AmberPhysics::Core::PhysicsEngine::ResetCollisionEvents()

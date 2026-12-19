@@ -33,6 +33,7 @@ namespace AmberPhysics::Core
 
 		void Consider(btRigidBody& p_toConsider);
 		void Unconsider(btRigidBody& p_toUnconsider);
+		void WakeContacts(btRigidBody& p_body);
 
 		void ResetCollisionEvents();
 		void CheckCollisionStopEvents();

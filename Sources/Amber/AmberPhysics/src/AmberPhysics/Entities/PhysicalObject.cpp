@@ -8,6 +8,7 @@ AmberTools::Eventing::Event<AmberPhysics::Entities::PhysicalObject&> AmberPhysic
 AmberTools::Eventing::Event<AmberPhysics::Entities::PhysicalObject&> AmberPhysics::Entities::PhysicalObject::DESTROYED_EVENT;
 AmberTools::Eventing::Event<btRigidBody&> AmberPhysics::Entities::PhysicalObject::CONSIDER_EVENT;
 AmberTools::Eventing::Event<btRigidBody&> AmberPhysics::Entities::PhysicalObject::UNCONSIDER_EVENT;
+AmberTools::Eventing::Event<btRigidBody&> AmberPhysics::Entities::PhysicalObject::WAKE_CONTACTS_EVENT;
 
 AmberPhysics::Entities::PhysicalObject::PhysicalObject() :
 m_transform(new AmberMaths::Transform()),
@@ -164,8 +165,10 @@ void AmberPhysics::Entities::PhysicalObject::SetBounciness(float p_bounciness)
 
 void AmberPhysics::Entities::PhysicalObject::SetFriction(float p_friction)
 {
-	m_body->activate();
 	m_body->setFriction(p_friction);
+
+	// What rests on this body has to wake up too, it may start to slide.
+	WAKE_CONTACTS_EVENT.Invoke(*m_body);
 }
 
 void AmberPhysics::Entities::PhysicalObject::SetLinearVelocity(const glm::vec3& p_linearVelocity)
@@ -205,8 +208,8 @@ void AmberPhysics::Entities::PhysicalObject::SetTrigger(bool p_trigger)
 
 	m_trigger = p_trigger;
 
-	// The bodies resting on this one have to wake up, like in SetKinematic.
-	RecreateBody();
+	// What rests on this body has to wake up, it may fall through it.
+	WAKE_CONTACTS_EVENT.Invoke(*m_body);
 }
 
 void AmberPhysics::Entities::PhysicalObject::SetKinematic(bool p_kinematic)
