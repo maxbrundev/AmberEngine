@@ -151,9 +151,17 @@ void AmberPhysics::Entities::PhysicalObject::SetCollisionDetectionMode(ECollisio
 		m_body->setCcdSweptSphereRadius(0.0f);
 		break;
 	case ECollisionDetectionMode::CONTINUOUS:
+	{
+		// The swept sphere has to fit inside the shape, its radius is the smallest half extent of the shape.
+		btVector3 minimum;
+		btVector3 maximum;
+		m_shape->getAabb(btTransform::getIdentity(), minimum, maximum);
+		const btVector3 halfExtents = (maximum - minimum) * 0.5f;
+
 		m_body->setCcdMotionThreshold(static_cast<btScalar>(1e-7));
-		m_body->setCcdSweptSphereRadius(0.5f);
+		m_body->setCcdSweptSphereRadius(std::min({ halfExtents.x(), halfExtents.y(), halfExtents.z() }));
 		break;
+	}
 	}
 }
 
