@@ -268,6 +268,9 @@ void AmberEditor::Core::Editor::UpdatePlayMode(float p_deltaTime)
 {
 	AmberCore::SceneSystem::Scene* currentScene = m_context.SceneManager.GetCurrentScene();
 
+	// The game only receives the inputs while the Game View is focused.
+	m_context.InputManager->SetEnabled(m_panelsManager.GetPanelAs<AmberEditor::Panels::GameView>("Game View").IsFocused());
+
 	m_fixedUpdateAccumulator = std::min(m_fixedUpdateAccumulator + p_deltaTime, MAX_FIXED_UPDATE_TIME);
 
 	while (m_fixedUpdateAccumulator >= m_fixedDeltaTime)
@@ -294,6 +297,8 @@ void AmberEditor::Core::Editor::UpdatePlayMode(float p_deltaTime)
 		PROFILER_SPY("LateUpdate");
 		currentScene->LateUpdate(p_deltaTime);
 	}
+
+	m_context.InputManager->SetEnabled(true);
 
 	{
 		PROFILER_SPY("Audio Update");

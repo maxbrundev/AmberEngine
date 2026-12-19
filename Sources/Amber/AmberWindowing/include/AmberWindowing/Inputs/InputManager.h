@@ -16,6 +16,8 @@ namespace AmberWindowing::Inputs
 
 		void ClearEvents();
 
+		void SetEnabled(bool p_enabled);
+
 		EKeyState GetKey(EKey p_key) const;
 		EMouseButtonState GetMouseButton(EMouseButton p_button) const;
 
@@ -48,5 +50,7 @@ namespace AmberWindowing::Inputs
 		std::unordered_map<EMouseButton, EMouseButtonState> m_mouseEvents;
 
 		double m_mouseScroll = 0.0;
+
+		bool m_enabled = true;
 	};
 }

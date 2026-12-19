@@ -28,8 +28,18 @@ void AmberWindowing::Inputs::InputManager::ClearEvents()
 	m_mouseScroll = 0.0;
 }
 
+void AmberWindowing::Inputs::InputManager::SetEnabled(bool p_enabled)
+{
+	m_enabled = p_enabled;
+}
+
 AmberWindowing::Inputs::EKeyState AmberWindowing::Inputs::InputManager::GetKey(EKey p_key) const
 {
+	if (!m_enabled)
+	{
+		return EKeyState::KEY_UP;
+	}
+
 	int key = glfwGetKey(m_window.GetGlfwWindow(), static_cast<int>(p_key));
 
 	switch (key)
@@ -47,6 +57,11 @@ AmberWindowing::Inputs::EKeyState AmberWindowing::Inputs::InputManager::GetKey(E
 
 AmberWindowing::Inputs::EMouseButtonState AmberWindowing::Inputs::InputManager::GetMouseButton(EMouseButton p_button) const
 {
+	if (!m_enabled)
+	{
+		return EMouseButtonState::MOUSE_UP;
+	}
+
 	int mouseButton = glfwGetMouseButton(m_window.GetGlfwWindow(), static_cast<int>(p_button));
 
 	switch (mouseButton)
@@ -64,22 +79,22 @@ AmberWindowing::Inputs::EMouseButtonState AmberWindowing::Inputs::InputManager::
 
 bool AmberWindowing::Inputs::InputManager::IsKeyPressed(EKey p_key) const
 {
-	return m_keyEvents.find(p_key) != m_keyEvents.end() && m_keyEvents.at(p_key) == EKeyState::KEY_DOWN;
+	return m_enabled && m_keyEvents.find(p_key) != m_keyEvents.end() && m_keyEvents.at(p_key) == EKeyState::KEY_DOWN;
 }
 
 bool AmberWindowing::Inputs::InputManager::IsKeyReleased(EKey p_key) const
 {
-	return m_keyEvents.find(p_key) != m_keyEvents.end() && m_keyEvents.at(p_key) == EKeyState::KEY_UP;
+	return m_enabled && m_keyEvents.find(p_key) != m_keyEvents.end() && m_keyEvents.at(p_key) == EKeyState::KEY_UP;
 }
 
 bool AmberWindowing::Inputs::InputManager::IsMouseButtonPressed(EMouseButton p_button) const
 {
-	return m_mouseEvents.find(p_button) != m_mouseEvents.end() && m_mouseEvents.at(p_button) == EMouseButtonState::MOUSE_DOWN;
+	return m_enabled && m_mouseEvents.find(p_button) != m_mouseEvents.end() && m_mouseEvents.at(p_button) == EMouseButtonState::MOUSE_DOWN;
 }
 
 bool AmberWindowing::Inputs::InputManager::IsMouseButtonReleased(EMouseButton p_button) const
 {
-	return m_mouseEvents.find(p_button) != m_mouseEvents.end() && m_mouseEvents.at(p_button) == EMouseButtonState::MOUSE_UP;
+	return m_enabled && m_mouseEvents.find(p_button) != m_mouseEvents.end() && m_mouseEvents.at(p_button) == EMouseButtonState::MOUSE_UP;
 }
 
 std::pair<double, double> AmberWindowing::Inputs::InputManager::GetMousePosition() const
@@ -91,7 +106,7 @@ std::pair<double, double> AmberWindowing::Inputs::InputManager::GetMousePosition
 
 double AmberWindowing::Inputs::InputManager::GetMouseScroll() const
 {
-	return m_mouseScroll;
+	return m_enabled ? m_mouseScroll : 0.0;
 }
 
 void AmberWindowing::Inputs::InputManager::OnKeyPressed(int p_key)

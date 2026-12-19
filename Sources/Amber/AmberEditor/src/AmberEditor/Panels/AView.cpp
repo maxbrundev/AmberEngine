@@ -53,6 +53,14 @@ void AmberEditor::Panels::AView::Update(float p_deltaTime)
 		m_image->Size = glm::vec2(static_cast<float>(winWidth), static_cast<float>(winHeight));
 		ResizeFrameBuffer(winWidth, winHeight);
 	}
+
+	const AmberWindowing::Inputs::InputManager& inputManager = *EDITOR_CONTEXT(InputManager);
+
+	// ImGui only gives the focus to a window on a left click.
+	if (IsHovered() && (inputManager.IsMouseButtonPressed(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_RIGHT) || inputManager.IsMouseButtonPressed(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_MIDDLE)))
+	{
+		Focus();
+	}
 }
 
 void AmberEditor::Panels::AView::DrawImplementation()
