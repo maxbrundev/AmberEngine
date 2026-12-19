@@ -19,14 +19,6 @@ btQuaternion AmberPhysics::Tools::Conversion::ToBtQuaternion(const glm::quat& p_
 	return btQuaternion(p_quaternion.x, p_quaternion.y, p_quaternion.z, p_quaternion.w);
 }
 
-AmberMaths::Transform AmberPhysics::Tools::Conversion::ToTransform(const btTransform& p_transform)
-{
-	glm::quat q = ToQuaternion(p_transform.getRotation());
-	glm::vec3 v = ToVector3(p_transform.getOrigin());
-
-	return AmberMaths::Transform(v, glm::degrees(glm::eulerAngles(q)));
-}
-
 glm::vec3 AmberPhysics::Tools::Conversion::ToVector3(const btVector3& p_vector)
 {
 	return glm::vec3(p_vector.getX(), p_vector.getY(), p_vector.getZ());
