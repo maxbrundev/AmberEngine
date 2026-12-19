@@ -14,7 +14,7 @@ namespace AmberPhysics::Core
 		PhysicsEngine(const Settings::PhysicsSettings& p_settings);
 		~PhysicsEngine() = default;
 
-		bool Update(float p_deltaTime);
+		void Update(float p_deltaTime);
 
 		std::optional<Entities::RaycastHit> Raycast(glm::vec3 p_origin, glm::vec3 p_direction, float p_distance);
 

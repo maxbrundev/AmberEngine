@@ -37,18 +37,14 @@ void AmberPhysics::Core::PhysicsEngine::PostUpdate()
 	SendCollisionStayEvents();
 }
 
-bool AmberPhysics::Core::PhysicsEngine::Update(float p_deltaTime)
+void AmberPhysics::Core::PhysicsEngine::Update(float p_deltaTime)
 {
 	PreUpdate();
 
-	if (m_world->stepSimulation(p_deltaTime, 10))
-	{
-		PostUpdate();
+	// No sub steps: Bullet clears the forces at the end of stepSimulation, even when it did not run a step.
+	m_world->stepSimulation(p_deltaTime, 0);
 
-		return true;
-	}
-
-	return false;
+	PostUpdate();
 }
 
 std::optional<AmberPhysics::Entities::RaycastHit> AmberPhysics::Core::PhysicsEngine::Raycast(glm::vec3 p_origin, glm::vec3 p_direction, float p_distance)

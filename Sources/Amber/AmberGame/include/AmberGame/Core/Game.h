@@ -24,7 +24,11 @@ namespace AmberGame::Core
 		void PostUpdate();
 
 	private:
+		static constexpr float MAX_FIXED_UPDATE_TIME = 0.25f;
+
 		float m_elapsed = 0.0f;
+		float m_fixedDeltaTime = 1.0f / 60.0f;
+		float m_fixedUpdateAccumulator = 0.0f;
 
 		Context& m_context;
 		AmberUI::Canvas m_canvas;

@@ -57,9 +57,14 @@ void AmberGame::Core::Game::Update(float p_deltaTime)
 			PROFILER_SPY("Physics Update");
 			#endif
 
-			if (m_context.PhysicsEngine->Update(p_deltaTime))
+			m_fixedUpdateAccumulator = std::min(m_fixedUpdateAccumulator + p_deltaTime, MAX_FIXED_UPDATE_TIME);
+
+			while (m_fixedUpdateAccumulator >= m_fixedDeltaTime)
 			{
-				currentScene->FixedUpdate(p_deltaTime);
+				m_context.PhysicsEngine->Update(m_fixedDeltaTime);
+				currentScene->FixedUpdate(m_fixedDeltaTime);
+
+				m_fixedUpdateAccumulator -= m_fixedDeltaTime;
 			}
 		}
 

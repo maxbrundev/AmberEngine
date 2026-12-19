@@ -267,17 +267,22 @@ void AmberEditor::Core::Editor::InitializeUI()
 void AmberEditor::Core::Editor::UpdatePlayMode(float p_deltaTime)
 {
 	AmberCore::SceneSystem::Scene* currentScene = m_context.SceneManager.GetCurrentScene();
-	bool simulationApplied = false;
 
-	{
-		PROFILER_SPY("Physics Update");
-		simulationApplied = m_context.PhysicsEngine->Update(p_deltaTime);
-	}
+	m_fixedUpdateAccumulator = std::min(m_fixedUpdateAccumulator + p_deltaTime, MAX_FIXED_UPDATE_TIME);
 
-	if (simulationApplied)
+	while (m_fixedUpdateAccumulator >= m_fixedDeltaTime)
 	{
-		PROFILER_SPY("FixedUpdate");
-		currentScene->FixedUpdate(p_deltaTime);
+		{
+			PROFILER_SPY("Physics Update");
+			m_context.PhysicsEngine->Update(m_fixedDeltaTime);
+		}
+
+		{
+			PROFILER_SPY("FixedUpdate");
+			currentScene->FixedUpdate(m_fixedDeltaTime);
+		}
+
+		m_fixedUpdateAccumulator -= m_fixedDeltaTime;
 	}
 
 	{

@@ -35,6 +35,8 @@ namespace AmberEditor::Core
 		EditorRenderer& GetRenderer();
 
 	private:
+		static constexpr float MAX_FIXED_UPDATE_TIME = 0.25f;
+
 		Context& m_context;
 		EditorRenderer m_editorRenderer;
 		PanelsManager m_panelsManager;
@@ -42,5 +44,7 @@ namespace AmberEditor::Core
 		AmberUI::Canvas m_canvas;
 
 		uint64_t m_elapsedFrames = 0;
+		float m_fixedDeltaTime = 1.0f / 60.0f;
+		float m_fixedUpdateAccumulator = 0.0f;
 	};
 }
