@@ -14,20 +14,12 @@ AmberPhysics::Entities::PhysicalObject::PhysicalObject() :
 m_transform(new AmberMaths::Transform()),
 m_internalTransform(true)
 {
-	CollisionStartEvent += [this](PhysicalObject& p_otherPhysicalObject)
-	{
-		UpdateBtTransform();
-	};
 }
 
 AmberPhysics::Entities::PhysicalObject::PhysicalObject(AmberMaths::Transform& p_transform) :
 m_transform(&p_transform),
 m_internalTransform(false)
 {
-	CollisionStartEvent += [this](PhysicalObject& p_otherPhysicalObject)
-	{
-		UpdateBtTransform();
-	};
 }
 
 AmberPhysics::Entities::PhysicalObject::~PhysicalObject()
