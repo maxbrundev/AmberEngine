@@ -20,12 +20,18 @@ PhysicalObject(p_transform)
 
 void AmberPhysics::Entities::PhysicalCapsule::SetRadius(float p_radius)
 {
-	RecreateCollisionShape(p_radius, m_height);
+	if (p_radius != m_radius)
+	{
+		RecreateCollisionShape(p_radius, m_height);
+	}
 }
 
 void AmberPhysics::Entities::PhysicalCapsule::SetHeight(float p_height)
 {
-	RecreateCollisionShape(m_radius, p_height);
+	if (p_height != m_height)
+	{
+		RecreateCollisionShape(m_radius, p_height);
+	}
 }
 
 float AmberPhysics::Entities::PhysicalCapsule::GetRadius() const
