@@ -49,7 +49,7 @@ void AmberCore::ECS::Components::CMaterialRenderer::GenerateModelMaterials(const
 				continue;
 			}
 
-			const std::string materialPath = materialFolder + materialName + ".abmat";
+			const std::string materialPath = materialFolder + materialName + ".aemat";
 
 			MATERIAL_FILES_GENERATION_REQUESTED_EVENT.Invoke(materialPath, p_shaderPath);
 

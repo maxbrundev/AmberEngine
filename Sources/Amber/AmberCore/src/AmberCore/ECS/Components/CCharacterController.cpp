@@ -80,7 +80,7 @@ void AmberCore::ECS::Components::CCharacterController::OnUpdate(float p_deltaTim
 	{
 		if (!m_missingReferencesWarned)
 		{
-			AB_LOG_WARNING("Character Controller on \"" + Owner.GetName() + "\" requires a child actor with a Camera component");
+			AE_LOG_WARNING("Character Controller on \"" + Owner.GetName() + "\" requires a child actor with a Camera component");
 
 			m_missingReferencesWarned = true;
 		}

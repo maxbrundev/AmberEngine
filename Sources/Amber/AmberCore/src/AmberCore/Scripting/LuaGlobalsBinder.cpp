@@ -167,10 +167,10 @@ void AmberCore::Scripting::LuaGlobalsBinder::BindGlobals(sol::state& p_luaState)
 	p_luaState.create_named_table("Math");
 	p_luaState.create_named_table("Physics");
 
-	p_luaState["Debug"]["Log"] = [](const std::string& p_message) { AB_LOG(p_message); };
-	p_luaState["Debug"]["LogInfo"] = [](const std::string& p_message) { AB_LOG_INFO(p_message); };
-	p_luaState["Debug"]["LogWarning"] = [](const std::string& p_message) { AB_LOG_WARNING(p_message); };
-	p_luaState["Debug"]["LogError"] = [](const std::string& p_message) { AB_LOG_ERROR(p_message); };
+	p_luaState["Debug"]["Log"] = [](const std::string& p_message) { AE_LOG(p_message); };
+	p_luaState["Debug"]["LogInfo"] = [](const std::string& p_message) { AE_LOG_INFO(p_message); };
+	p_luaState["Debug"]["LogWarning"] = [](const std::string& p_message) { AE_LOG_WARNING(p_message); };
+	p_luaState["Debug"]["LogError"] = [](const std::string& p_message) { AE_LOG_ERROR(p_message); };
 
 	p_luaState["Inputs"]["GetKeyDown"] = [](AmberWindowing::Inputs::EKey p_key) { return AmberTools::Global::ServiceLocator::Get<AmberWindowing::Inputs::InputManager>().IsKeyPressed(p_key); };
 	p_luaState["Inputs"]["GetKeyUp"] = [](AmberWindowing::Inputs::EKey p_key) { return AmberTools::Global::ServiceLocator::Get<AmberWindowing::Inputs::InputManager>().IsKeyReleased(p_key); };

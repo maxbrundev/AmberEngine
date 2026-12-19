@@ -38,7 +38,7 @@ void AmberCore::Scripting::ScriptInterpreter::CreateLuaContextAndBindGlobals()
 
 		if (!m_isOk)
 		{
-			AB_LOG_ERROR("Script interpreter failed to register scripts. Check your Lua scripts");
+			AE_LOG_ERROR("Script interpreter failed to register scripts. Check your Lua scripts");
 		}
 	}
 }

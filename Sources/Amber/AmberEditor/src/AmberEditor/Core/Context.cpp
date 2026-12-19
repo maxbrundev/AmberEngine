@@ -11,14 +11,14 @@ namespace
 {
 	void OnDeviceError(AmberWindowing::Context::EDeviceError p_error, std::string p_message)
 	{
-		AB_LOG_ERROR("GLFW error " + std::to_string(static_cast<int>(p_error)) + ": " + p_message);
+		AE_LOG_ERROR("GLFW error " + std::to_string(static_cast<int>(p_error)) + ": " + p_message);
 	}
 }
 
 AmberEditor::Core::Context::Context(const std::string& p_projectPath, const std::string& p_projectName) :
 ProjectPath(p_projectPath),
 ProjectName(p_projectName),
-ProjectFilePath(p_projectPath + p_projectName + ".abproject"),
+ProjectFilePath(p_projectPath + p_projectName + ".aeproject"),
 EngineAssetsPath(std::filesystem::canonical("Data\\Engine").string() + "\\"),
 EditorAssetsPath(Data::EditorConstants::EDITOR_ASSETS_PATH),
 ProjectAssetsPath(p_projectPath + Data::EditorConstants::PROJECT_ASSETS_PATH),
@@ -173,7 +173,7 @@ void AmberEditor::Core::Context::ResetProjectSettings()
 	ProjectSettings.Add<int>("y_resolution", 720);
 	ProjectSettings.Add<bool>("fullscreen", false);
 	ProjectSettings.Add<std::string>("executable_name", "Game");
-	ProjectSettings.Add<std::string>("start_scene", "Scene.abscene");
+	ProjectSettings.Add<std::string>("start_scene", "Scene.aescene");
 	ProjectSettings.Add<bool>("vsync", true);
 	ProjectSettings.Add<bool>("multisampling", true);
 	ProjectSettings.Add<int>("samples", 4);

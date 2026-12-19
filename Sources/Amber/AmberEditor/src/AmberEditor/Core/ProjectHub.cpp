@@ -61,7 +61,7 @@ public:
 		openProjectButton.ClickedEvent += [this]
 		{
 			AmberWindowing::Dialogs::OpenFileDialog dialog("Open project");
-			dialog.AddFileType("Amber Project", "*.abproject");
+			dialog.AddFileType("Amber Project", "*.aeproject");
 			dialog.Show();
 
 			std::string abProjectPath = dialog.GetSelectedFilePath();
@@ -203,7 +203,7 @@ public:
 			std::filesystem::create_directory(p_path);
 			std::filesystem::create_directory(p_path + "Assets\\");
 			std::filesystem::create_directory(p_path + "Scripts\\");
-			std::ofstream projectFile(p_path + '\\' + AmberTools::Utils::PathParser::GetElementName(std::string(p_path.data(), p_path.data() + p_path.size() - 1)) + ".abproject");
+			std::ofstream projectFile(p_path + '\\' + AmberTools::Utils::PathParser::GetElementName(std::string(p_path.data(), p_path.data() + p_path.size() - 1)) + ".aeproject");
 		}
 	}
 

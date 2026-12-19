@@ -202,7 +202,7 @@ void AmberRendering::Context::Driver::InitGlew()
 		std::string message = "Failed to initialize GLEW: ";
 		std::string glewError = reinterpret_cast<const char*>(glewGetErrorString(error));
 
-		AB_LOG_ERROR(message + glewError);
+		AE_LOG_ERROR(message + glewError);
 	}
 }
 
@@ -256,9 +256,9 @@ void AmberRendering::Context::Driver::GLDebugMessageCallback(uint32_t p_source, 
 
 	switch (p_severity)
 	{
-	case GL_DEBUG_SEVERITY_HIGH:			AB_LOG_ERROR(output);	break;
-	case GL_DEBUG_SEVERITY_MEDIUM:			AB_LOG_WARNING(output);	break;
-	case GL_DEBUG_SEVERITY_LOW:				AB_LOG_INFO(output);	break;
-	case GL_DEBUG_SEVERITY_NOTIFICATION:	AB_LOG_INFO(output);	break;
+	case GL_DEBUG_SEVERITY_HIGH:			AE_LOG_ERROR(output);	break;
+	case GL_DEBUG_SEVERITY_MEDIUM:			AE_LOG_WARNING(output);	break;
+	case GL_DEBUG_SEVERITY_LOW:				AE_LOG_INFO(output);	break;
+	case GL_DEBUG_SEVERITY_NOTIFICATION:	AE_LOG_INFO(output);	break;
 	}
 }

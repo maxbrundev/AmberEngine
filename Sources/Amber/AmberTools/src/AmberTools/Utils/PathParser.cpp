@@ -124,11 +124,11 @@ AmberTools::Utils::PathParser::EFileType AmberTools::Utils::PathParser::GetFileT
 	{
 		return EFileType::SHADER;
 	}
-	else if (ext == "abmat")
+	else if (ext == "aemat")
 	{
 		return EFileType::MATERIAL;
 	}
-	else if (ext == "abscene")
+	else if (ext == "aescene")
 	{
 		return EFileType::SCENE;
 	}

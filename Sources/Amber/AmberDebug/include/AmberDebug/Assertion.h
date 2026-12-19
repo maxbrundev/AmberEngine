@@ -1,6 +1,6 @@
 #pragma once
 
-#define AB_ASSERT(condition, message) AmberDebug::Assertion::Assert(condition, message)
+#define AE_ASSERT(condition, message) AmberDebug::Assertion::Assert(condition, message)
 
 namespace AmberDebug
 {

@@ -23,7 +23,7 @@ std::unique_ptr<AmberAudio::Tracking::SoundTracker> AmberAudio::Core::AudioPlaye
 		}
 		else
 		{
-			AB_LOG_ERROR("Unable to play \"" + p_sound.Path + "\"");
+			AE_LOG_ERROR("Unable to play \"" + p_sound.Path + "\"");
 		}
 	}
 
@@ -44,7 +44,7 @@ std::unique_ptr<AmberAudio::Tracking::SoundTracker> AmberAudio::Core::AudioPlaye
 		}
 		else
 		{
-			AB_LOG_ERROR("Unable to play \"" + p_sound.Path + "\"");
+			AE_LOG_ERROR("Unable to play \"" + p_sound.Path + "\"");
 		}
 	}
 

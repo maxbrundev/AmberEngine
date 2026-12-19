@@ -50,11 +50,11 @@ void AmberRendering::Resources::Loaders::ShaderLoader::Recompile(Shader& p_shade
 
 		p_shader.QueryUniforms();
 
-		AB_LOG_INFO("[COMPILE] \"" + FILE_TRACE + "\": Success!");
+		AE_LOG_INFO("[COMPILE] \"" + FILE_TRACE + "\": Success!");
 	}
 	else
 	{
-		AB_LOG_ERROR("[COMPILE] \"" + FILE_TRACE + "\": Failed! Previous shader version kept");
+		AE_LOG_ERROR("[COMPILE] \"" + FILE_TRACE + "\": Failed! Previous shader version kept");
 	}
 }
 

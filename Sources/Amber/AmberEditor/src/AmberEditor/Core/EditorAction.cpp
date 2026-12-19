@@ -135,7 +135,7 @@ void AmberEditor::Core::EditorAction::SaveAs()
 {
 	AmberWindowing::Dialogs::SaveFileDialog dialog("New Scene");
 	dialog.SetInitialDirectory(m_context.ProjectAssetsPath + "New Scene");
-	dialog.DefineExtension("Amber Scene", ".abscene");
+	dialog.DefineExtension("Amber Scene", ".aescene");
 	dialog.Show();
 
 	if (dialog.HasSucceeded())
@@ -282,7 +282,7 @@ AmberCore::ECS::Actor& AmberEditor::Core::EditorAction::CreateActorWithModel(con
 	}
 
 	auto& materialRenderer = instance.AddComponent<AmberCore::ECS::Components::CMaterialRenderer>();
-	AmberCore::Resources::Material* const material = m_context.MaterialManager[":Materials\\Default.abmat"];
+	AmberCore::Resources::Material* const material = m_context.MaterialManager[":Materials\\Default.aemat"];
 	if (material)
 	{
 		materialRenderer.FillWithMaterial(*material);
@@ -580,7 +580,7 @@ void AmberEditor::Core::EditorAction::RefreshScripts()
 
 	if (m_context.ScriptInterpreter->IsOk())
 	{
-		AB_LOG_INFO("Script interpretation succeeded!");
+		AE_LOG_INFO("Script interpretation succeeded!");
 	}
 }
 
@@ -1128,28 +1128,28 @@ void AmberEditor::Core::EditorAction::BuildAtLocation(const std::string& p_confi
 
 	if (normalizedBuildPath.find(normalizedProjectPath) == 0)
 	{
-		AB_LOG_ERROR("Cannot build inside the project folder (\"" + buildPath + "\")");
+		AE_LOG_ERROR("Cannot build inside the project folder (\"" + buildPath + "\")");
 		AmberWindowing::Dialogs::MessageBox message("Build failed", "The build location cannot be inside the project folder.\n\nPlease select another location and try again.", AmberWindowing::Dialogs::MessageBox::EMessageType::WARNING, AmberWindowing::Dialogs::MessageBox::EButtonLayout::OK, true);
 		return;
 	}
 
 	bool failed = false;
 
-	AB_LOG_INFO("Preparing to build at location: \"" + buildPath + "\"");
+	AE_LOG_INFO("Preparing to build at location: \"" + buildPath + "\"");
 
 	std::filesystem::remove_all(buildPath);
 
 	if (std::filesystem::create_directory(buildPath))
 	{
-		AB_LOG_INFO("Build directory created");
+		AE_LOG_INFO("Build directory created");
 
 		if (std::filesystem::create_directory(buildPath + "Data\\"))
 		{
-			AB_LOG_INFO("Data directory created");
+			AE_LOG_INFO("Data directory created");
 
 			if (std::filesystem::create_directory(buildPath + "Data\\User\\"))
 			{
-				AB_LOG_INFO("Data\\User directory created");
+				AE_LOG_INFO("Data\\User directory created");
 
 				std::error_code err;
 
@@ -1157,13 +1157,13 @@ void AmberEditor::Core::EditorAction::BuildAtLocation(const std::string& p_confi
 
 				if (!err)
 				{
-					AB_LOG_INFO("Data\\User\\Game.ini file generated");
+					AE_LOG_INFO("Data\\User\\Game.ini file generated");
 
 					std::filesystem::copy(m_context.ProjectAssetsPath, buildPath + "Data\\User\\Assets\\", std::filesystem::copy_options::recursive, err);
 
 					if (!err)
 					{
-						AB_LOG_INFO("Data\\User\\Assets\\ directory copied");
+						AE_LOG_INFO("Data\\User\\Assets\\ directory copied");
 
 						if (std::filesystem::exists(m_context.ProjectScriptsPath))
 						{
@@ -1171,11 +1171,11 @@ void AmberEditor::Core::EditorAction::BuildAtLocation(const std::string& p_confi
 
 							if (!err)
 							{
-								AB_LOG_INFO("Data\\User\\Scripts\\ directory copied");
+								AE_LOG_INFO("Data\\User\\Scripts\\ directory copied");
 							}
 							else
 							{
-								AB_LOG_ERROR("Data\\User\\Scripts\\ directory failed to copy: " + err.message());
+								AE_LOG_ERROR("Data\\User\\Scripts\\ directory failed to copy: " + err.message());
 								failed = true;
 							}
 						}
@@ -1186,24 +1186,24 @@ void AmberEditor::Core::EditorAction::BuildAtLocation(const std::string& p_confi
 
 							if (!err)
 							{
-								AB_LOG_INFO("Data\\Engine\\ directory copied");
+								AE_LOG_INFO("Data\\Engine\\ directory copied");
 							}
 							else
 							{
-								AB_LOG_ERROR("Data\\Engine\\ directory failed to copy: " + err.message());
+								AE_LOG_ERROR("Data\\Engine\\ directory failed to copy: " + err.message());
 								failed = true;
 							}
 						}
 					}
 					else
 					{
-						AB_LOG_ERROR("Data\\User\\Assets\\ directory failed to copy: " + err.message());
+						AE_LOG_ERROR("Data\\User\\Assets\\ directory failed to copy: " + err.message());
 						failed = true;
 					}
 				}
 				else
 				{
-					AB_LOG_ERROR("Data\\User\\Game.ini file failed to generate: " + err.message());
+					AE_LOG_ERROR("Data\\User\\Game.ini file failed to generate: " + err.message());
 					failed = true;
 				}
 
@@ -1219,18 +1219,18 @@ void AmberEditor::Core::EditorAction::BuildAtLocation(const std::string& p_confi
 
 						if (!copyError)
 						{
-							AB_LOG_INFO("Builder data (Dlls and executable) copied");
+							AE_LOG_INFO("Builder data (Dlls and executable) copied");
 
 							std::filesystem::rename(buildPath + "AmberGame.exe", buildPath + executableName, copyError);
 
 							if (!copyError)
 							{
-								AB_LOG_INFO("Game executable renamed to " + executableName);
+								AE_LOG_INFO("Game executable renamed to " + executableName);
 
 								if (p_autoRun)
 								{
 									std::string exePath = buildPath + executableName;
-									AB_LOG_INFO("Launching the game at location: \"" + exePath + "\"");
+									AE_LOG_INFO("Launching the game at location: \"" + exePath + "\"");
 
 									if (std::filesystem::exists(exePath))
 									{
@@ -1238,26 +1238,26 @@ void AmberEditor::Core::EditorAction::BuildAtLocation(const std::string& p_confi
 									}
 									else
 									{
-										AB_LOG_ERROR("Failed to run the game: Executable not found");
+										AE_LOG_ERROR("Failed to run the game: Executable not found");
 										failed = true;
 									}
 								}
 							}
 							else
 							{
-								AB_LOG_ERROR("Game executable failed to rename: " + copyError.message());
+								AE_LOG_ERROR("Game executable failed to rename: " + copyError.message());
 								failed = true;
 							}
 						}
 						else
 						{
-							AB_LOG_ERROR("Builder data (Dlls and executable) failed to copy: " + copyError.message());
+							AE_LOG_ERROR("Builder data (Dlls and executable) failed to copy: " + copyError.message());
 							failed = true;
 						}
 					}
 					else
 					{
-						AB_LOG_ERROR("Builder data (Dlls and executable) not found (Missing \"" + builderFolder + "\")");
+						AE_LOG_ERROR("Builder data (Dlls and executable) not found (Missing \"" + builderFolder + "\")");
 						failed = true;
 					}
 				}
@@ -1272,6 +1272,6 @@ void AmberEditor::Core::EditorAction::BuildAtLocation(const std::string& p_confi
 	}
 	else
 	{
-		AB_LOG_INFO("Build succeeded at location: \"" + buildPath + "\"");
+		AE_LOG_INFO("Build succeeded at location: \"" + buildPath + "\"");
 	}
 }

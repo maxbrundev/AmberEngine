@@ -33,7 +33,7 @@ void AmberCore::Resources::Loaders::MaterialLoader::Reload(Material& p_material,
 		tinyxml2::XMLNode* root = doc.FirstChild();
 		p_material.OnDeserialize(doc, root);
 
-		AB_LOG_INFO("[MATERIAL] \"" + p_path + "\" Reloaded");
+		AE_LOG_INFO("[MATERIAL] \"" + p_path + "\" Reloaded");
 	}
 }
 
@@ -47,11 +47,11 @@ void AmberCore::Resources::Loaders::MaterialLoader::Save(Material& p_material, c
 
 	if (doc.SaveFile(p_path.c_str()) == tinyxml2::XML_SUCCESS)
 	{
-		AB_LOG_INFO("[MATERIAL] \"" + p_path + "\": Saved");
+		AE_LOG_INFO("[MATERIAL] \"" + p_path + "\": Saved");
 	}
 	else
 	{
-		AB_LOG_ERROR("[MATERIAL] \"" + p_path + "\": Failed to save");
+		AE_LOG_ERROR("[MATERIAL] \"" + p_path + "\": Failed to save");
 	}
 }
 

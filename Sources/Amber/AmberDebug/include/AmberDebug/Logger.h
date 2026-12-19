@@ -10,15 +10,15 @@
 
 #include "AmberTools/Eventing/Event.h"
 
-#define AB_LOG(message)         AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_DEFAULT, AmberDebug::ELogMode::CONSOLE)
-#define AB_LOG_INFO(message)    AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_INFO,    AmberDebug::ELogMode::CONSOLE)
-#define AB_LOG_WARNING(message) AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_WARNING, AmberDebug::ELogMode::CONSOLE)
-#define AB_LOG_ERROR(message)   AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_ERROR,   AmberDebug::ELogMode::CONSOLE)
+#define AE_LOG(message)         AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_DEFAULT, AmberDebug::ELogMode::CONSOLE)
+#define AE_LOG_INFO(message)    AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_INFO,    AmberDebug::ELogMode::CONSOLE)
+#define AE_LOG_WARNING(message) AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_WARNING, AmberDebug::ELogMode::CONSOLE)
+#define AE_LOG_ERROR(message)   AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_ERROR,   AmberDebug::ELogMode::CONSOLE)
 
-#define AB_FLOG(message)         AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_DEFAULT, AmberDebug::ELogMode::CONSOLE); AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_DEFAULT, AmberDebug::ELogMode::FILE)
-#define AB_FLOG_INFO(message)    AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_INFO,    AmberDebug::ELogMode::CONSOLE); AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_INFO,    AmberDebug::ELogMode::FILE)
-#define AB_FLOG_WARNING(message) AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_WARNING, AmberDebug::ELogMode::CONSOLE); AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_WARNING, AmberDebug::ELogMode::FILE)
-#define AB_FLOG_ERROR(message)   AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_ERROR,   AmberDebug::ELogMode::CONSOLE); AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_ERROR,   AmberDebug::ELogMode::FILE)
+#define AE_FLOG(message)         AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_DEFAULT, AmberDebug::ELogMode::CONSOLE); AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_DEFAULT, AmberDebug::ELogMode::FILE)
+#define AE_FLOG_INFO(message)    AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_INFO,    AmberDebug::ELogMode::CONSOLE); AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_INFO,    AmberDebug::ELogMode::FILE)
+#define AE_FLOG_WARNING(message) AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_WARNING, AmberDebug::ELogMode::CONSOLE); AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_WARNING, AmberDebug::ELogMode::FILE)
+#define AE_FLOG_ERROR(message)   AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_ERROR,   AmberDebug::ELogMode::CONSOLE); AmberDebug::Logger::Log(message, AmberDebug::ELogLevel::LOG_ERROR,   AmberDebug::ELogMode::FILE)
 
 namespace AmberDebug
 {

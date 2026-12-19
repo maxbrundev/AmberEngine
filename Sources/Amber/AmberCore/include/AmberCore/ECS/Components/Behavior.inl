@@ -18,7 +18,7 @@ namespace AmberCore::ECS::Components
 				if (!pfrResult.valid())
 				{
 					sol::error err = pfrResult;
-					AB_LOG_ERROR(err.what());
+					AE_LOG_ERROR(err.what());
 				}
 			}
 		}

@@ -52,12 +52,12 @@ int main(int argc, char** argv)
 			// A project file was given as an argument, so the project is opened directly.
 			std::string projectFile = argv[1];
 
-			if (AmberTools::Utils::PathParser::GetExtension(projectFile) == "abproject")
+			if (AmberTools::Utils::PathParser::GetExtension(projectFile) == "aeproject")
 			{
 				ready = true;
 				projectPath = AmberTools::Utils::PathParser::GetContainingFolder(projectFile);
 				projectName = AmberTools::Utils::PathParser::GetElementName(projectFile);
-				AmberTools::Utils::String::Replace(projectName, ".abproject", "");
+				AmberTools::Utils::String::Replace(projectName, ".aeproject", "");
 			}
 
 			hub.RegisterProject(projectPath);

@@ -87,7 +87,7 @@ void AmberEditor::Panels::ProfilerPanel::Enable(bool p_value, bool p_disableLog)
 	{
 		if (!p_disableLog)
 		{
-			AB_LOG_INFO("Profiling started!");
+			AE_LOG_INFO("Profiling started!");
 		}
 		AmberTools::Analytics::Profiling::Profiler::Enable();
 	}
@@ -95,7 +95,7 @@ void AmberEditor::Panels::ProfilerPanel::Enable(bool p_value, bool p_disableLog)
 	{
 		if (!p_disableLog)
 		{
-			AB_LOG_INFO("Profiling stopped!");
+			AE_LOG_INFO("Profiling stopped!");
 		}
 
 		AmberTools::Analytics::Profiling::Profiler::Disable();

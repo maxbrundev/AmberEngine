@@ -255,7 +255,7 @@ public:
 
 				do
 				{
-					finalPath = FilePath + (!fails ? p_sceneName : p_sceneName + " (" + std::to_string(fails) + ')') + ".abscene";
+					finalPath = FilePath + (!fails ? p_sceneName : p_sceneName + " (" + std::to_string(fails) + ')') + ".aescene";
 
 					++fails;
 				} while (std::filesystem::exists(finalPath));
@@ -348,7 +348,7 @@ public:
 
 				do
 				{
-					finalPath = FilePath + (!fails ? p_materialName : p_materialName + " (" + std::to_string(fails) + ')') + ".abmat";
+					finalPath = FilePath + (!fails ? p_materialName : p_materialName + " (" + std::to_string(fails) + ')') + ".aemat";
 
 					++fails;
 				} while (std::filesystem::exists(finalPath));
@@ -378,7 +378,7 @@ public:
 
 				do
 				{
-					finalPath = FilePath + (!fails ? p_materialName : p_materialName + " (" + std::to_string(fails) + ')') + ".abmat";
+					finalPath = FilePath + (!fails ? p_materialName : p_materialName + " (" + std::to_string(fails) + ')') + ".aemat";
 
 					++fails;
 				} while (std::filesystem::exists(finalPath));
@@ -408,7 +408,7 @@ public:
 
 				do
 				{
-					finalPath = FilePath + (!fails ? p_materialName : p_materialName + " (" + std::to_string(fails) + ')') + ".abmat";
+					finalPath = FilePath + (!fails ? p_materialName : p_materialName + " (" + std::to_string(fails) + ')') + ".aemat";
 
 					++fails;
 				} while (std::filesystem::exists(finalPath));
@@ -438,7 +438,7 @@ public:
 
 				do
 				{
-					finalPath = FilePath + (!fails ? p_materialName : p_materialName + " (" + std::to_string(fails) + ')') + ".abmat";
+					finalPath = FilePath + (!fails ? p_materialName : p_materialName + " (" + std::to_string(fails) + ')') + ".aemat";
 
 					++fails;
 				} while (std::filesystem::exists(finalPath));
@@ -468,7 +468,7 @@ public:
 
 				do
 				{
-					finalPath = FilePath + (!fails ? p_materialName : p_materialName + " (" + std::to_string(fails) + ')') + ".abmat";
+					finalPath = FilePath + (!fails ? p_materialName : p_materialName + " (" + std::to_string(fails) + ')') + ".aemat";
 
 					++fails;
 				} while (std::filesystem::exists(finalPath));
@@ -694,7 +694,7 @@ public:
 
 				if (shader)
 				{
-					AB_LOG_INFO("[COMPILE] \"" + FilePath + "\": Success!");
+					AE_LOG_INFO("[COMPILE] \"" + FilePath + "\": Success!");
 				}
 			}
 		};
@@ -740,7 +740,7 @@ public:
 
 						do
 						{
-							finalPath = AmberTools::Utils::PathParser::GetContainingFolder(FilePath) + (!fails ? materialName : materialName + " (" + std::to_string(fails) + ')') + ".abmat";
+							finalPath = AmberTools::Utils::PathParser::GetContainingFolder(FilePath) + (!fails ? materialName : materialName + " (" + std::to_string(fails) + ')') + ".aemat";
 
 							++fails;
 						} while (std::filesystem::exists(finalPath));
@@ -768,7 +768,7 @@ public:
 
 						do
 						{
-							finalPath = AmberTools::Utils::PathParser::GetContainingFolder(FilePath) + (!fails ? materialName : materialName + " (" + std::to_string(fails) + ')') + ".abmat";
+							finalPath = AmberTools::Utils::PathParser::GetContainingFolder(FilePath) + (!fails ? materialName : materialName + " (" + std::to_string(fails) + ')') + ".aemat";
 
 							++fails;
 						} while (std::filesystem::exists(finalPath));
@@ -796,7 +796,7 @@ public:
 
 						do
 						{
-							finalPath = AmberTools::Utils::PathParser::GetContainingFolder(FilePath) + (!fails ? materialName : materialName + " (" + std::to_string(fails) + ')') + ".abmat";
+							finalPath = AmberTools::Utils::PathParser::GetContainingFolder(FilePath) + (!fails ? materialName : materialName + " (" + std::to_string(fails) + ')') + ".aemat";
 
 							++fails;
 						} while (std::filesystem::exists(finalPath));
@@ -824,7 +824,7 @@ public:
 
 						do
 						{
-							finalPath = AmberTools::Utils::PathParser::GetContainingFolder(FilePath) + (!fails ? materialName : materialName + " (" + std::to_string(fails) + ')') + ".abmat";
+							finalPath = AmberTools::Utils::PathParser::GetContainingFolder(FilePath) + (!fails ? materialName : materialName + " (" + std::to_string(fails) + ')') + ".aemat";
 
 							++fails;
 						} while (std::filesystem::exists(finalPath));

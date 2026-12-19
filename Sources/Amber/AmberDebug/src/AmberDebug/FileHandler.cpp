@@ -11,7 +11,7 @@
 #include "AmberTools/Time/Date.h"
 
 std::string AmberDebug::FileHandler::APP_LAUNCH_DATE = AmberTools::Time::Date::GetDateAsString();
-std::string const AmberDebug::FileHandler::LOG_EXTENSION = ".ablog";
+std::string const AmberDebug::FileHandler::LOG_EXTENSION = ".aelog";
 
 std::string AmberDebug::FileHandler::LOG_FILE_PATH = std::string(getenv("APPDATA")) + std::string("\\AmberTech\\ABEditor\\Log\\") + APP_LAUNCH_DATE + LOG_EXTENSION;
 

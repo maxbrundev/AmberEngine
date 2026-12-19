@@ -34,7 +34,7 @@ bool AmberCore::ECS::Components::Behavior::RegisterToLuaContext(sol::state& p_lu
 	if (!result.valid())
 	{
 		sol::error err = result;
-		AB_LOG_ERROR(err.what());
+		AE_LOG_ERROR(err.what());
 		return false;
 	}
 	else
@@ -47,7 +47,7 @@ bool AmberCore::ECS::Components::Behavior::RegisterToLuaContext(sol::state& p_lu
 		}
 		else
 		{
-			AB_LOG_ERROR("'" + Name + ".lua' is missing a return expression");
+			AE_LOG_ERROR("'" + Name + ".lua' is missing a return expression");
 			return false;
 		}
 	}
