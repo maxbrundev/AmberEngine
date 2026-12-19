@@ -15,7 +15,7 @@
 #include "AmberWindowing/Dialogs/OpenFileDialog.h"
 #include "AmberWindowing/Dialogs/SaveFileDialog.h"
 
-#define PROJECTS_FILE std::string(std::string(getenv("APPDATA")) + "\\AmberTech\\ABEditor\\projects.ini")
+#define PROJECTS_FILE std::string(std::string(getenv("APPDATA")) + "\\AmberEngine\\Editor\\projects.ini")
 
 class ProjectHubPanel : public AmberUI::Panels::APanelWindow
 {
@@ -30,7 +30,7 @@ public:
 		m_movable = false;
 		m_titleBar = false;
 
-		std::filesystem::create_directories(std::string(getenv("APPDATA")) + "\\AmberTech\\ABEditor\\");
+		std::filesystem::create_directories(std::string(getenv("APPDATA")) + "\\AmberEngine\\Editor\\");
 
 		SetSize({ 1000, 580 });
 		SetPosition({ 0.f, 0.f });
