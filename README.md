@@ -11,43 +11,59 @@
 </p>
 
 <p align="center">
-  <a href="#whats-different-from-overload">What's different from Overload</a> |
   <a href="#features">Features</a> |
+  <a href="#added-since-overload-130">Added since Overload 1.3.0</a> |
+  <a href="#demos">Demos</a> |
+  <a href="#gallery">Gallery</a> |
   <a href="#architecture">Architecture</a> |
   <a href="#dependencies">Dependencies</a> |
   <a href="#building-from-sources">Building From Sources</a>
 </p>
 
-AmberEngine is a personal 3D game engine written in C++ with Lua as its scripting language.
+AmberEngine is a personal 3D game engine written in C++ with Lua as its scripting language. It is based on [Overload](https://github.com/Overload-Technologies/Overload) 1.3.0.
 
 <p align="center">
-  <img src=".github/screenshots/editor.png" alt="Amber Editor: a first-person shooting range scene in the scene view and game view">
+  <img src=".github/screenshots/editor.png" alt="Amber Editor: the rendering demo in the scene view and game view, with the Inspector, the Material Editor and the Asset View">
 </p>
 
-## What's different from Overload
-It is based on [Overload](https://github.com/Overload-Technologies/Overload) and follows its architecture, while diverging where it aims for a simpler or improved design:
-- Plugin-free UI module: widgets expose events directly instead of Overload's plugin system, and widget containers are draw-safe (widgets can be created, removed or transferred while the UI is drawing)
-- Multiple actor selection with ctrl + click additive selection
-- Lasso selection with group gizmo transforms
-- Multiple selection Inspector: common components, add and remove components on the whole selection, transform editing with mixed values
-- Editor camera focus and orbit on the whole selection
-- Hierarchy quality of life improvements: drag and drop in-between reordering with insertion preview, actor creation menu directly from the Hierarchy panel, node tree highlight, auto scroll to the selected node
-- Shortcut to duplicate the selected actors
-- AABB and OBB frustum culling
-- Ambient box light OBB shading
-- Layout management
-
 ## Features
-- Lua scripting
 - Scene editor with play mode
-- Windows game building
+- Lua scripting
 - Physically-Based Rendering (PBR)
 - Custom shaders support
-- Material editor
-- Asset browser
 - Rigidbody physics
 - 3D audio
+- Windows game building
+- Material editor
+- Asset browser
 - Profiling tools
+
+## Added since Overload 1.3.0
+- Multiple actor selection with ctrl + click additive selection
+- Lasso selection with group gizmo transforms
+- Multiple selection Inspector
+- Hierarchy drag and drop in-between reordering
+- AABB and OBB frustum culling
+- Ambient box light OBB shading
+- Additive blending
+- Layout management
+
+## Demos
+Two projects to open with the editor, in the [Demos](Demos) folder:
+- [Physics](Demos/Physics): a pool that fills with cubes. Space drops a burst of cubes, R removes them all.
+- [Rendering](Demos/Rendering): the Sponza atrium at night with the PBR shader, fire, water and custom shaders.
+
+## Gallery
+Screenshots of the [rendering demo](Demos/Rendering).
+
+<p align="center">
+  <img src=".github/screenshots/rendering-demo-nave.jpg" alt="The nave of Sponza at night: braziers, fireflies, a moon ray and a row of PBR spheres">
+</p>
+
+| | |
+|---|---|
+| <img src=".github/screenshots/rendering-demo-materials.jpg" alt="PBR spheres from polished to rough, in metal and in plastic"> | <img src=".github/screenshots/rendering-demo-brazier.jpg" alt="A hanging brazier with flames, sparks and glowing coals"> |
+| <img src=".github/screenshots/rendering-demo-moon.jpg" alt="Moon rays falling through the open roof under a starry sky"> | <img src=".github/screenshots/rendering-demo-water.jpg" alt="Water in a stone basin reflecting the lights"> |
 
 ## Architecture
 AmberEngine is divided into 11 modules: 9 libraries and 2 applications.
