@@ -44,11 +44,12 @@ namespace AmberPhysics::Core
 		void SetCollisionCallback();
 
 	private:
-		std::unique_ptr<btDynamicsWorld> m_world;
-		std::unique_ptr<btDispatcher> m_dispatcher;
+		// The members are destroyed in reverse order, Bullet needs the world to be destroyed first.
 		std::unique_ptr<btCollisionConfiguration> m_collisionConfig;
+		std::unique_ptr<btDispatcher> m_dispatcher;
 		std::unique_ptr<btBroadphaseInterface> m_broadphase;
 		std::unique_ptr<btConstraintSolver> m_solver;
+		std::unique_ptr<btDynamicsWorld> m_world;
 
 		static std::map<std::pair<Entities::PhysicalObject*, Entities::PhysicalObject*>, bool> COLLISION_EVENTS;
 		std::vector<std::reference_wrapper<Entities::PhysicalObject>> m_physicalObjects;
