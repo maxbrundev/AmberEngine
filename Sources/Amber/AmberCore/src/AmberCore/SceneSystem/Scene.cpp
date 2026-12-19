@@ -112,6 +112,18 @@ AmberCore::ECS::Actor& AmberCore::SceneSystem::Scene::CreateActor(const std::str
 
 	DIRTY_EVENT.Invoke(true);
 
+	if (m_isPlaying)
+	{
+		instance.SetSleeping(false);
+
+		if (instance.IsActive())
+		{
+			instance.OnAwake();
+			instance.OnEnable();
+			instance.OnStart();
+		}
+	}
+
 	return instance;
 }
 

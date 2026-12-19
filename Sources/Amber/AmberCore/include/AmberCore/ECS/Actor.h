@@ -39,6 +39,15 @@ namespace AmberCore::ECS
 
 				ComponentAddedEvent.Invoke(instance);
 
+				if (!m_sleeping && IsActive())
+				{
+					Components::AComponent& component = instance;
+
+					component.OnAwake();
+					component.OnEnable();
+					component.OnStart();
+				}
+
 				return instance;
 			}
 			else
