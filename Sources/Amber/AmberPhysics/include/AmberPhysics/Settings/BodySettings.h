@@ -12,6 +12,7 @@ namespace AmberPhysics::Settings
 		btVector3 AngularFactor = { 1, 1, 1 };
 		float Restitution = 0.0f;
 		float Friction = 0.5f;
+		float RollingFriction = 0.0f;
 		bool IsTrigger = false;
 		bool IsKinematic = false;
 	};

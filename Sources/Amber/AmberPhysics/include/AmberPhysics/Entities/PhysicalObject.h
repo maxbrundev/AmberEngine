@@ -53,6 +53,7 @@ namespace AmberPhysics::Entities
 		const ECollisionDetectionMode& GetCollisionDetectionMode() const;
 		float GetBounciness() const;
 		float GetFriction() const;
+		float GetRollingFriction() const;
 		glm::vec3 GetLinearVelocity() const;
 		glm::vec3 GetAngularVelocity() const;
 		glm::vec3 GetLinearFactor() const;
@@ -68,6 +69,7 @@ namespace AmberPhysics::Entities
 		void SetCollisionDetectionMode(ECollisionDetectionMode p_mode);
 		void SetBounciness(float p_bounciness);
 		void SetFriction(float p_friction);
+		void SetRollingFriction(float p_rollingFriction);
 		void SetLinearVelocity(const glm::vec3& p_linearVelocity);
 		void SetAngularVelocity(const glm::vec3& p_angularVelocity);
 		void SetLinearFactor(const glm::vec3& p_linearFactor);

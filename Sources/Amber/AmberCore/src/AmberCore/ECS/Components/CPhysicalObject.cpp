@@ -52,6 +52,11 @@ float AmberCore::ECS::Components::CPhysicalObject::GetFriction() const
 	return m_physicalObject->GetFriction();
 }
 
+float AmberCore::ECS::Components::CPhysicalObject::GetRollingFriction() const
+{
+	return m_physicalObject->GetRollingFriction();
+}
+
 glm::vec3 AmberCore::ECS::Components::CPhysicalObject::GetLinearVelocity() const
 {
 	return m_physicalObject->GetLinearVelocity();
@@ -102,6 +107,11 @@ void AmberCore::ECS::Components::CPhysicalObject::SetFriction(float p_friction)
 	m_physicalObject->SetFriction(p_friction);
 }
 
+void AmberCore::ECS::Components::CPhysicalObject::SetRollingFriction(float p_rollingFriction)
+{
+	m_physicalObject->SetRollingFriction(p_rollingFriction);
+}
+
 void AmberCore::ECS::Components::CPhysicalObject::SetLinearVelocity(const glm::vec3& p_linearVelocity)
 {
 	m_physicalObject->SetLinearVelocity(p_linearVelocity);
@@ -144,6 +154,7 @@ void AmberCore::ECS::Components::CPhysicalObject::OnSerialize(tinyxml2::XMLDocum
 	Helpers::Serializer::SerializeFloat(p_doc, p_node, "bounciness", GetBounciness());
 	Helpers::Serializer::SerializeFloat(p_doc, p_node, "mass", GetMass());
 	Helpers::Serializer::SerializeFloat(p_doc, p_node, "friction", GetFriction());
+	Helpers::Serializer::SerializeFloat(p_doc, p_node, "rolling_friction", GetRollingFriction());
 	Helpers::Serializer::SerializeVec3(p_doc, p_node, "linear_factor", GetLinearFactor());
 	Helpers::Serializer::SerializeVec3(p_doc, p_node, "angular_factor", GetAngularFactor());
 	Helpers::Serializer::SerializeInt(p_doc, p_node, "collision_mode", static_cast<int>(GetCollisionDetectionMode()));
@@ -156,6 +167,7 @@ void AmberCore::ECS::Components::CPhysicalObject::OnDeserialize(tinyxml2::XMLDoc
 	float bounciness = GetBounciness();
 	float mass = GetMass();
 	float friction = GetFriction();
+	float rollingFriction = GetRollingFriction();
 	glm::vec3 linearFactor = GetLinearFactor();
 	glm::vec3 angularFactor = GetAngularFactor();
 	int collisionMode = static_cast<int>(GetCollisionDetectionMode());
@@ -165,6 +177,7 @@ void AmberCore::ECS::Components::CPhysicalObject::OnDeserialize(tinyxml2::XMLDoc
 	Helpers::Serializer::DeserializeFloat(p_doc, p_node, "bounciness", bounciness);
 	Helpers::Serializer::DeserializeFloat(p_doc, p_node, "mass", mass);
 	Helpers::Serializer::DeserializeFloat(p_doc, p_node, "friction", friction);
+	Helpers::Serializer::DeserializeFloat(p_doc, p_node, "rolling_friction", rollingFriction);
 	Helpers::Serializer::DeserializeVec3(p_doc, p_node, "linear_factor", linearFactor);
 	Helpers::Serializer::DeserializeVec3(p_doc, p_node, "angular_factor", angularFactor);
 	Helpers::Serializer::DeserializeInt(p_doc, p_node, "collision_mode", collisionMode);
@@ -174,6 +187,7 @@ void AmberCore::ECS::Components::CPhysicalObject::OnDeserialize(tinyxml2::XMLDoc
 	SetBounciness(bounciness);
 	SetMass(mass);
 	SetFriction(friction);
+	SetRollingFriction(rollingFriction);
 	SetLinearFactor(linearFactor);
 	SetAngularFactor(angularFactor);
 	SetCollisionDetectionMode(static_cast<AmberPhysics::Entities::PhysicalObject::ECollisionDetectionMode>(collisionMode));
@@ -186,6 +200,7 @@ void AmberCore::ECS::Components::CPhysicalObject::OnInspector(AmberUI::WidgetCon
 	AmberCore::Helpers::GUIDrawer::DrawScalar<float>(p_root, "Mass", std::bind(&CPhysicalObject::GetMass, this), std::bind(&CPhysicalObject::SetMass, this, std::placeholders::_1), 0.1f, 0.f, 10000.f);
 	AmberCore::Helpers::GUIDrawer::DrawScalar<float>(p_root, "Bounciness", std::bind(&CPhysicalObject::GetBounciness, this), std::bind(&CPhysicalObject::SetBounciness, this, std::placeholders::_1), 0.1f, 0.f, 1.f);
 	AmberCore::Helpers::GUIDrawer::DrawScalar<float>(p_root, "Friction", std::bind(&CPhysicalObject::GetFriction, this), std::bind(&CPhysicalObject::SetFriction, this, std::placeholders::_1), 0.1f, 0.f, 1.f);
+	AmberCore::Helpers::GUIDrawer::DrawScalar<float>(p_root, "Rolling Friction", std::bind(&CPhysicalObject::GetRollingFriction, this), std::bind(&CPhysicalObject::SetRollingFriction, this, std::placeholders::_1), 0.01f, 0.f, 10.f);
 	AmberCore::Helpers::GUIDrawer::DrawVec3(p_root, "Linear Factor", std::bind(&CPhysicalObject::GetLinearFactor, this), std::bind(&CPhysicalObject::SetLinearFactor, this, std::placeholders::_1), 0.1f, 0.f, 1.f);
 	AmberCore::Helpers::GUIDrawer::DrawVec3(p_root, "Angular Factor", std::bind(&CPhysicalObject::GetAngularFactor, this), std::bind(&CPhysicalObject::SetAngularFactor, this, std::placeholders::_1), 0.1f, 0.f, 1.f);
 

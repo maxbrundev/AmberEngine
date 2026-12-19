@@ -26,6 +26,8 @@ namespace AmberCore::ECS::Components
 
 		float GetFriction() const;
 
+		float GetRollingFriction() const;
+
 		glm::vec3 GetLinearVelocity() const;
 
 		glm::vec3 GetAngularVelocity() const;
@@ -47,6 +49,8 @@ namespace AmberCore::ECS::Components
 		void SetBounciness(float p_bounciness);
 
 		void SetFriction(float p_friction);
+
+		void SetRollingFriction(float p_rollingFriction);
 
 		void SetLinearVelocity(const glm::vec3& p_linearVelocity);
 

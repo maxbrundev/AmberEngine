@@ -86,6 +86,11 @@ float AmberPhysics::Entities::PhysicalObject::GetFriction() const
 	return m_body->getFriction();
 }
 
+float AmberPhysics::Entities::PhysicalObject::GetRollingFriction() const
+{
+	return m_body->getRollingFriction();
+}
+
 glm::vec3 AmberPhysics::Entities::PhysicalObject::GetLinearVelocity() const
 {
 	return Tools::Conversion::ToVector3(m_body->getLinearVelocity());
@@ -168,6 +173,14 @@ void AmberPhysics::Entities::PhysicalObject::SetFriction(float p_friction)
 	m_body->setFriction(p_friction);
 
 	// What rests on this body has to wake up too, it may start to slide.
+	WAKE_CONTACTS_EVENT.Invoke(*m_body);
+}
+
+void AmberPhysics::Entities::PhysicalObject::SetRollingFriction(float p_rollingFriction)
+{
+	m_body->setRollingFriction(p_rollingFriction);
+
+	// What rests on this body has to wake up too, it may start to roll.
 	WAKE_CONTACTS_EVENT.Invoke(*m_body);
 }
 
@@ -332,11 +345,15 @@ void AmberPhysics::Entities::PhysicalObject::CreateBody(const Settings::BodySett
 
 	m_body->setRestitution(p_bodySettings.Restitution);
 	m_body->setFriction(p_bodySettings.Friction);
+	m_body->setRollingFriction(p_bodySettings.RollingFriction);
 	m_body->setLinearVelocity(p_bodySettings.LinearVelocity);
 	m_body->setAngularVelocity(p_bodySettings.AngularVelocity);
 	m_body->setLinearFactor(p_bodySettings.LinearFactor);
 	m_body->setAngularFactor(p_bodySettings.AngularFactor);
 	m_body->setUserPointer(this);
+
+	// A capsule is only slowed down when it rolls around its own axis.
+	m_body->setAnisotropicFriction(m_shape->getAnisotropicRollingFrictionDirection(), btCollisionObject::CF_ANISOTROPIC_ROLLING_FRICTION);
 
 	// Bullet's default values (0.8 and 1.0) put to sleep bodies that are still visibly moving.
 	m_body->setSleepingThresholds(0.1f, 0.1f);
@@ -371,6 +388,7 @@ AmberPhysics::Settings::BodySettings AmberPhysics::Entities::PhysicalObject::Des
 		m_body->getAngularFactor(),
 		GetBounciness(),
 		GetFriction(),
+		GetRollingFriction(),
 		IsTrigger(),
 		IsKinematic()
 	};

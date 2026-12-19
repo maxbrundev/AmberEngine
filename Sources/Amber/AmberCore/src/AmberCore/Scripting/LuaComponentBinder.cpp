@@ -97,6 +97,8 @@ void AmberCore::Scripting::LuaComponentBinder::BindComponent(sol::state& p_luaSt
 		"SetMass", &ECS::Components::CPhysicalObject::SetMass,
 		"GetFriction", &ECS::Components::CPhysicalObject::GetFriction,
 		"SetFriction", &ECS::Components::CPhysicalObject::SetFriction,
+		"GetRollingFriction", &ECS::Components::CPhysicalObject::GetRollingFriction,
+		"SetRollingFriction", &ECS::Components::CPhysicalObject::SetRollingFriction,
 		"GetBounciness", &ECS::Components::CPhysicalObject::GetBounciness,
 		"SetBounciness", &ECS::Components::CPhysicalObject::SetBounciness,
 		"SetLinearVelocity", &ECS::Components::CPhysicalObject::SetLinearVelocity,
