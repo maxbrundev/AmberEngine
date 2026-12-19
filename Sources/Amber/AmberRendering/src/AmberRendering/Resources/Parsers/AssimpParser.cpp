@@ -46,6 +46,32 @@
 //	}
 //}
 
+namespace
+{
+	std::string FindTexture(const aiMaterial* p_material, aiTextureType p_type)
+	{
+		aiString path;
+
+		if (p_material->GetTexture(p_type, 0, &path) == aiReturn_SUCCESS && path.C_Str()[0] != '\0')
+		{
+			std::string result = path.C_Str();
+			std::replace(result.begin(), result.end(), '/', '\\');
+
+			return result;
+		}
+
+		return "";
+	}
+
+	void AddTexture(std::vector<std::tuple<AmberRendering::Resources::ETextureType, std::string>>& p_textures, AmberRendering::Resources::ETextureType p_type, const std::string& p_path)
+	{
+		if (!p_path.empty())
+		{
+			p_textures.emplace_back(p_type, p_path);
+		}
+	}
+}
+
 bool AmberRendering::Resources::Parsers::AssimpParser::LoadModel(const std::string& p_filePath, std::vector<Mesh*>& p_meshes, std::vector<std::string>& p_materials, EModelParserFlags p_parserFlags)
 {
 	Assimp::Importer import;
@@ -143,19 +169,39 @@ void AmberRendering::Resources::Parsers::AssimpParser::ProcessMaterials(const ai
 		{
 			aiString name;
 			aiGetMaterialString(material, AI_MATKEY_NAME, &name);
-			p_materials.push_back(name.C_Str());
 
-			aiString str;
+			std::string materialName = name.C_Str();
 
-			if (material->GetTexture(aiTextureType_DIFFUSE, 0, &str) == aiReturn_SUCCESS && str.C_Str()[0] != '\0')
+			// A material can have no name, the generated material file needs one.
+			if (materialName.empty())
 			{
-				TextureData[i].emplace_back(ETextureType::DIFFUSE_MAP, str.C_Str());
+				materialName = "Material_" + std::to_string(i);
 			}
 
-			if (material->GetTexture(aiTextureType_SPECULAR, 0, &str) == aiReturn_SUCCESS && str.C_Str()[0] != '\0')
+			p_materials.push_back(materialName);
+
+			std::string diffuseTexturePath = FindTexture(material, aiTextureType_DIFFUSE);
+
+			if (diffuseTexturePath.empty())
 			{
-				TextureData[i].emplace_back(ETextureType::SPECULAR_MAP, str.C_Str());
+				diffuseTexturePath = FindTexture(material, aiTextureType_BASE_COLOR);
 			}
+
+			std::string ambientOcclusionTexturePath = FindTexture(material, aiTextureType_AMBIENT_OCCLUSION);
+
+			if (ambientOcclusionTexturePath.empty())
+			{
+				ambientOcclusionTexturePath = FindTexture(material, aiTextureType_LIGHTMAP);
+			}
+
+			AddTexture(TextureData[i], ETextureType::DIFFUSE_MAP, diffuseTexturePath);
+			AddTexture(TextureData[i], ETextureType::SPECULAR_MAP, FindTexture(material, aiTextureType_SPECULAR));
+			AddTexture(TextureData[i], ETextureType::NORMAL_MAP, FindTexture(material, aiTextureType_NORMALS));
+			AddTexture(TextureData[i], ETextureType::MASK_MAP, FindTexture(material, aiTextureType_OPACITY));
+			AddTexture(TextureData[i], ETextureType::METALLIC_MAP, FindTexture(material, aiTextureType_METALNESS));
+			AddTexture(TextureData[i], ETextureType::ROUGHNESS_MAP, FindTexture(material, aiTextureType_DIFFUSE_ROUGHNESS));
+			AddTexture(TextureData[i], ETextureType::AMBIENT_OCCLUSION_MAP, ambientOcclusionTexturePath);
+			AddTexture(TextureData[i], ETextureType::EMISSIVE_MAP, FindTexture(material, aiTextureType_EMISSIVE));
 		}
 	}
 }

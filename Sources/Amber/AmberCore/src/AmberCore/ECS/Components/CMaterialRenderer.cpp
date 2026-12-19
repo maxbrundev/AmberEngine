@@ -69,6 +69,25 @@ void AmberCore::ECS::Components::CMaterialRenderer::GenerateModelMaterials(const
 				case AmberRendering::Resources::ETextureType::SPECULAR_MAP:
 					mat->SetUniform("u_SpecularMap", texture);
 					break;
+				case AmberRendering::Resources::ETextureType::NORMAL_MAP:
+					mat->SetUniform("u_NormalMap", texture);
+					mat->SetUniform("u_EnableNormalMapping", texture != nullptr);
+					break;
+				case AmberRendering::Resources::ETextureType::MASK_MAP:
+					mat->SetUniform("u_MaskMap", texture);
+					break;
+				case AmberRendering::Resources::ETextureType::METALLIC_MAP:
+					mat->SetUniform("u_MetallicMap", texture);
+					break;
+				case AmberRendering::Resources::ETextureType::ROUGHNESS_MAP:
+					mat->SetUniform("u_RoughnessMap", texture);
+					break;
+				case AmberRendering::Resources::ETextureType::AMBIENT_OCCLUSION_MAP:
+					mat->SetUniform("u_AmbientOcclusionMap", texture);
+					break;
+				case AmberRendering::Resources::ETextureType::EMISSIVE_MAP:
+					mat->SetUniform("u_EmissiveMap", texture);
+					break;
 				}
 			}
 
