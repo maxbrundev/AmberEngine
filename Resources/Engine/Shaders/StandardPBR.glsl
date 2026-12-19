@@ -201,8 +201,10 @@ void main()
 
 	vec4 albedoRGBA = texture(u_AlbedoMap, texCoords) * u_Albedo;
 	vec3 albedo = pow(albedoRGBA.rgb, vec3(2.2));
-	float metallic = texture(u_MetallicMap, texCoords).r * u_Metallic;
-	float roughness = texture(u_RoughnessMap, texCoords).r * u_Roughness;
+
+	// Occlusion, roughness and metallic are read from the red, green and blue channels (ORM convention). A grayscale map reads the same in every channel.
+	float metallic = texture(u_MetallicMap, texCoords).b * u_Metallic;
+	float roughness = texture(u_RoughnessMap, texCoords).g * u_Roughness;
 	float ao = texture(u_AmbientOcclusionMap, texCoords).r;
 	vec3 normal;
 
