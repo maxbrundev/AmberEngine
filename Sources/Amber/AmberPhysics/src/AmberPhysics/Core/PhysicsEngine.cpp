@@ -55,24 +55,27 @@ std::optional<AmberPhysics::Entities::RaycastHit> AmberPhysics::Core::PhysicsEng
 	}
 
 	btVector3 origin = Tools::Conversion::ToBtVector3(p_origin);
-	btVector3 target = Tools::Conversion::ToBtVector3(p_origin + p_direction * p_distance);
+	btVector3 target = Tools::Conversion::ToBtVector3(p_origin + glm::normalize(p_direction) * p_distance);
 
-	btCollisionWorld::ClosestRayResultCallback closestRayCallback(origin, target);
-	m_world->rayTest(origin, target, closestRayCallback);
+	btCollisionWorld::AllHitsRayResultCallback rayCallback(origin, target);
+	m_world->rayTest(origin, target, rayCallback);
 
-	if (closestRayCallback.hasHit())
+	if (rayCallback.hasHit())
 	{
 		Entities::RaycastHit resultHit;
 
-		resultHit.FirstResultObject = reinterpret_cast<Entities::PhysicalObject*>(closestRayCallback.m_collisionObject->getUserPointer());
-
-		btCollisionWorld::AllHitsRayResultCallback rayCallback(origin, target);
-		m_world->rayTest(origin, target, rayCallback);
+		float closestFraction = 1.0f;
 
 		for (int i = 0; i < rayCallback.m_collisionObjects.size(); i++)
 		{
 			resultHit.ResultObjects.push_back(reinterpret_cast<Entities::PhysicalObject*>(rayCallback.m_collisionObjects[i]->getUserPointer()));
 			resultHit.ResultDistances.push_back(rayCallback.m_hitFractions[i] * p_distance);
+
+			if (rayCallback.m_hitFractions[i] <= closestFraction)
+			{
+				closestFraction = rayCallback.m_hitFractions[i];
+				resultHit.FirstResultObject = resultHit.ResultObjects.back();
+			}
 		}
 
 		return resultHit;
