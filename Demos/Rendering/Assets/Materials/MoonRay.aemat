@@ -1,0 +1,27 @@
+<root>
+    <shader>Shaders\LightShaft.glsl</shader>
+    <settings>
+        <blendable>true</blendable>
+        <additive>true</additive>
+        <backface_culling>false</backface_culling>
+        <frontface_culling>false</frontface_culling>
+        <depth_test>true</depth_test>
+        <depth_writing>false</depth_writing>
+        <color_writing>true</color_writing>
+        <gpu_instances>1</gpu_instances>
+    </settings>
+    <uniforms>
+        <uniform>
+            <name>u_Color</name>
+            <value>
+                <x>0.45</x>
+                <y>0.6</y>
+                <z>1</z>
+            </value>
+        </uniform>
+        <uniform>
+            <name>u_Opacity</name>
+            <value>0.2</value>
+        </uniform>
+    </uniforms>
+</root>
