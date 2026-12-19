@@ -28,6 +28,7 @@ namespace AmberRendering::Context
 		void SetStencilMask(uint32_t p_mask);
 		void SetStencilOperations(AmberRendering::Settings::EOperation p_stencilFail = AmberRendering::Settings::EOperation::KEEP, AmberRendering::Settings::EOperation p_depthFail = AmberRendering::Settings::EOperation::KEEP, AmberRendering::Settings::EOperation p_bothPass = AmberRendering::Settings::EOperation::KEEP);
 		void SetCullFace(AmberRendering::Settings::ECullFace p_cullFace);
+		void SetAdditiveBlending(bool p_enable);
 		void SetDepthWriting(bool p_enable);
 		void SetColorWriting(bool p_enableRed, bool p_enableGreen, bool p_enableBlue, bool p_enableAlpha);
 		void SetColorWriting(bool p_enable);

@@ -410,6 +410,7 @@ void AmberEditor::Panels::MaterialEditor::GenerateMaterialSettingsContent()
 	m_materialSettingsColumns->RemoveAllWidgets();
 
 	AmberCore::Helpers::GUIDrawer::DrawBoolean(*m_materialSettingsColumns, "Blendable", std::bind(&AmberCore::Resources::Material::IsBlendable, m_target), std::bind(&AmberCore::Resources::Material::SetBlendable, m_target, std::placeholders::_1));
+	AmberCore::Helpers::GUIDrawer::DrawBoolean(*m_materialSettingsColumns, "Additive", std::bind(&AmberCore::Resources::Material::IsAdditive, m_target), std::bind(&AmberCore::Resources::Material::SetAdditive, m_target, std::placeholders::_1));
 	AmberCore::Helpers::GUIDrawer::DrawBoolean(*m_materialSettingsColumns, "Back-face Culling", std::bind(&AmberCore::Resources::Material::HasBackFaceCulling, m_target), std::bind(&AmberCore::Resources::Material::SetBackFaceCulling, m_target, std::placeholders::_1));
 	AmberCore::Helpers::GUIDrawer::DrawBoolean(*m_materialSettingsColumns, "Front-face Culling", std::bind(&AmberCore::Resources::Material::HasFrontFaceCulling, m_target), std::bind(&AmberCore::Resources::Material::SetFrontFaceCulling, m_target, std::placeholders::_1));
 	AmberCore::Helpers::GUIDrawer::DrawBoolean(*m_materialSettingsColumns, "Depth Test", std::bind(&AmberCore::Resources::Material::HasDepthTest, m_target), std::bind(&AmberCore::Resources::Material::SetDepthTest, m_target, std::placeholders::_1));

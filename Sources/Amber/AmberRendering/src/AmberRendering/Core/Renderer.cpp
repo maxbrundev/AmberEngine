@@ -89,6 +89,11 @@ uint8_t AmberRendering::Core::Renderer::FetchGLState() const
 	case Settings::ECullFace::FRONT_AND_BACK: result |= 0b0110'0000; break;
 	}
 
+	if (m_driver.GetInt(GL_BLEND_DST_RGB) == GL_ONE)
+	{
+		result |= 0b1000'0000;
+	}
+
 	return result;
 }
 
@@ -128,6 +133,11 @@ void AmberRendering::Core::Renderer::ApplyStateMask(uint8_t p_mask)
 			const int backBit  = p_mask & 0x20;
 			const int frontBit = p_mask & 0x40;
 			m_driver.SetCullFace(backBit && frontBit ? ECullFace::FRONT_AND_BACK : (backBit ? ECullFace::BACK : ECullFace::FRONT));
+		}
+
+		if ((p_mask & 0x80) != (m_state & 0x80))
+		{
+			m_driver.SetAdditiveBlending(p_mask & 0x80);
 		}
 
 		m_state = p_mask;

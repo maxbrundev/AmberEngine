@@ -43,6 +43,7 @@ namespace AmberCore::Resources
 
 		void SetShader(AmberRendering::Resources::Shader* p_shader);
 		void SetBlendable(bool p_blendable);
+		void SetAdditive(bool p_additive);
 		void SetBackFaceCulling(bool p_backFaceCulling);
 		void SetFrontFaceCulling(bool p_frontFaceCulling);
 		void SetDepthTest(bool p_depthTest);
@@ -55,6 +56,7 @@ namespace AmberCore::Resources
 		const std::string& GetName();
 		std::map<std::string, std::any>& GetUniformsData();
 		bool IsBlendable() const;
+		bool IsAdditive() const;
 		bool HasBackFaceCulling() const;
 		bool HasFrontFaceCulling() const;
 		bool HasDepthTest() const;
@@ -76,6 +78,7 @@ namespace AmberCore::Resources
 		std::map<std::string, std::any> m_uniformsData;
 
 		bool m_blendable        = false;
+		bool m_additive         = false;
 		bool m_backFaceCulling  = true;
 		bool m_frontFaceCulling = false;
 		bool m_depthTest        = true;

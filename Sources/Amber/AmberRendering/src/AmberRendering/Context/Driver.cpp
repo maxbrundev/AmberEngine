@@ -91,6 +91,11 @@ void AmberRendering::Context::Driver::SetCullFace(AmberRendering::Settings::ECul
 	glCullFace(static_cast<GLenum>(p_cullFace));
 }
 
+void AmberRendering::Context::Driver::SetAdditiveBlending(bool p_enable)
+{
+	glBlendFunc(GL_SRC_ALPHA, p_enable ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
+}
+
 void AmberRendering::Context::Driver::SetDepthWriting(bool p_enable)
 {
 	glDepthMask(p_enable);

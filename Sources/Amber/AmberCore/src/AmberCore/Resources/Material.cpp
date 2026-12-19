@@ -157,6 +157,11 @@ void AmberCore::Resources::Material::SetBlendable(bool p_blendable)
 	m_blendable = p_blendable;
 }
 
+void AmberCore::Resources::Material::SetAdditive(bool p_additive)
+{
+	m_additive = p_additive;
+}
+
 void AmberCore::Resources::Material::SetBackFaceCulling(bool p_backFaceCulling)
 {
 	m_backFaceCulling = p_backFaceCulling;
@@ -227,6 +232,11 @@ bool AmberCore::Resources::Material::IsBlendable() const
 	return m_blendable;
 }
 
+bool AmberCore::Resources::Material::IsAdditive() const
+{
+	return m_additive;
+}
+
 bool AmberCore::Resources::Material::HasBackFaceCulling() const
 {
 	return m_backFaceCulling;
@@ -289,6 +299,10 @@ uint8_t AmberCore::Resources::Material::GenerateStateMask() const
 	{
 		result |= 0b0100'0000;
 	}
+	if (m_additive)
+	{
+		result |= 0b1000'0000;
+	}
 
 	return result;
 }
@@ -301,6 +315,7 @@ void AmberCore::Resources::Material::OnSerialize(tinyxml2::XMLDocument& p_doc, t
 	p_node->InsertEndChild(settingsNode);
 
 	AmberCore::Helpers::Serializer::SerializeBoolean(p_doc, settingsNode, "blendable", m_blendable);
+	AmberCore::Helpers::Serializer::SerializeBoolean(p_doc, settingsNode, "additive", m_additive);
 	AmberCore::Helpers::Serializer::SerializeBoolean(p_doc, settingsNode, "backface_culling", m_backFaceCulling);
 	AmberCore::Helpers::Serializer::SerializeBoolean(p_doc, settingsNode, "frontface_culling", m_frontFaceCulling);
 	AmberCore::Helpers::Serializer::SerializeBoolean(p_doc, settingsNode, "depth_test", m_depthTest);
@@ -384,6 +399,7 @@ void AmberCore::Resources::Material::OnDeserialize(tinyxml2::XMLDocument& p_doc,
 	if (settingsNode)
 	{
 		AmberCore::Helpers::Serializer::DeserializeBoolean(p_doc, settingsNode, "blendable", m_blendable);
+		AmberCore::Helpers::Serializer::DeserializeBoolean(p_doc, settingsNode, "additive", m_additive);
 		AmberCore::Helpers::Serializer::DeserializeBoolean(p_doc, settingsNode, "backface_culling", m_backFaceCulling);
 		AmberCore::Helpers::Serializer::DeserializeBoolean(p_doc, settingsNode, "frontface_culling", m_frontFaceCulling);
 		AmberCore::Helpers::Serializer::DeserializeBoolean(p_doc, settingsNode, "depth_test", m_depthTest);
