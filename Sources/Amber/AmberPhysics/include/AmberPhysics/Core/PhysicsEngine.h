@@ -15,6 +15,7 @@ namespace AmberPhysics::Core
 		~PhysicsEngine() = default;
 
 		void Update(float p_deltaTime);
+		void InterpolateTransforms(float p_alpha);
 
 		std::optional<Entities::RaycastHit> Raycast(glm::vec3 p_origin, glm::vec3 p_direction, float p_distance);
 

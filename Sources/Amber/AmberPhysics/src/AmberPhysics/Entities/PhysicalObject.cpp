@@ -265,13 +265,30 @@ bool AmberPhysics::Entities::PhysicalObject::IsEnabled() const
 
 void AmberPhysics::Entities::PhysicalObject::UpdateBtTransform()
 {
-	if (m_transform->GetWorldPosition() != m_previousPosition || m_transform->GetWorldRotation() != m_previousRotation)
+	const glm::vec3 position = m_transform->GetWorldPosition();
+	const glm::quat rotation = m_transform->GetWorldRotation();
+
+	const bool positionChanged = position != m_previousPosition;
+	const bool rotationChanged = rotation != m_previousRotation;
+
+	if (positionChanged || rotationChanged)
 	{
-		m_previousPosition = m_transform->GetWorldPosition();
-		m_previousRotation = m_transform->GetWorldRotation();
+		// Only what was changed is taken from the transform, the rest of it is an interpolated pose.
+		if (positionChanged)
+		{
+			m_bodyPosition = position;
+		}
+
+		if (rotationChanged)
+		{
+			m_bodyRotation = rotation;
+		}
+
+		m_previousPosition = position;
+		m_previousRotation = rotation;
 
 		// A kinematic body reads its transform from the motion state.
-		const btTransform transform = Tools::Conversion::ToBtTransform(*m_transform);
+		const btTransform transform(Tools::Conversion::ToBtQuaternion(m_bodyRotation), Tools::Conversion::ToBtVector3(m_bodyPosition));
 		m_body->setWorldTransform(transform);
 		m_motion->setWorldTransform(transform);
 
@@ -287,16 +304,16 @@ void AmberPhysics::Entities::PhysicalObject::UpdateBtTransform()
 	}
 }
 
-void AmberPhysics::Entities::PhysicalObject::UpdateFTransform()
+void AmberPhysics::Entities::PhysicalObject::StoreBodyTransform()
 {
 	if (!m_kinematic)
 	{
-		const btTransform& result = m_body->getWorldTransform();
-		m_transform->SetWorldPosition(Tools::Conversion::ToVector3(result.getOrigin()));
-		m_transform->SetWorldRotation(Tools::Conversion::ToQuaternion(result.getRotation()));
+		m_previousBodyPosition = m_bodyPosition;
+		m_previousBodyRotation = m_bodyRotation;
 
-		m_previousPosition = m_transform->GetWorldPosition();
-		m_previousRotation = m_transform->GetWorldRotation();
+		const btTransform& result = m_body->getWorldTransform();
+		m_bodyPosition = Tools::Conversion::ToVector3(result.getOrigin());
+		m_bodyRotation = Tools::Conversion::ToQuaternion(result.getRotation());
 	}
 	else
 	{
@@ -304,6 +321,35 @@ void AmberPhysics::Entities::PhysicalObject::UpdateFTransform()
 		m_body->setLinearVelocity(btVector3(0.0f, 0.0f, 0.0f));
 		m_body->setAngularVelocity(btVector3(0.0f, 0.0f, 0.0f));
 		SetActivationState(EActivationState::SLEEPING);
+	}
+}
+
+void AmberPhysics::Entities::PhysicalObject::UpdateTransform(float p_alpha)
+{
+	const bool hasBodyMoved = m_bodyPosition != m_previousBodyPosition || m_bodyRotation != m_previousBodyRotation;
+
+	// One more update is done after the last movement, so that the transform ends exactly on the pose of the body.
+	if (m_kinematic || (!hasBodyMoved && m_isTransformUpToDate))
+	{
+		return;
+	}
+
+	m_isTransformUpToDate = !hasBodyMoved;
+
+	// A pose set on the transform since the last step (from a collision callback for example) is kept, the body takes it at the next step.
+	const bool positionChanged = m_transform->GetWorldPosition() != m_previousPosition;
+	const bool rotationChanged = m_transform->GetWorldRotation() != m_previousRotation;
+
+	if (!positionChanged)
+	{
+		m_transform->SetWorldPosition(glm::mix(m_previousBodyPosition, m_bodyPosition, p_alpha));
+		m_previousPosition = m_transform->GetWorldPosition();
+	}
+
+	if (!rotationChanged)
+	{
+		m_transform->SetWorldRotation(glm::slerp(m_previousBodyRotation, m_bodyRotation, p_alpha));
+		m_previousRotation = m_transform->GetWorldRotation();
 	}
 }
 
@@ -338,6 +384,14 @@ void AmberPhysics::Entities::PhysicalObject::Unconsider()
 void AmberPhysics::Entities::PhysicalObject::CreateBody(const Settings::BodySettings& p_bodySettings)
 {
 	m_motion = std::make_unique<btDefaultMotionState>(Tools::Conversion::ToBtTransform(*m_transform));
+
+	// The body starts on the pose of the transform, there is nothing to interpolate before its first step.
+	m_previousPosition = m_transform->GetWorldPosition();
+	m_previousRotation = m_transform->GetWorldRotation();
+	m_bodyPosition = m_previousPosition;
+	m_bodyRotation = m_previousRotation;
+	m_previousBodyPosition = m_previousPosition;
+	m_previousBodyRotation = m_previousRotation;
 
 	m_body = std::make_unique<btRigidBody>(btRigidBody::btRigidBodyConstructionInfo{ 0.0f, m_motion.get(), m_shape.get(), btVector3(0.0f, 0.0f, 0.0f) });
 

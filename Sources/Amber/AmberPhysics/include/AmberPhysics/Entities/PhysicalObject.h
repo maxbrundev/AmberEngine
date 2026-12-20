@@ -101,7 +101,8 @@ namespace AmberPhysics::Entities
 		// Needed by the physics engine.
 		btRigidBody& GetBody();
 		void UpdateBtTransform();
-		void UpdateFTransform();
+		void StoreBodyTransform();
+		void UpdateTransform(float p_alpha);
 
 	public:
 		AmberTools::Eventing::Event<PhysicalObject&> CollisionStartEvent;
@@ -127,6 +128,11 @@ namespace AmberPhysics::Entities
 		glm::vec3 m_previousPosition = { 0.0f, 0.0f, 0.0f };
 		glm::quat m_previousRotation = { 1.0f, 0.0f, 0.0f, 0.0f };
 		glm::vec3 m_previousScale = { 0.0f, 0.0f, 0.0f };
+		glm::vec3 m_bodyPosition = { 0.0f, 0.0f, 0.0f };
+		glm::quat m_bodyRotation = { 1.0f, 0.0f, 0.0f, 0.0f };
+		glm::vec3 m_previousBodyPosition = { 0.0f, 0.0f, 0.0f };
+		glm::quat m_previousBodyRotation = { 1.0f, 0.0f, 0.0f, 0.0f };
+		bool m_isTransformUpToDate = true;
 		static AmberTools::Eventing::Event<PhysicalObject&> CREATED_EVENT;
 		static AmberTools::Eventing::Event<PhysicalObject&> DESTROYED_EVENT;
 		static AmberTools::Eventing::Event<btRigidBody&> CONSIDER_EVENT;

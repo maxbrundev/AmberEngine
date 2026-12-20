@@ -288,6 +288,9 @@ void AmberEditor::Core::Editor::UpdatePlayMode(float p_deltaTime)
 		m_fixedUpdateAccumulator -= m_fixedDeltaTime;
 	}
 
+	// The physics runs at a fixed step, the transforms are interpolated between its last two steps to move on every frame.
+	m_context.PhysicsEngine->InterpolateTransforms(m_fixedUpdateAccumulator / m_fixedDeltaTime);
+
 	{
 		PROFILER_SPY("Update");
 		currentScene->Update(p_deltaTime);

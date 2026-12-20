@@ -31,7 +31,7 @@ void AmberPhysics::Core::PhysicsEngine::PreUpdate()
 
 void AmberPhysics::Core::PhysicsEngine::PostUpdate()
 {
-	std::for_each(m_physicalObjects.begin(), m_physicalObjects.end(), std::mem_fn(&Entities::PhysicalObject::UpdateFTransform));
+	std::for_each(m_physicalObjects.begin(), m_physicalObjects.end(), std::mem_fn(&Entities::PhysicalObject::StoreBodyTransform));
 
 	CheckCollisionStopEvents();
 	SendCollisionStayEvents();
@@ -45,6 +45,14 @@ void AmberPhysics::Core::PhysicsEngine::Update(float p_deltaTime)
 	m_world->stepSimulation(p_deltaTime, 0);
 
 	PostUpdate();
+}
+
+void AmberPhysics::Core::PhysicsEngine::InterpolateTransforms(float p_alpha)
+{
+	for (std::reference_wrapper<Entities::PhysicalObject> physicalObject : m_physicalObjects)
+	{
+		physicalObject.get().UpdateTransform(p_alpha);
+	}
 }
 
 std::optional<AmberPhysics::Entities::RaycastHit> AmberPhysics::Core::PhysicsEngine::Raycast(glm::vec3 p_origin, glm::vec3 p_direction, float p_distance)
