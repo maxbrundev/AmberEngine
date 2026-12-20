@@ -97,9 +97,9 @@ std::optional<AmberPhysics::Entities::RaycastHit> AmberPhysics::Core::PhysicsEng
 void AmberPhysics::Core::PhysicsEngine::SetGravity(const glm::vec3& p_gravity)
 {
 	// Bullet only gives the new gravity to the bodies that are awake.
-	for (Entities::PhysicalObject& object : m_physicalObjects)
+	for (std::reference_wrapper<Entities::PhysicalObject> physicalObject : m_physicalObjects)
 	{
-		object.GetBody().activate();
+		physicalObject.get().GetBody().activate();
 	}
 
 	m_world->setGravity(Tools::Conversion::ToBtVector3(p_gravity));
