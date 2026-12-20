@@ -27,22 +27,19 @@ end
 function FreeCamera:OnUpdate(deltaTime)
     local mouse = Inputs.GetMousePos()
 
-    -- The cursor is hidden and kept in the window while the right button is held.
-    if Inputs.GetMouseButtonDown(MouseButton.BUTTON_RIGHT) then
-        Inputs.LockMouse()
-    end
-
     if Inputs.GetMouseButtonUp(MouseButton.BUTTON_RIGHT) then
         Inputs.UnlockMouse()
     end
 
     if Inputs.GetMouseButton(MouseButton.BUTTON_RIGHT) then
-        -- The first frame only records the mouse position, the cursor may jump when it gets hidden.
-        if self.looking then
-            self.yaw = self.yaw - (mouse.x - self.lastMouseX) * self.mouseSensitivity
-            self.pitch = math.max(-89, math.min(89, self.pitch + (mouse.y - self.lastMouseY) * self.mouseSensitivity))
-            self.transform:SetRotation(Quaternion.new(Vector3.new(self.pitch, self.yaw, 0)))
+        -- The cursor is hidden and kept in the window while the right button is held.
+        if not self.looking then
+            Inputs.LockMouse()
         end
+
+        self.yaw = self.yaw - (mouse.x - self.lastMouseX) * self.mouseSensitivity
+        self.pitch = math.max(-89, math.min(89, self.pitch + (mouse.y - self.lastMouseY) * self.mouseSensitivity))
+        self.transform:SetRotation(Quaternion.new(Vector3.new(self.pitch, self.yaw, 0)))
 
         self.looking = true
     else
