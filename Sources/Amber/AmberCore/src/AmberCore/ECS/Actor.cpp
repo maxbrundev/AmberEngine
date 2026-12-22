@@ -17,6 +17,7 @@
 #include "AmberCore/ECS/Components/CPointLight.h"
 #include "AmberCore/ECS/Components/CSpotLight.h"
 #include "AmberCore/Helpers/Serializer.h"
+#include "AmberDebug/Assertion.h"
 
 AmberTools::Eventing::Event<AmberCore::ECS::Actor&> AmberCore::ECS::Actor::CREATED_EVENT;
 AmberTools::Eventing::Event<AmberCore::ECS::Actor&> AmberCore::ECS::Actor::DESTROY_EVENT;
@@ -68,6 +69,8 @@ AmberCore::ECS::Actor::~Actor()
 
 bool AmberCore::ECS::Actor::RemoveComponent(Components::AComponent& p_component)
 {
+	AE_ASSERT(&p_component != &Transform, "You can't remove a CTransform from an actor");
+
 	for (auto it = m_components.begin(); it != m_components.end(); ++it)
 	{
 		if (it->get() == &p_component)

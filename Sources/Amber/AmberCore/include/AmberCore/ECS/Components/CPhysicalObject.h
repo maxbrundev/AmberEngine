@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AmberCore/ECS/Components/AComponent.h"
+#include "AmberDebug/Assertion.h"
 #include "AmberPhysics/Entities/PhysicalObject.h"
 
 namespace AmberCore::ECS { class Actor; }
@@ -74,7 +75,13 @@ namespace AmberCore::ECS::Components
 		virtual void OnInspector(AmberUI::WidgetContainer& p_root, const std::vector<ECS::Components::AComponent*>& p_components) override;
 
 	protected:
-		template <typename T> T& GetPhysicalObjectAs() const { return *static_cast<T*>(m_physicalObject.get()); }
+		template <typename T> T& GetPhysicalObjectAs() const
+		{
+			AE_ASSERT(dynamic_cast<T*>(m_physicalObject.get()) != nullptr, "The physical object is not of the requested type");
+
+			return *static_cast<T*>(m_physicalObject.get());
+		}
+
 		void Init();
 		void BindListener();
 

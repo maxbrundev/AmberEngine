@@ -8,6 +8,7 @@
 #include "AmberCore/ECS/Components/CMaterialRenderer.h"
 #include "AmberCore/ECS/Components/CModelRenderer.h"
 #include "AmberCore/SceneSystem/Scene.h"
+#include "AmberDebug/Assertion.h"
 #include "AmberRendering/Resources/ETextureFilteringMode.h"
 #include "AmberRendering/Resources/Loaders/TextureLoader.h"
 #include "AmberRendering/Resources/Model.h"
@@ -165,6 +166,8 @@ AmberCore::Rendering::ECSRenderer::FindAndSortFrustumCulledDrawables(const Scene
 
 void AmberCore::Rendering::ECSRenderer::DrawDrawable(const Drawable& p_toDraw)
 {
+	AE_ASSERT(m_userMatrixSender != nullptr, "The user matrix sender must be registered before drawing");
+
 	m_userMatrixSender(std::get<3>(p_toDraw));
 	DrawMesh(*std::get<1>(p_toDraw), *std::get<2>(p_toDraw), &std::get<0>(p_toDraw));
 }
@@ -173,6 +176,8 @@ void AmberCore::Rendering::ECSRenderer::DrawModelWithSingleMaterial(AmberRenderi
 {
 	if (p_modelMatrix)
 	{
+		AE_ASSERT(m_modelMatrixSender != nullptr, "The model matrix sender must be registered before drawing");
+
 		m_modelMatrixSender(*p_modelMatrix);
 	}
 
@@ -201,6 +206,8 @@ void AmberCore::Rendering::ECSRenderer::DrawMesh(AmberRendering::Resources::Mesh
 	{
 		if (p_modelMatrix)
 		{
+			AE_ASSERT(m_modelMatrixSender != nullptr, "The model matrix sender must be registered before drawing");
+
 			m_modelMatrixSender(*p_modelMatrix);
 		}
 

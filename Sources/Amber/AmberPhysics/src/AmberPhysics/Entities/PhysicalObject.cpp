@@ -2,6 +2,7 @@
 
 #include "AmberPhysics/Entities/PhysicalObject.h"
 
+#include "AmberDebug/Assertion.h"
 #include "AmberPhysics/Tools/Conversion.h"
 
 AmberTools::Eventing::Event<AmberPhysics::Entities::PhysicalObject&> AmberPhysics::Entities::PhysicalObject::CREATED_EVENT;
@@ -383,6 +384,8 @@ void AmberPhysics::Entities::PhysicalObject::Unconsider()
 
 void AmberPhysics::Entities::PhysicalObject::CreateBody(const Settings::BodySettings& p_bodySettings)
 {
+	AE_ASSERT(m_shape != nullptr, "The collision shape must be created before the body");
+
 	m_motion = std::make_unique<btDefaultMotionState>(Tools::Conversion::ToBtTransform(*m_transform));
 
 	// The body starts on the pose of the transform, there is nothing to interpolate before its first step.
