@@ -2,6 +2,7 @@
 
 #include "AmberRendering/Resources/Parsers/AssimpParser.h"
 
+#include "AmberDebug/Logger.h"
 #include "AmberRendering/Resources/Loaders/TextureLoader.h"
 #include "AmberRendering/Resources/Mesh.h"
 
@@ -103,7 +104,10 @@ void AmberRendering::Resources::Parsers::AssimpParser::ProcessNode(const aiMatri
 
 		ProcessMesh(&nodeTransformation, mesh, p_scene, vertices, indices);
 
-		p_meshes.push_back(new Mesh(vertices, indices, mesh->mMaterialIndex));
+		if (!indices.empty())
+		{
+			p_meshes.push_back(new Mesh(vertices, indices, mesh->mMaterialIndex));
+		}
 	}
 
 	for (uint32_t i = 0; i < p_node->mNumChildren; i++)
@@ -150,11 +154,24 @@ void AmberRendering::Resources::Parsers::AssimpParser::ProcessMesh(const aiMatri
 		);
 	}
 
+	uint32_t skippedFaceCount = 0;
+
 	for (uint32_t faceID = 0; faceID < p_mesh->mNumFaces; faceID++)
 	{
 		const aiFace& face = p_mesh->mFaces[faceID];
 
+		if (face.mNumIndices != 3)
+		{
+			skippedFaceCount++;
+			continue;
+		}
+
 		p_outIndices.insert(p_outIndices.end(), { face.mIndices[0], face.mIndices[1], face.mIndices[2] });
+	}
+
+	if (skippedFaceCount > 0)
+	{
+		AE_LOG_WARNING("Mesh '" + std::string(p_mesh->mName.C_Str()) + "': " + std::to_string(skippedFaceCount) + " faces are not triangles and were ignored, check that TRIANGULATE is enabled");
 	}
 
 	//OrientBitangents(p_outVertices, p_outIndices);
