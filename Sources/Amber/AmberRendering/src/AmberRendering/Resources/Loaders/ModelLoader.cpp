@@ -31,10 +31,12 @@ void AmberRendering::Resources::Loaders::ModelLoader::Reload(Model& p_model, con
 
 	if (newModel)
 	{
-		p_model.m_meshes = newModel->m_meshes;
+		// The new model takes the previous meshes and deletes them.
+		std::swap(p_model.m_meshes, newModel->m_meshes);
 		p_model.m_materialNames = newModel->m_materialNames;
+		p_model.LoadedTextureData = newModel->LoadedTextureData;
+		p_model.m_boundingBox = newModel->m_boundingBox;
 		p_model.m_boundingSphere = newModel->m_boundingSphere;
-		newModel->m_meshes.clear();
 		delete newModel;
 	}
 }
