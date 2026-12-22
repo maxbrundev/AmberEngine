@@ -43,6 +43,11 @@ void AmberCore::ECS::Components::CMaterialRenderer::GenerateModelMaterials(const
 
 		for (const std::string& materialName : modelRenderer->GetModel()->GetMaterialNames())
 		{
+			if (materialIndex >= MAX_MATERIAL_COUNT)
+			{
+				break;
+			}
+
 			// Material indices come from the model meshes, a skipped material keeps its slot.
 			if (materialName.empty())
 			{
@@ -165,6 +170,15 @@ void AmberCore::ECS::Components::CMaterialRenderer::UpdateMaterialList()
 
 		for (const std::string& materialName : modelRenderer->GetModel()->GetMaterialNames())
 		{
+			if (materialIndex >= MAX_MATERIAL_COUNT)
+			{
+				const std::string& modelPath = modelRenderer->GetModel()->Path;
+
+				AE_LOG_WARNING("Model '" + modelPath + "' contains more than " + std::to_string(MAX_MATERIAL_COUNT) + " materials, the extra ones are ignored");
+
+				break;
+			}
+
 			m_materialNames[materialIndex++] = materialName;
 		}
 
