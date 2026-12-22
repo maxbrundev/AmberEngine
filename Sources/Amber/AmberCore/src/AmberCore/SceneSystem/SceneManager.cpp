@@ -6,6 +6,7 @@
 #include "AmberCore/ECS/Components/CAmbientSphereLight.h"
 #include "AmberCore/ECS/Components/CDirectionalLight.h"
 #include "AmberCore/SceneSystem/Scene.h"
+#include "AmberDebug/Logger.h"
 #include "AmberWindowing/Dialogs/MessageBox.h"
 
 AmberCore::SceneSystem::SceneManager::SceneManager(const std::string& p_sceneRootFolder) :
@@ -33,9 +34,16 @@ void AmberCore::SceneSystem::SceneManager::LoadAndPlayDelayed(const std::string&
 	m_delayedLoadCall = [this, p_path, p_isAbsolute]
 	{
 		std::string previousSourcePath = GetCurrentSceneSourcePath();
-		LoadScene(p_path, p_isAbsolute);
-		StoreCurrentSceneSourcePath(previousSourcePath);
-		GetCurrentScene()->Play();
+
+		if (LoadScene(p_path, p_isAbsolute))
+		{
+			StoreCurrentSceneSourcePath(previousSourcePath);
+			GetCurrentScene()->Play();
+		}
+		else
+		{
+			AE_LOG_ERROR("Scene '" + p_path + "' could not be loaded, the current scene keeps playing");
+		}
 	};
 }
 
