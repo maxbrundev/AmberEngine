@@ -146,6 +146,16 @@ uint32_t AmberRendering::Resources::Loaders::ShaderLoader::CreateShader(const st
 	const uint32_t vs = CompileShader(GL_VERTEX_SHADER, p_vertexSources, program);
 	const uint32_t fs = CompileShader(GL_FRAGMENT_SHADER, p_fragmentSources, program);
 
+	if (vs == 0 || fs == 0)
+	{
+		glDeleteShader(vs);
+		glDeleteShader(fs);
+
+		glDeleteProgram(program);
+
+		return 0;
+	}
+
 	glAttachShader(program, vs);
 	glAttachShader(program, fs);
 
