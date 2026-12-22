@@ -29,7 +29,7 @@ SceneManager(ProjectAssetsPath)
 	windowSettings.Width = static_cast<uint16_t>(ProjectSettings.GetOrDefault<int>("x_resolution", 1280));
 	windowSettings.Height = static_cast<uint16_t>(ProjectSettings.GetOrDefault<int>("y_resolution", 720));
 	windowSettings.FullScreen = ProjectSettings.GetOrDefault<bool>("fullscreen", false);
-	windowSettings.Resizable = false;
+	windowSettings.Resizable = true;
 	windowSettings.Vsync = ProjectSettings.GetOrDefault<bool>("vsync", true);
 	windowSettings.Samples = static_cast<uint8_t>(ProjectSettings.GetOrDefault<int>("samples", 4));
 
