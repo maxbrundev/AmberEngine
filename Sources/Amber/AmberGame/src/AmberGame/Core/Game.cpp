@@ -3,7 +3,6 @@
 #include "AmberGame/Core/Game.h"
 
 #include "AmberCore/SceneSystem/Scene.h"
-#include "AmberRendering/Resources/Loaders/ShaderLoader.h"
 #include "AmberTools/Analytics/Profiling/ProfilerSpy.h"
 
 AmberGame::Core::Game::Game(Context& p_context) :
@@ -107,13 +106,6 @@ void AmberGame::Core::Game::Update(float p_deltaTime)
 	{
 		m_showDebugInformation = !m_showDebugInformation;
 	}
-
-	#ifdef _DEBUG
-	if (m_context.InputManager->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_R))
-	{
-		AmberRendering::Resources::Loaders::ShaderLoader::Recompile(*m_context.ShaderManager[":Shaders\\Standard.glsl"], "Data\\Engine\\Shaders\\Standard.glsl");
-	}
-	#endif
 
 	if (m_showDebugInformation)
 	{
