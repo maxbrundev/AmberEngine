@@ -41,15 +41,6 @@ void AmberGame::Core::GameRenderer::RenderScene()
 	{
 		if (AmberCore::ECS::Components::CCamera* mainCameraComponent = m_context.Renderer->FindMainCamera(*currentScene))
 		{
-			if (mainCameraComponent->HasFrustumLightCulling())
-			{
-				UpdateLightsInFrustum(*currentScene, mainCameraComponent->GetCamera().GetFrustum());
-			}
-			else
-			{
-				UpdateLights(*currentScene);
-			}
-
 			auto [winWidth, winHeight] = m_context.Window->GetSize();
 
 			if (winWidth == 0 || winHeight == 0)
@@ -64,6 +55,15 @@ void AmberGame::Core::GameRenderer::RenderScene()
 			AmberRendering::Entities::Camera& camera = mainCameraComponent->GetCamera();
 
 			camera.ComputeMatrices(winWidth, winHeight, cameraPosition, cameraRotation);
+
+			if (mainCameraComponent->HasFrustumLightCulling())
+			{
+				UpdateLightsInFrustum(*currentScene, camera.GetFrustum());
+			}
+			else
+			{
+				UpdateLights(*currentScene);
+			}
 
 			UpdateEngineUBO(*mainCameraComponent);
 
