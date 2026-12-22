@@ -18,6 +18,7 @@
 #include "AmberCore/ECS/Components/CSpotLight.h"
 #include "AmberCore/Helpers/Serializer.h"
 #include "AmberDebug/Assertion.h"
+#include "AmberDebug/Logger.h"
 
 AmberTools::Eventing::Event<AmberCore::ECS::Actor&> AmberCore::ECS::Actor::CREATED_EVENT;
 AmberTools::Eventing::Event<AmberCore::ECS::Actor&> AmberCore::ECS::Actor::DESTROY_EVENT;
@@ -183,6 +184,13 @@ void AmberCore::ECS::Actor::SetID(int64_t p_id)
 
 void AmberCore::ECS::Actor::SetParent(Actor& p_parent)
 {
+	if (&p_parent == this || p_parent.IsDescendantOf(this))
+	{
+		AE_LOG_ERROR("SetParent: '" + p_parent.m_name + "' can't be the parent of '" + m_name + "', it is the actor itself or one of its descendants");
+
+		return;
+	}
+
 	RemoveParent();
 
 	m_parent = &p_parent;
