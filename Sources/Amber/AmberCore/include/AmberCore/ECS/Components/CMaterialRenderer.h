@@ -48,6 +48,6 @@ namespace AmberCore::ECS::Components
 	private:
 		MaterialList m_materials;
 		MaterialNameList m_materialNames;
-		glm::mat4 m_userMatrix;
+		glm::mat4 m_userMatrix = glm::mat4(1.0f);
 	};
 }
