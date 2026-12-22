@@ -216,7 +216,7 @@ vec3 CalcAmbientSphereLight(mat4 p_Light)
 
 void main()
 {
-	vec2 texCoords = u_TextureOffset + vec2(mod(fs_in.TexCoords.x * u_TextureTiling.x, 1), mod(fs_in.TexCoords.y * u_TextureTiling.y, 1));
+	vec2 texCoords = u_TextureOffset + fs_in.TexCoords * u_TextureTiling;
 
 	vec4 albedoRGBA = texture(u_AlbedoMap, texCoords) * u_Albedo;
 	vec3 albedo = pow(albedoRGBA.rgb, vec3(2.2));

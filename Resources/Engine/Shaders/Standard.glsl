@@ -220,7 +220,7 @@ vec3 CalcSpotLight(mat4 p_Light)
 
 void main()
 {
-	g_TexCoords = u_TextureOffset + vec2(mod(fs_in.TexCoords.x * u_TextureTiling.x, 1), mod(fs_in.TexCoords.y * u_TextureTiling.y, 1));
+	g_TexCoords = u_TextureOffset + fs_in.TexCoords * u_TextureTiling;
 
 	if (u_HeightScale > 0)
 	{

@@ -400,7 +400,7 @@ uniform vec2        u_TextureOffset = vec2(0.0, 0.0);
 
 void main()
 {
-    FRAGMENT_COLOR = texture(u_DiffuseMap, u_TextureOffset + vec2(mod(fs_in.TexCoords.x * u_TextureTiling.x, 1), mod(fs_in.TexCoords.y * u_TextureTiling.y, 1))) * u_Diffuse;
+    FRAGMENT_COLOR = texture(u_DiffuseMap, u_TextureOffset + fs_in.TexCoords * u_TextureTiling) * u_Diffuse;
 })";
 
 	return source;
