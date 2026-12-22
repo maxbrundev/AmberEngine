@@ -57,6 +57,8 @@ void AmberGame::Core::GameRenderer::RenderScene()
 				return;
 			}
 
+			m_context.Renderer->SetViewport(0, 0, winWidth, winHeight);
+
 			const glm::vec3& cameraPosition = mainCameraComponent->Owner.Transform.GetWorldPosition();
 			const glm::quat& cameraRotation = mainCameraComponent->Owner.Transform.GetWorldRotation();
 			AmberRendering::Entities::Camera& camera = mainCameraComponent->GetCamera();
