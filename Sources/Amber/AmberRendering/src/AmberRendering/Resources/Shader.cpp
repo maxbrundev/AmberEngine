@@ -22,6 +22,7 @@ AmberRendering::Resources::Shader::~Shader()
 void AmberRendering::Resources::Shader::QueryUniforms()
 {
 	Uniforms.clear();
+	m_uniformLocationCache.clear();
 
 	GLint activeUniformsCount = 0;
 
