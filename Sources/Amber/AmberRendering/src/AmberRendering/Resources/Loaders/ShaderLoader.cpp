@@ -15,7 +15,14 @@ AmberRendering::Resources::Shader* AmberRendering::Resources::Loaders::ShaderLoa
 
 	const std::pair<std::string, std::string> source = ParseShader(p_filePath);
 
-	const uint32_t programID = CreateShader(source.first, source.second);
+	uint32_t programID = CreateShader(source.first, source.second);
+
+	if (programID == 0)
+	{
+		AE_LOG_ERROR("[COMPILE] \"" + FILE_TRACE + "\": Failed! Default shader used");
+
+		programID = CreateDefaultShader();
+	}
 
 	Shader* shader = new Shader(std::move(p_filePath), programID);
 
@@ -26,7 +33,14 @@ AmberRendering::Resources::Shader* AmberRendering::Resources::Loaders::ShaderLoa
 {
 	FILE_TRACE = p_name;
 
-	const uint32_t programID = CreateShader(p_vertexShader, p_fragmentShader);
+	uint32_t programID = CreateShader(p_vertexShader, p_fragmentShader);
+
+	if (programID == 0)
+	{
+		AE_LOG_ERROR("[COMPILE] \"" + FILE_TRACE + "\": Failed! Default shader used");
+
+		programID = CreateDefaultShader();
+	}
 
 	std::string filePath;
 
@@ -172,7 +186,7 @@ uint32_t AmberRendering::Resources::Loaders::ShaderLoader::CreateShader(const st
 		std::string errorLog(maxLength, ' ');
 		glGetProgramInfoLog(program, maxLength, &maxLength, errorLog.data());
 
-		std::cout << "[LINK] \"" + FILE_TRACE + "\":\n" + errorLog << std::endl;
+		AE_LOG_ERROR("[LINK] \"" + FILE_TRACE + "\":\n" + errorLog);
 
 		glDetachShader(program, vs);
 		glDetachShader(program, fs);
@@ -194,6 +208,42 @@ uint32_t AmberRendering::Resources::Loaders::ShaderLoader::CreateShader(const st
 	glDeleteShader(fs);
 
 	return program;
+}
+
+uint32_t AmberRendering::Resources::Loaders::ShaderLoader::CreateDefaultShader()
+{
+	const std::string vertexShader = R"(
+#version 430 core
+
+layout (location = 0) in vec3 geo_Pos;
+
+layout (std140) uniform EngineUBO
+{
+    mat4    ubo_Model;
+    mat4    ubo_View;
+    mat4    ubo_Projection;
+    vec3    ubo_ViewPos;
+    float   ubo_Time;
+};
+
+void main()
+{
+    gl_Position = ubo_Projection * ubo_View * ubo_Model * vec4(geo_Pos, 1.0);
+}
+)";
+
+	const std::string fragmentShader = R"(
+#version 430 core
+
+out vec4 FRAGMENT_COLOR;
+
+void main()
+{
+    FRAGMENT_COLOR = vec4(1.0, 0.0, 1.0, 1.0);
+}
+)";
+
+	return CreateShader(vertexShader, fragmentShader);
 }
 
 uint32_t AmberRendering::Resources::Loaders::ShaderLoader::CompileShader(uint32_t p_type, const std::string& p_source, uint32_t p_program)
@@ -220,7 +270,7 @@ uint32_t AmberRendering::Resources::Loaders::ShaderLoader::CompileShader(uint32_
 		const std::string shaderTypeString = p_type == GL_VERTEX_SHADER ? "VERTEX SHADER" : "FRAGMENT SHADER";
 		const std::string errorHeader = "[" + shaderTypeString + "] \"";
 
-		std::cout << errorHeader + FILE_TRACE + "\":\n" + errorLog << std::endl;
+		AE_LOG_ERROR(errorHeader + FILE_TRACE + "\":\n" + errorLog);
 
 		glDetachShader(p_program, id);
 		glDeleteShader(id);
