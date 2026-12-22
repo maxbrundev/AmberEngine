@@ -25,21 +25,22 @@ void AmberCore::SceneSystem::Scene::Play()
 	// Wake up actors so they can react to OnEnable, OnDisable and OnDestroy.
 	std::for_each(m_actors.begin(), m_actors.end(), [](ECS::Actor* p_element) { p_element->SetSleeping(false); });
 
-	std::for_each(m_actors.begin(), m_actors.end(), [](ECS::Actor* p_element)
+	std::vector<ECS::Actor*> actors = m_actors;
+	std::for_each(actors.begin(), actors.end(), [](ECS::Actor* p_element)
 	{
 		if (p_element->IsActive())
 		{
 			p_element->OnAwake();
 		}
 	});
-	std::for_each(m_actors.begin(), m_actors.end(), [](ECS::Actor* p_element)
+	std::for_each(actors.begin(), actors.end(), [](ECS::Actor* p_element)
 	{
 		if (p_element->IsActive())
 		{
 			p_element->OnEnable();
 		}
 	});
-	std::for_each(m_actors.begin(), m_actors.end(), [](ECS::Actor* p_element)
+	std::for_each(actors.begin(), actors.end(), [](ECS::Actor* p_element)
 	{
 		if (p_element->IsActive())
 		{
