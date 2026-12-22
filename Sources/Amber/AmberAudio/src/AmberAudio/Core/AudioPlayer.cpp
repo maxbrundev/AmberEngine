@@ -13,7 +13,14 @@ std::unique_ptr<AmberAudio::Tracking::SoundTracker> AmberAudio::Core::AudioPlaye
 {
 	std::unique_ptr<Tracking::SoundTracker> result;
 
-	irrklang::ISound* sound = m_audioEngine.GetIrrklangEngine()->play2D((m_audioEngine.GetWorkingDirectory() + p_sound.Path).c_str(), p_looped, !p_autoPlay, p_track);
+	irrklang::ISoundEngine* irrklangEngine = m_audioEngine.GetIrrklangEngine();
+
+	if (irrklangEngine == nullptr)
+	{
+		return result;
+	}
+
+	irrklang::ISound* sound = irrklangEngine->play2D((m_audioEngine.GetWorkingDirectory() + p_sound.Path).c_str(), p_looped, !p_autoPlay, p_track);
 
 	if (p_track)
 	{
@@ -34,7 +41,14 @@ std::unique_ptr<AmberAudio::Tracking::SoundTracker> AmberAudio::Core::AudioPlaye
 {
 	std::unique_ptr<Tracking::SoundTracker> result;
 
-	irrklang::ISound* sound = m_audioEngine.GetIrrklangEngine()->play3D((m_audioEngine.GetWorkingDirectory() + p_sound.Path).c_str(), reinterpret_cast<const irrklang::vec3df&>(p_position), p_looped, !p_autoPlay, p_track);
+	irrklang::ISoundEngine* irrklangEngine = m_audioEngine.GetIrrklangEngine();
+
+	if (irrklangEngine == nullptr)
+	{
+		return result;
+	}
+
+	irrklang::ISound* sound = irrklangEngine->play3D((m_audioEngine.GetWorkingDirectory() + p_sound.Path).c_str(), reinterpret_cast<const irrklang::vec3df&>(p_position), p_looped, !p_autoPlay, p_track);
 
 	if (p_track)
 	{

@@ -4,10 +4,19 @@
 
 #include <irrklang/irrKlang.h>
 
+#include "AmberDebug/Logger.h"
+
 AmberAudio::Core::AudioEngine::AudioEngine(const std::string& p_workingDirectory) :
 m_workingDirectory(p_workingDirectory)
 {
 	m_irrklangEngine = irrklang::createIrrKlangDevice();
+
+	if (m_irrklangEngine == nullptr)
+	{
+		AE_LOG_ERROR("IrrKlang device creation has failed");
+
+		return;
+	}
 
 	using AudioSourceReceiver = void(AudioEngine::*)(Entities::AudioSource&);
 	using AudioListenerReceiver = void(AudioEngine::*)(Entities::AudioListener&);
@@ -20,11 +29,19 @@ m_workingDirectory(p_workingDirectory)
 
 AmberAudio::Core::AudioEngine::~AudioEngine()
 {
-	m_irrklangEngine->drop();
+	if (m_irrklangEngine)
+	{
+		m_irrklangEngine->drop();
+	}
 }
 
 void AmberAudio::Core::AudioEngine::Update()
 {
+	if (m_irrklangEngine == nullptr)
+	{
+		return;
+	}
+
 	std::for_each(m_audioSources.begin(), m_audioSources.end(), std::mem_fn(&Entities::AudioSource::UpdateTrackedSoundPosition));
 
 	glm::vec3 listenerPosition;
