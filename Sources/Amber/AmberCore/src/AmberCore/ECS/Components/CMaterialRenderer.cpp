@@ -8,6 +8,7 @@
 #include "AmberCore/Helpers/Serializer.h"
 #include "AmberCore/ResourceManagement/MaterialManager.h"
 #include "AmberCore/ResourceManagement/TextureManager.h"
+#include "AmberDebug/Logger.h"
 #include "AmberTools/Global/ServiceLocator.h"
 #include "AmberTools/Utils/PathParser.h"
 #include "AmberUI/Widgets/ButtonSmall.h"
@@ -114,6 +115,13 @@ void AmberCore::ECS::Components::CMaterialRenderer::FillWithMaterials(const Mate
 
 void AmberCore::ECS::Components::CMaterialRenderer::SetMaterialAtIndex(uint8_t p_index, AmberCore::Resources::Material& p_material)
 {
+	if (p_index >= MAX_MATERIAL_COUNT)
+	{
+		AE_LOG_ERROR("SetMaterialAtIndex: index " + std::to_string(p_index) + " is out of range, the maximum is " + std::to_string(MAX_MATERIAL_COUNT - 1));
+
+		return;
+	}
+
 	m_materials[p_index] = &p_material;
 }
 
