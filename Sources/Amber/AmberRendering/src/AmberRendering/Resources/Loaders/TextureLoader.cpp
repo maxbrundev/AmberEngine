@@ -5,6 +5,7 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
 
+#include "AmberDebug/Logger.h"
 #include "AmberTools/Utils/String.h"
 
 std::string AmberRendering::Resources::Loaders::TextureLoader::FILE_TRACE;
@@ -13,17 +14,16 @@ AmberRendering::Resources::Texture* AmberRendering::Resources::Loaders::TextureL
 {
 	FILE_TRACE = p_filePath;
 
-	GLuint textureID;
 	int textureWidth;
 	int textureHeight;
 	int bitsPerPixel;
-
-	glGenTextures(1, &textureID);
 
 	stbi_set_flip_vertically_on_load(p_flipVertically);
 
 	if (unsigned char* dataBuffer = stbi_load(p_filePath.c_str(), &textureWidth, &textureHeight, &bitsPerPixel, 4); dataBuffer)
 	{
+		GLuint textureID;
+		glGenTextures(1, &textureID);
 		glBindTexture(GL_TEXTURE_2D, textureID);
 
 		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, textureWidth, textureHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, dataBuffer);
@@ -47,10 +47,7 @@ AmberRendering::Resources::Texture* AmberRendering::Resources::Loaders::TextureL
 	}
 	else
 	{
-		std::cout << "Texture failed to load at path: " << FILE_TRACE << std::endl;
-
-		stbi_image_free(dataBuffer);
-		glBindTexture(GL_TEXTURE_2D, 0);
+		AE_LOG_ERROR("Texture failed to load at path: " + FILE_TRACE);
 	}
 
 	return nullptr;
