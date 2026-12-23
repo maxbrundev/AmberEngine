@@ -468,18 +468,18 @@ void AmberCore::ECS::Actor::OnSerialize(tinyxml2::XMLDocument& p_doc, tinyxml2::
 	tinyxml2::XMLNode* componentsNode = p_doc.NewElement("components");
 	actorNode->InsertEndChild(componentsNode);
 
-	for (std::shared_ptr<Components::AComponent>& component : m_components)
+	for (auto it = m_components.rbegin(); it != m_components.rend(); ++it)
 	{
 		tinyxml2::XMLNode* componentNode = p_doc.NewElement("component");
 		componentsNode->InsertEndChild(componentNode);
 
-		Helpers::Serializer::SerializeString(p_doc, componentNode, "type", component->GetName());
+		Helpers::Serializer::SerializeString(p_doc, componentNode, "type", (*it)->GetName());
 
 		// The data node is passed to the component, which serializes itself into it.
 		tinyxml2::XMLElement* data = p_doc.NewElement("data");
 		componentNode->InsertEndChild(data);
 
-		component->OnSerialize(p_doc, data);
+		(*it)->OnSerialize(p_doc, data);
 	}
 
 	tinyxml2::XMLNode* behaviorsNode = p_doc.NewElement("behaviors");
