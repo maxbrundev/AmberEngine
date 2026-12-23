@@ -49,3 +49,10 @@ include "AmberUI"
 include "AmberCore"
 include "AmberEditor"
 include "AmberGame"
+
+project "Resources"
+	kind "Utility"
+	files { "../../Resources/**" }
+	vpaths { ["*"] = "../../Resources" }
+	targetdir(outputdir .. "%{cfg.platform}/%{cfg.buildcfg}/%{prj.name}")
+	objdir(objoutdir .. "%{cfg.platform}/%{cfg.buildcfg}/%{prj.name}")
