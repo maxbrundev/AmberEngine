@@ -78,26 +78,38 @@ layout(std430, binding = 0) buffer LightSSBO
 	mat4 ssbo_Lights[];
 };
 
-out vec4 FRAGMENT_COLOR;
-
 uniform sampler2D u_AlbedoMap;
 uniform sampler2D u_MetallicMap;
 uniform sampler2D u_RoughnessMap;
 uniform sampler2D u_AmbientOcclusionMap;
 uniform sampler2D u_NormalMap;
+uniform sampler2D u_HeightMap;
+uniform sampler2D u_MaskMap;
 uniform vec4 u_Albedo = vec4(1.0);
 uniform vec2 u_TextureTiling = vec2(1.0, 1.0);
 uniform vec2 u_TextureOffset = vec2(0.0, 0.0);
-uniform bool u_EnableNormalMapping = false;
-uniform float u_HeightScale = 0.0;
 uniform float u_Metallic = 1.0;
 uniform float u_Roughness = 1.0;
+uniform float u_HeightScale = 0.0;
+uniform float u_AlphaClippingThreshold = 0.0;
+uniform bool u_EnableNormalMapping = false;
 
 const float PI = 3.14159265359;
 
-float DistributionGGX(vec3 N, vec3 H, float roughness)
+// Global variables.
+vec3 g_Normal;
+vec2 g_TexCoords;
+vec3 g_ViewDir;
+vec3 g_Albedo;
+float g_Metallic;
+float g_Roughness;
+float g_AmbientOcclusion;
+
+out vec4 FRAGMENT_COLOR;
+
+float DistributionGGX(vec3 N, vec3 H, float p_Roughness)
 {
-	float a = roughness * roughness;
+	float a = p_Roughness * p_Roughness;
 	float a2 = a * a;
 	float NdotH = max(dot(N, H), 0.0);
 	float NdotH2 = NdotH * NdotH;
@@ -109,9 +121,9 @@ float DistributionGGX(vec3 N, vec3 H, float roughness)
 	return num / denom;
 }
 
-float GeometrySchlickGGX(float NdotV, float roughness)
+float GeometrySchlickGGX(float NdotV, float p_Roughness)
 {
-	float r = (roughness + 1.0);
+	float r = (p_Roughness + 1.0);
 	float k = (r * r) / 8.0;
 
 	float num = NdotV;
@@ -120,22 +132,22 @@ float GeometrySchlickGGX(float NdotV, float roughness)
 	return num / denom;
 }
 
-float GeometrySmith(vec3 N, vec3 V, vec3 L, float roughness)
+float GeometrySmith(vec3 N, vec3 V, vec3 L, float p_Roughness)
 {
 	float NdotV = max(dot(N, V), 0.0);
 	float NdotL = max(dot(N, L), 0.0);
-	float ggx2 = GeometrySchlickGGX(NdotV, roughness);
-	float ggx1 = GeometrySchlickGGX(NdotL, roughness);
+	float ggx2 = GeometrySchlickGGX(NdotV, p_Roughness);
+	float ggx1 = GeometrySchlickGGX(NdotL, p_Roughness);
 
 	return ggx1 * ggx2;
 }
 
-vec3 fresnelSchlick(float cosTheta, vec3 F0)
+vec3 FresnelSchlick(float p_CosTheta, vec3 F0)
 {
-	return F0 + (1.0 - F0) * pow(1.0 - cosTheta, 5.0);
+	return F0 + (1.0 - F0) * pow(1.0 - p_CosTheta, 5.0);
 }
 
-vec3 UnPack(float p_Target)
+vec3 UnPackColor(float p_Target)
 {
 	return vec3
 	(
@@ -162,6 +174,31 @@ bool PointInOBB(vec3 p_Point, vec3 p_ObbCenter, vec3 p_ObbHalfSize, vec4 p_ObbRo
 	);
 }
 
+vec2 ParallaxMapping(vec3 p_ViewDir)
+{
+	const vec2 parallax = p_ViewDir.xy * u_HeightScale * texture(u_HeightMap, g_TexCoords).r;
+	return g_TexCoords - vec2(parallax.x, -parallax.y);
+}
+
+vec3 CookTorrance(vec3 p_LightDir, vec3 p_LightColor, float p_Luminosity)
+{
+	const vec3 N = g_Normal;
+	const vec3 V = g_ViewDir;
+	const vec3 L = p_LightDir;
+	const vec3 H = normalize(V + L);
+	const vec3 F0 = mix(vec3(0.04), g_Albedo, g_Metallic);
+
+	const float NDF = DistributionGGX(N, H, g_Roughness);
+	const float G = GeometrySmith(N, V, L, g_Roughness);
+	const vec3 F = FresnelSchlick(max(dot(H, V), 0.0), F0);
+
+	const float NdotL = max(dot(N, L), 0.0);
+	const vec3 kD = (vec3(1.0) - F) * (1.0 - g_Metallic);
+	const vec3 specular = NDF * G * F / max(4.0 * max(dot(N, V), 0.0) * NdotL, 0.001);
+
+	return (kD * g_Albedo / PI + specular) * p_LightColor * p_Luminosity * NdotL;
+}
+
 float LuminosityFromAttenuation(mat4 p_Light)
 {
 	const vec3 lightPosition = p_Light[0].rgb;
@@ -174,131 +211,123 @@ float LuminosityFromAttenuation(mat4 p_Light)
 	return 1.0 / attenuation;
 }
 
-vec3 CalcAmbientBoxLight(mat4 p_Light)
+vec3 ComputePointLight(mat4 p_Light)
 {
 	const vec3 lightPosition = p_Light[0].rgb;
-	const vec3 lightColor = UnPack(p_Light[2][0]);
+	const vec3 lightColor = UnPackColor(p_Light[2][0]);
+	const float intensity = p_Light[3][3];
+
+	const vec3 lightDirection = normalize(lightPosition - fs_in.FragPos);
+	const float luminosity = LuminosityFromAttenuation(p_Light);
+
+	return CookTorrance(lightDirection, lightColor, intensity * luminosity);
+}
+
+vec3 ComputeDirectionalLight(mat4 p_Light)
+{
+	return CookTorrance(-p_Light[1].rgb, UnPackColor(p_Light[2][0]), p_Light[3][3]);
+}
+
+vec3 ComputeAmbientBoxLight(mat4 p_Light)
+{
+	const vec3 lightPosition = p_Light[0].rgb;
+	const vec3 lightColor = UnPackColor(p_Light[2][0]);
 	const float intensity = p_Light[3][3];
 	const vec3 size = vec3(p_Light[0][3], p_Light[1][3], p_Light[2][3]);
 	const vec4 rotation = vec4(p_Light[1].xyz, p_Light[2][1]);
 
-	return PointInOBB(fs_in.FragPos, lightPosition, size, rotation) ? lightColor * intensity : vec3(0.0);
+	return PointInOBB(fs_in.FragPos, lightPosition, size, rotation) ? g_Albedo * lightColor * intensity * g_AmbientOcclusion : vec3(0.0);
 }
 
-vec3 CalcAmbientSphereLight(mat4 p_Light)
+vec3 ComputeAmbientSphereLight(mat4 p_Light)
 {
 	const vec3 lightPosition = p_Light[0].rgb;
-	const vec3 lightColor = UnPack(p_Light[2][0]);
+	const vec3 lightColor = UnPackColor(p_Light[2][0]);
 	const float intensity = p_Light[3][3];
 	const float radius = p_Light[0][3];
 
-	return distance(lightPosition, fs_in.FragPos) <= radius ? lightColor * intensity : vec3(0.0);
+	return distance(lightPosition, fs_in.FragPos) <= radius ? g_Albedo * lightColor * intensity * g_AmbientOcclusion : vec3(0.0);
+}
+
+vec3 ComputeSpotLight(mat4 p_Light)
+{
+	const vec3 lightPosition = p_Light[0].rgb;
+	const vec3 lightForward = p_Light[1].rgb;
+	const vec3 lightColor = UnPackColor(p_Light[2][0]);
+	const float intensity = p_Light[3][3];
+	const float cutOff = cos(radians(p_Light[3][1]));
+	const float outerCutOff = cos(radians(p_Light[3][1] + p_Light[3][2]));
+
+	const vec3 lightDirection = normalize(lightPosition - fs_in.FragPos);
+	const float luminosity = LuminosityFromAttenuation(p_Light);
+
+	// Calculate the spot intensity.
+	const float theta = dot(lightDirection, normalize(-lightForward));
+	const float epsilon = max(cutOff - outerCutOff, 1e-4);
+	const float spotIntensity = clamp((theta - outerCutOff) / epsilon, 0.0, 1.0);
+
+	return CookTorrance(lightDirection, lightColor, intensity * spotIntensity * luminosity);
 }
 
 void main()
 {
-	vec2 texCoords = u_TextureOffset + fs_in.TexCoords * u_TextureTiling;
+	g_TexCoords = u_TextureOffset + fs_in.TexCoords * u_TextureTiling;
 
-	vec4 albedoRGBA = texture(u_AlbedoMap, texCoords) * u_Albedo;
-	vec3 albedo = pow(albedoRGBA.rgb, vec3(2.2));
-
-	// Occlusion, roughness and metallic are read from the red, green and blue channels (ORM convention). A grayscale map reads the same in every channel.
-	float metallic = texture(u_MetallicMap, texCoords).b * u_Metallic;
-	float roughness = texture(u_RoughnessMap, texCoords).g * u_Roughness;
-	float ao = texture(u_AmbientOcclusionMap, texCoords).r;
-	vec3 normal;
-
-	if (u_EnableNormalMapping)
+	if (u_HeightScale > 0)
 	{
-		normal = texture(u_NormalMap, texCoords).rgb;
-		normal = normalize(normal * 2.0 - 1.0);
-		normal = normalize(fs_in.TBN * normal);
-	}
-	else
-	{
-		normal = normalize(fs_in.Normal);
+		g_TexCoords = ParallaxMapping(normalize(fs_in.TangentViewPos - fs_in.TangentFragPos));
 	}
 
-	vec3 N = normalize(normal);
-	vec3 V = normalize(ubo_ViewPos - fs_in.FragPos);
-
-	vec3 F0 = vec3(0.04);
-	F0 = mix(F0, albedo, metallic);
-
-	// Reflectance equation.
-	vec3 Lo = vec3(0.0);
-	vec3 ambientSum = vec3(0.0);
-
-	for (int i = 0; i < ssbo_Lights.length(); ++i)
+	if (texture(u_MaskMap, g_TexCoords).r != 0.0)
 	{
-		if (int(ssbo_Lights[i][3][0]) == 2)
+		g_ViewDir = normalize(ubo_ViewPos - fs_in.FragPos);
+
+		const vec4 albedoTexel = texture(u_AlbedoMap, g_TexCoords) * u_Albedo;
+
+		if (albedoTexel.a < u_AlphaClippingThreshold)
 		{
-			ambientSum += CalcAmbientBoxLight(ssbo_Lights[i]);
+			discard;
 		}
-		else if (int(ssbo_Lights[i][3][0]) == 3)
+
+		g_Albedo = pow(albedoTexel.rgb, vec3(2.2));
+
+		// Occlusion, roughness and metallic are read from the red, green and blue channels (ORM convention). A grayscale map reads the same in every channel.
+		g_AmbientOcclusion = texture(u_AmbientOcclusionMap, g_TexCoords).r;
+		g_Roughness = texture(u_RoughnessMap, g_TexCoords).g * u_Roughness;
+		g_Metallic = texture(u_MetallicMap, g_TexCoords).b * u_Metallic;
+
+		if (u_EnableNormalMapping)
 		{
-			ambientSum += CalcAmbientSphereLight(ssbo_Lights[i]);
+			g_Normal = texture(u_NormalMap, g_TexCoords).rgb;
+			g_Normal = normalize(g_Normal * 2.0 - 1.0);
+			g_Normal = normalize(fs_in.TBN * g_Normal);
 		}
 		else
 		{
-			// Calculate the per-light radiance.
-			vec3 L = int(ssbo_Lights[i][3][0]) == 1 ? -ssbo_Lights[i][1].rgb : normalize(ssbo_Lights[i][0].rgb - fs_in.FragPos);
-			vec3 H = normalize(V + L);
-			float lightCoeff = 0.0;
+			g_Normal = normalize(fs_in.Normal);
+		}
 
+		vec3 lightSum = vec3(0.0);
+
+		for (int i = 0; i < ssbo_Lights.length(); ++i)
+		{
 			switch (int(ssbo_Lights[i][3][0]))
 			{
-				case 0:
-					lightCoeff = LuminosityFromAttenuation(ssbo_Lights[i]) * ssbo_Lights[i][3][3];
-					break;
-
-				case 1:
-					lightCoeff = ssbo_Lights[i][3][3];
-					break;
-
-				case 4:
-					const vec3 lightForward = ssbo_Lights[i][1].rgb;
-					const float cutOff = cos(radians(ssbo_Lights[i][3][1]));
-					const float outerCutOff = cos(radians(ssbo_Lights[i][3][1] + ssbo_Lights[i][3][2]));
-
-					const vec3 lightDirection = normalize(ssbo_Lights[i][0].rgb - fs_in.FragPos);
-					const float luminosity = LuminosityFromAttenuation(ssbo_Lights[i]);
-
-					// Calculate the spot intensity.
-					const float theta = dot(lightDirection, normalize(-lightForward));
-					const float epsilon = max(cutOff - outerCutOff, 1e-4);
-					const float spotIntensity = clamp((theta - outerCutOff) / epsilon, 0.0, 1.0);
-
-					lightCoeff = luminosity * spotIntensity * ssbo_Lights[i][3][3];
-					break;
+				case 0: lightSum += ComputePointLight(ssbo_Lights[i]); break;
+				case 1: lightSum += ComputeDirectionalLight(ssbo_Lights[i]); break;
+				case 2: lightSum += ComputeAmbientBoxLight(ssbo_Lights[i]); break;
+				case 3: lightSum += ComputeAmbientSphereLight(ssbo_Lights[i]); break;
+				case 4: lightSum += ComputeSpotLight(ssbo_Lights[i]); break;
 			}
-
-			vec3 radiance = UnPack(ssbo_Lights[i][2][0]) * lightCoeff;
-
-			// Cook-Torrance BRDF.
-			float NDF = DistributionGGX(N, H, roughness);
-			float G = GeometrySmith(N, V, L, roughness);
-			vec3 F = fresnelSchlick(max(dot(H, V), 0.0), F0);
-
-			vec3 kS = F;
-			vec3 kD = vec3(1.0) - kS;
-			kD *= 1.0 - metallic;
-
-			vec3 numerator = NDF * G * F;
-			float denominator = 4.0 * max(dot(N, V), 0.0) * max(dot(N, L), 0.0);
-			vec3 specular = numerator / max(denominator, 0.001);
-
-			// Add to the outgoing radiance Lo.
-			float NdotL = max(dot(N, L), 0.0);
-			Lo += (kD * albedo / PI + specular) * radiance * NdotL;
 		}
+
+		vec3 color = lightSum / (lightSum + vec3(1.0));
+		color = pow(color, vec3(1.0 / 2.2));
+
+		FRAGMENT_COLOR = vec4(color, albedoTexel.a);
 	}
-
-	vec3 ambient = ambientSum * albedo * ao;
-	vec3 color = ambient + Lo;
-
-	color = color / (color + vec3(1.0));
-	color = pow(color, vec3(1.0 / 2.2));
-
-	FRAGMENT_COLOR = vec4(color, albedoRGBA.a);
+	else
+	{
+		discard;
+	}
 }

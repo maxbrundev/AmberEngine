@@ -315,14 +315,14 @@ std::pair<std::string, std::string> AmberRendering::Resources::RawShader::GetNor
 
     vec3 g_Normal;
 
-    out vec4 FragColor;
+    out vec4 FRAGMENT_COLOR;
 
     void main()
     {
          vec3 g_Normal = normalize(fs_in.Normal);
          vec3 normalColor = g_Normal * 0.5 + 0.5;
 
-         FragColor = vec4(normalColor, 1.0f);
+         FRAGMENT_COLOR = vec4(normalColor, 1.0f);
     }
     )";
 

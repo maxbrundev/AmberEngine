@@ -29,19 +29,27 @@ void main()
 #shader fragment
 #version 430 core
 
-out vec4 FRAGMENT_COLOR;
-
 in VS_OUT
 {
 	vec2 TexCoords;
 } fs_in;
 
-uniform vec4 u_Diffuse = vec4(1.0, 1.0, 1.0, 1.0);
 uniform sampler2D u_DiffuseMap;
+uniform vec4 u_Diffuse = vec4(1.0, 1.0, 1.0, 1.0);
 uniform vec2 u_TextureTiling = vec2(1.0, 1.0);
 uniform vec2 u_TextureOffset = vec2(0.0, 0.0);
+uniform float u_AlphaClippingThreshold = 0.0;
+
+out vec4 FRAGMENT_COLOR;
 
 void main()
 {
-	FRAGMENT_COLOR = texture(u_DiffuseMap, u_TextureOffset + fs_in.TexCoords * u_TextureTiling) * u_Diffuse;
+	const vec4 diffuseTexel = texture(u_DiffuseMap, u_TextureOffset + fs_in.TexCoords * u_TextureTiling) * u_Diffuse;
+
+	if (diffuseTexel.a < u_AlphaClippingThreshold)
+	{
+		discard;
+	}
+
+	FRAGMENT_COLOR = diffuseTexel;
 }

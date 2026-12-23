@@ -79,18 +79,19 @@ layout(std430, binding = 0) buffer LightSSBO
 	mat4 ssbo_Lights[];
 };
 
-uniform vec2 u_TextureTiling = vec2(1.0, 1.0);
-uniform vec2 u_TextureOffset = vec2(0.0, 0.0);
-uniform vec4 u_Diffuse = vec4(1.0, 1.0, 1.0, 1.0);
-uniform vec4 u_Specular = vec4(1.0, 1.0, 1.0, 1.0);
-uniform float u_Shininess = 100.0;
-uniform float u_HeightScale = 0.0;
-uniform bool u_EnableNormalMapping = false;
 uniform sampler2D u_DiffuseMap;
 uniform sampler2D u_SpecularMap;
 uniform sampler2D u_NormalMap;
 uniform sampler2D u_HeightMap;
 uniform sampler2D u_MaskMap;
+uniform vec4 u_Diffuse = vec4(1.0, 1.0, 1.0, 1.0);
+uniform vec4 u_Specular = vec4(1.0, 1.0, 1.0, 1.0);
+uniform vec2 u_TextureTiling = vec2(1.0, 1.0);
+uniform vec2 u_TextureOffset = vec2(0.0, 0.0);
+uniform float u_Shininess = 100.0;
+uniform float u_HeightScale = 0.0;
+uniform float u_AlphaClippingThreshold = 0.0;
+uniform bool u_EnableNormalMapping = false;
 
 // Global variables.
 vec3 g_Normal;
@@ -99,7 +100,7 @@ vec3 g_ViewDir;
 vec4 g_DiffuseTexel;
 vec4 g_SpecularTexel;
 
-out vec4 FragColor;
+out vec4 FRAGMENT_COLOR;
 
 vec3 UnPackColor(float p_Target)
 {
@@ -135,15 +136,15 @@ vec2 ParallaxMapping(vec3 p_ViewDir)
 	return g_TexCoords - vec2(parallax.x, -parallax.y);
 }
 
-vec3 BlinnPhong(vec3 p_lightDir, vec3 p_lightColor, float p_luminosity)
+vec3 BlinnPhong(vec3 p_LightDir, vec3 p_LightColor, float p_Luminosity)
 {
-	const vec3 lightDir = normalize(p_lightDir);
+	const vec3 lightDir = normalize(p_LightDir);
 	const vec3 halfwayDir = normalize(lightDir + g_ViewDir);
 	const float diffuseCoefficient = max(dot(lightDir, g_Normal), 0.0);
 	const float specularCoefficient = pow(max(dot(halfwayDir, g_Normal), 0.0), u_Shininess * 2.0);
 
-	vec3 diffuse = g_DiffuseTexel.rgb * diffuseCoefficient * p_lightColor * p_luminosity;
-	vec3 specular = g_SpecularTexel.rgb * specularCoefficient * p_lightColor * p_luminosity;
+	vec3 diffuse = g_DiffuseTexel.rgb * diffuseCoefficient * p_LightColor * p_Luminosity;
+	vec3 specular = g_SpecularTexel.rgb * specularCoefficient * p_LightColor * p_Luminosity;
 
 	return diffuse + specular;
 }
@@ -160,7 +161,7 @@ float LuminosityFromAttenuation(mat4 p_Light)
 	return 1.0 / attenuation;
 }
 
-vec3 CalcPointLight(mat4 p_Light)
+vec3 ComputePointLight(mat4 p_Light)
 {
 	const vec3 lightPosition = p_Light[0].rgb;
 	const vec3 lightColor = UnPackColor(p_Light[2][0]);
@@ -172,12 +173,12 @@ vec3 CalcPointLight(mat4 p_Light)
 	return BlinnPhong(lightDirection, lightColor, intensity * luminosity);
 }
 
-vec3 CalculateDirectionalLight(mat4 p_light)
+vec3 ComputeDirectionalLight(mat4 p_Light)
 {
-	return BlinnPhong(-p_light[1].rgb, UnPackColor(p_light[2][0]), p_light[3][3]);
+	return BlinnPhong(-p_Light[1].rgb, UnPackColor(p_Light[2][0]), p_Light[3][3]);
 }
 
-vec3 CalcAmbientBoxLight(mat4 p_Light)
+vec3 ComputeAmbientBoxLight(mat4 p_Light)
 {
 	const vec3 lightPosition = p_Light[0].rgb;
 	const vec3 lightColor = UnPackColor(p_Light[2][0]);
@@ -188,7 +189,7 @@ vec3 CalcAmbientBoxLight(mat4 p_Light)
 	return PointInOBB(fs_in.FragPos, lightPosition, size, rotation) ? g_DiffuseTexel.rgb * lightColor * intensity : vec3(0.0);
 }
 
-vec3 CalcAmbientSphereLight(mat4 p_Light)
+vec3 ComputeAmbientSphereLight(mat4 p_Light)
 {
 	const vec3 lightPosition = p_Light[0].rgb;
 	const vec3 lightColor = UnPackColor(p_Light[2][0]);
@@ -198,7 +199,7 @@ vec3 CalcAmbientSphereLight(mat4 p_Light)
 	return distance(lightPosition, fs_in.FragPos) <= radius ? g_DiffuseTexel.rgb * lightColor * intensity : vec3(0.0);
 }
 
-vec3 CalcSpotLight(mat4 p_Light)
+vec3 ComputeSpotLight(mat4 p_Light)
 {
 	const vec3 lightPosition = p_Light[0].rgb;
 	const vec3 lightForward = p_Light[1].rgb;
@@ -231,6 +232,12 @@ void main()
 	{
 		g_ViewDir = normalize(ubo_ViewPos - fs_in.FragPos);
 		g_DiffuseTexel = texture(u_DiffuseMap, g_TexCoords) * u_Diffuse;
+
+		if (g_DiffuseTexel.a < u_AlphaClippingThreshold)
+		{
+			discard;
+		}
+
 		g_SpecularTexel = texture(u_SpecularMap, g_TexCoords) * u_Specular;
 
 		if (u_EnableNormalMapping)
@@ -250,18 +257,18 @@ void main()
 		{
 			switch (int(ssbo_Lights[i][3][0]))
 			{
-				case 0: lightSum += CalcPointLight(ssbo_Lights[i]); break;
-				case 1: lightSum += CalculateDirectionalLight(ssbo_Lights[i]); break;
-				case 2: lightSum += CalcAmbientBoxLight(ssbo_Lights[i]); break;
-				case 3: lightSum += CalcAmbientSphereLight(ssbo_Lights[i]); break;
-				case 4: lightSum += CalcSpotLight(ssbo_Lights[i]); break;
+				case 0: lightSum += ComputePointLight(ssbo_Lights[i]); break;
+				case 1: lightSum += ComputeDirectionalLight(ssbo_Lights[i]); break;
+				case 2: lightSum += ComputeAmbientBoxLight(ssbo_Lights[i]); break;
+				case 3: lightSum += ComputeAmbientSphereLight(ssbo_Lights[i]); break;
+				case 4: lightSum += ComputeSpotLight(ssbo_Lights[i]); break;
 			}
 		}
 
-		FragColor = vec4(lightSum, g_DiffuseTexel.a);
+		FRAGMENT_COLOR = vec4(lightSum, g_DiffuseTexel.a);
 	}
 	else
 	{
-		FragColor = vec4(0.0);
+		discard;
 	}
 }

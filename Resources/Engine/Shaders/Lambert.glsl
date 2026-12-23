@@ -14,6 +14,7 @@ layout(std140) uniform EngineUBO
 	mat4 ubo_View;
 	mat4 ubo_Projection;
 	vec3 ubo_ViewPos;
+	float ubo_Time;
 };
 
 // Information passed to the fragment shader.
@@ -58,6 +59,7 @@ layout(std140) uniform EngineUBO
 	mat4 ubo_View;
 	mat4 ubo_Projection;
 	vec3 ubo_ViewPos;
+	float ubo_Time;
 };
 
 // Information passed from the vertex shader.
@@ -75,24 +77,24 @@ uniform sampler2D u_DiffuseMap;
 uniform vec4 u_Diffuse = vec4(1.0, 1.0, 1.0, 1.0);
 
 // Constant variables.
-const vec3 c_lightPosition = vec3(-1000.0, 1000.0, 1000.0);
-const vec3 c_lightDiffuse = vec3(1.0, 1.0, 1.0);
-const vec3 c_lightAmbient = vec3(0.3, 0.3, 0.3);
+const vec3 c_LightPosition = vec3(-1000.0, 1000.0, 1000.0);
+const vec3 c_LightDiffuse = vec3(1.0, 1.0, 1.0);
+const vec3 c_LightAmbient = vec3(0.3, 0.3, 0.3);
 
 // Global variables.
 vec3 g_Normal;
 vec2 g_TexCoords;
 vec4 g_DiffuseTexel;
 
-out vec4 FragColor;
+out vec4 FRAGMENT_COLOR;
 
-vec3 Lambert(vec3 p_position, vec3 p_diffuseColor, vec3 p_ambientColor)
+vec3 Lambert(vec3 p_Position, vec3 p_DiffuseColor, vec3 p_AmbientColor)
 {
-	const vec3 lightDir = normalize(p_position - fs_in.FragPos);
+	const vec3 lightDir = normalize(p_Position - fs_in.FragPos);
 	const float diffuseCoefficient = max(dot(lightDir, g_Normal), 0.0);
 
-	vec3 diffuse = g_DiffuseTexel.rgb * diffuseCoefficient * p_diffuseColor;
-	diffuse += vec3(g_DiffuseTexel.rgb * p_ambientColor);
+	vec3 diffuse = g_DiffuseTexel.rgb * diffuseCoefficient * p_DiffuseColor;
+	diffuse += vec3(g_DiffuseTexel.rgb * p_AmbientColor);
 
 	return diffuse;
 }
@@ -105,7 +107,7 @@ void main()
 
 	vec3 lightSum = vec3(0.0);
 
-	lightSum += Lambert(c_lightPosition, c_lightDiffuse, c_lightAmbient);
+	lightSum += Lambert(c_LightPosition, c_LightDiffuse, c_LightAmbient);
 
-	FragColor = vec4(lightSum, 1.0f);
+	FRAGMENT_COLOR = vec4(lightSum, 1.0f);
 }

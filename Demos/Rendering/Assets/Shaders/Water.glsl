@@ -122,7 +122,7 @@ float LuminosityFromAttenuation(mat4 p_Light)
 	return 1.0 / attenuation;
 }
 
-vec3 CalcPointLight(mat4 p_Light)
+vec3 ComputePointLight(mat4 p_Light)
 {
 	const vec3 lightPosition = p_Light[0].rgb;
 	const vec3 lightColor = UnPackColor(p_Light[2][0]);
@@ -131,12 +131,12 @@ vec3 CalcPointLight(mat4 p_Light)
 	return Shine(lightPosition - fs_in.FragPos, lightColor, intensity * LuminosityFromAttenuation(p_Light));
 }
 
-vec3 CalcDirectionalLight(mat4 p_Light)
+vec3 ComputeDirectionalLight(mat4 p_Light)
 {
 	return Shine(-p_Light[1].rgb, UnPackColor(p_Light[2][0]), p_Light[3][3]);
 }
 
-vec3 CalcSpotLight(mat4 p_Light)
+vec3 ComputeSpotLight(mat4 p_Light)
 {
 	const vec3 lightPosition = p_Light[0].rgb;
 	const vec3 lightForward = p_Light[1].rgb;
@@ -167,9 +167,9 @@ void main()
 	{
 		switch (int(ssbo_Lights[i][3][0]))
 		{
-			case 0: shine += CalcPointLight(ssbo_Lights[i]); break;
-			case 1: shine += CalcDirectionalLight(ssbo_Lights[i]); break;
-			case 4: shine += CalcSpotLight(ssbo_Lights[i]); break;
+			case 0: shine += ComputePointLight(ssbo_Lights[i]); break;
+			case 1: shine += ComputeDirectionalLight(ssbo_Lights[i]); break;
+			case 4: shine += ComputeSpotLight(ssbo_Lights[i]); break;
 		}
 	}
 
