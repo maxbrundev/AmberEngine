@@ -29,12 +29,16 @@
             <value>?</value>
         </uniform>
         <uniform>
+            <name>u_AttachedHeight</name>
+            <value>4.165</value>
+        </uniform>
+        <uniform>
             <name>u_EnableNormalMapping</name>
             <value>1</value>
         </uniform>
         <uniform>
-            <name>u_HeightScale</name>
-            <value>0</value>
+            <name>u_FreeHeight</name>
+            <value>2.7160001</value>
         </uniform>
         <uniform>
             <name>u_Metallic</name>
@@ -71,14 +75,6 @@
             </value>
         </uniform>
         <uniform>
-            <name>u_AttachedHeight</name>
-            <value>4.165</value>
-        </uniform>
-        <uniform>
-            <name>u_FreeHeight</name>
-            <value>2.716</value>
-        </uniform>
-        <uniform>
             <name>u_WindDirection</name>
             <value>
                 <x>0</x>
@@ -88,7 +84,7 @@
         </uniform>
         <uniform>
             <name>u_WindSpeed</name>
-            <value>0.9</value>
+            <value>0.89999998</value>
         </uniform>
         <uniform>
             <name>u_WindStrength</name>

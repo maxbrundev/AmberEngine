@@ -28,12 +28,12 @@
             <value>
                 <x>0.2</x>
                 <y>0.17</y>
-                <z>0.15</z>
+                <z>0.15000001</z>
             </value>
         </uniform>
         <uniform>
             <name>u_Opacity</name>
-            <value>0.6</value>
+            <value>0.60000002</value>
         </uniform>
         <uniform>
             <name>u_ParticleEndSize</name>
@@ -49,7 +49,7 @@
         </uniform>
         <uniform>
             <name>u_Radius</name>
-            <value>0.08</value>
+            <value>0.079999998</value>
         </uniform>
         <uniform>
             <name>u_Speed</name>
@@ -62,14 +62,14 @@
         <uniform>
             <name>u_StartColor</name>
             <value>
-                <x>0.35</x>
+                <x>0.34999999</x>
                 <y>0.22</y>
                 <z>0.12</z>
             </value>
         </uniform>
         <uniform>
             <name>u_Sway</name>
-            <value>0.15</value>
+            <value>0.15000001</value>
         </uniform>
     </uniforms>
 </root>

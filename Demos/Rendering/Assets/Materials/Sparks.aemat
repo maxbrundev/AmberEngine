@@ -14,8 +14,8 @@
         <uniform>
             <name>u_EndColor</name>
             <value>
-                <x>0.8</x>
-                <y>0.15</y>
+                <x>0.80000001</x>
+                <y>0.15000001</y>
                 <z>0</z>
             </value>
         </uniform>
@@ -63,7 +63,7 @@
             <name>u_StartColor</name>
             <value>
                 <x>1</x>
-                <y>0.9</y>
+                <y>0.89999998</y>
                 <z>0.5</z>
             </value>
         </uniform>

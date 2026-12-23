@@ -8,6 +8,10 @@
     </settings>
     <uniforms>
         <uniform>
+            <name>u_AlphaClippingThreshold</name>
+            <value>0</value>
+        </uniform>
+        <uniform>
             <name>u_Diffuse</name>
             <value>
                 <x>1</x>
@@ -21,6 +25,30 @@
             <value>?</value>
         </uniform>
         <uniform>
+            <name>u_EnableNormalMapping</name>
+            <value>0</value>
+        </uniform>
+        <uniform>
+            <name>u_HeightMap</name>
+            <value>?</value>
+        </uniform>
+        <uniform>
+            <name>u_HeightScale</name>
+            <value>0</value>
+        </uniform>
+        <uniform>
+            <name>u_MaskMap</name>
+            <value>?</value>
+        </uniform>
+        <uniform>
+            <name>u_NormalMap</name>
+            <value>?</value>
+        </uniform>
+        <uniform>
+            <name>u_Shininess</name>
+            <value>64</value>
+        </uniform>
+        <uniform>
             <name>u_Specular</name>
             <value>
                 <x>1e-06</x>
@@ -30,12 +58,22 @@
             </value>
         </uniform>
         <uniform>
-            <name>u_Shininess</name>
-            <value>64</value>
-        </uniform>
-        <uniform>
             <name>u_SpecularMap</name>
             <value>?</value>
+        </uniform>
+        <uniform>
+            <name>u_TextureOffset</name>
+            <value>
+                <x>0</x>
+                <y>0</y>
+            </value>
+        </uniform>
+        <uniform>
+            <name>u_TextureTiling</name>
+            <value>
+                <x>1</x>
+                <y>1</y>
+            </value>
         </uniform>
     </uniforms>
 </root>

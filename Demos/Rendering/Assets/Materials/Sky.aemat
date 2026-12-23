@@ -15,15 +15,15 @@
             <name>u_HorizonColor</name>
             <value>
                 <x>0.02</x>
-                <y>0.04</y>
-                <z>0.09</z>
+                <y>0.039999999</y>
+                <z>0.090000004</z>
             </value>
         </uniform>
         <uniform>
             <name>u_MoonColor</name>
             <value>
-                <x>0.95</x>
-                <y>0.97</y>
+                <x>0.94999999</x>
+                <y>0.97000003</y>
                 <z>1</z>
             </value>
         </uniform>
@@ -31,17 +31,17 @@
             <name>u_MoonDirection</name>
             <value>
                 <x>0.3008</x>
-                <y>0.9524</y>
-                <z>0.0501</z>
+                <y>0.95240003</y>
+                <z>0.050099999</z>
             </value>
         </uniform>
         <uniform>
             <name>u_MoonSize</name>
-            <value>0.04</value>
+            <value>0.039999999</value>
         </uniform>
         <uniform>
             <name>u_StarAmount</name>
-            <value>0.08</value>
+            <value>0.079999998</value>
         </uniform>
         <uniform>
             <name>u_StarDensity</name>
@@ -50,9 +50,9 @@
         <uniform>
             <name>u_ZenithColor</name>
             <value>
-                <x>0.004</x>
-                <y>0.008</y>
-                <z>0.03</z>
+                <x>0.0040000002</x>
+                <y>0.0080000004</y>
+                <z>0.029999999</z>
             </value>
         </uniform>
     </uniforms>

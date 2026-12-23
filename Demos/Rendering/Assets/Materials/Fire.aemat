@@ -14,8 +14,8 @@
         <uniform>
             <name>u_EndColor</name>
             <value>
-                <x>0.55</x>
-                <y>0.06</y>
+                <x>0.55000001</x>
+                <y>0.059999999</y>
                 <z>0</z>
             </value>
         </uniform>
@@ -27,21 +27,21 @@
             <name>u_MiddleColor</name>
             <value>
                 <x>1</x>
-                <y>0.42</y>
-                <z>0.06</z>
+                <y>0.41999999</y>
+                <z>0.059999999</z>
             </value>
         </uniform>
         <uniform>
             <name>u_Opacity</name>
-            <value>0.35</value>
+            <value>0.34999999</value>
         </uniform>
         <uniform>
             <name>u_ParticleEndSize</name>
-            <value>0.35</value>
+            <value>0.34999999</value>
         </uniform>
         <uniform>
             <name>u_ParticleSize</name>
-            <value>0.09</value>
+            <value>0.090000004</value>
         </uniform>
         <uniform>
             <name>u_ParticleStretch</name>
@@ -63,13 +63,13 @@
             <name>u_StartColor</name>
             <value>
                 <x>1</x>
-                <y>0.82</y>
-                <z>0.35</z>
+                <y>0.81999999</y>
+                <z>0.34999999</z>
             </value>
         </uniform>
         <uniform>
             <name>u_Sway</name>
-            <value>0.03</value>
+            <value>0.029999999</value>
         </uniform>
     </uniforms>
 </root>

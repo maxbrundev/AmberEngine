@@ -14,15 +14,19 @@
         <uniform>
             <name>u_Albedo</name>
             <value>
-                <x>0.85</x>
-                <y>0.8</y>
-                <z>0.65</z>
+                <x>0.85000002</x>
+                <y>0.80000001</y>
+                <z>0.64999998</z>
                 <w>1</w>
             </value>
         </uniform>
         <uniform>
             <name>u_AlbedoMap</name>
             <value>?</value>
+        </uniform>
+        <uniform>
+            <name>u_AlphaClippingThreshold</name>
+            <value>0</value>
         </uniform>
         <uniform>
             <name>u_AmbientOcclusionMap</name>
@@ -33,8 +37,16 @@
             <value>0</value>
         </uniform>
         <uniform>
+            <name>u_HeightMap</name>
+            <value>?</value>
+        </uniform>
+        <uniform>
             <name>u_HeightScale</name>
             <value>0</value>
+        </uniform>
+        <uniform>
+            <name>u_MaskMap</name>
+            <value>?</value>
         </uniform>
         <uniform>
             <name>u_Metallic</name>
@@ -50,7 +62,7 @@
         </uniform>
         <uniform>
             <name>u_Roughness</name>
-            <value>0.55</value>
+            <value>0.55000001</value>
         </uniform>
         <uniform>
             <name>u_RoughnessMap</name>

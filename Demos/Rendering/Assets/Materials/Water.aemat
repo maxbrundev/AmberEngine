@@ -14,19 +14,19 @@
         <uniform>
             <name>u_Color</name>
             <value>
-                <x>0.01</x>
-                <y>0.05</y>
-                <z>0.06</z>
+                <x>0.0099999998</x>
+                <y>0.050000001</y>
+                <z>0.059999999</z>
             </value>
         </uniform>
         <uniform>
             <name>u_Opacity</name>
-            <value>0.6</value>
+            <value>0.60000002</value>
         </uniform>
         <uniform>
             <name>u_ReflectionColor</name>
             <value>
-                <x>0.05</x>
+                <x>0.050000001</x>
                 <y>0.1</y>
                 <z>0.14</z>
             </value>
@@ -41,7 +41,7 @@
         </uniform>
         <uniform>
             <name>u_WaveSlope</name>
-            <value>0.08</value>
+            <value>0.079999998</value>
         </uniform>
         <uniform>
             <name>u_WaveSpeed</name>

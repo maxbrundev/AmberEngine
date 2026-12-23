@@ -11,11 +11,15 @@
     </settings>
     <uniforms>
         <uniform>
+            <name>u_AlphaClippingThreshold</name>
+            <value>0</value>
+        </uniform>
+        <uniform>
             <name>u_Diffuse</name>
             <value>
                 <x>0.16</x>
                 <y>0.19</y>
-                <z>0.27</z>
+                <z>0.27000001</z>
                 <w>1</w>
             </value>
         </uniform>
@@ -50,9 +54,9 @@
         <uniform>
             <name>u_Specular</name>
             <value>
-                <x>0.05</x>
-                <y>0.05</y>
-                <z>0.05</z>
+                <x>0.050000001</x>
+                <y>0.050000001</y>
+                <z>0.050000001</z>
                 <w>1</w>
             </value>
         </uniform>

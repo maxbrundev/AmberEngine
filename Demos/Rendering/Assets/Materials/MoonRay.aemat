@@ -14,8 +14,8 @@
         <uniform>
             <name>u_Color</name>
             <value>
-                <x>0.45</x>
-                <y>0.6</y>
+                <x>0.44999999</x>
+                <y>0.60000002</y>
                 <z>1</z>
             </value>
         </uniform>

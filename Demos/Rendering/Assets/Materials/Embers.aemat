@@ -19,7 +19,7 @@
             <name>u_ColdColor</name>
             <value>
                 <x>0.07</x>
-                <y>0.01</y>
+                <y>0.0099999998</y>
                 <z>0</z>
             </value>
         </uniform>
@@ -27,8 +27,8 @@
             <name>u_HotColor</name>
             <value>
                 <x>1</x>
-                <y>0.45</y>
-                <z>0.05</z>
+                <y>0.44999999</y>
+                <z>0.050000001</z>
             </value>
         </uniform>
         <uniform>

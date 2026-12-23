@@ -12,15 +12,15 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-9.6</x>
+                                <x>-9.6000004</x>
                                 <y>1.6</y>
                                 <z>-0.25</z>
                             </position>
                             <rotation>
                                 <x>-0.049325276</x>
-                                <y>0.7053843</y>
+                                <y>0.70538431</y>
                                 <z>0.049325276</z>
-                                <w>0.7053843</w>
+                                <w>0.70538431</w>
                             </rotation>
                             <scale>
                                 <x>1</x>
@@ -39,7 +39,7 @@
                             <clear_color>
                                 <x>0.012</x>
                                 <y>0.02</y>
-                                <z>0.05</z>
+                                <z>0.050000001</z>
                             </clear_color>
                             <frustum_geometry_culling>true</frustum_geometry_culling>
                             <frustum_light_culling>false</frustum_light_culling>
@@ -165,8 +165,8 @@
                         <data>
                             <color>
                                 <r>0.25</r>
-                                <g>0.4</g>
-                                <b>0.9</b>
+                                <g>0.40000001</g>
+                                <b>0.89999998</b>
                                 <a>1</a>
                             </color>
                             <intensity>0.012</intensity>
@@ -189,7 +189,7 @@
                             <position>
                                 <x>-0.5</x>
                                 <y>7.5</y>
-                                <z>-0.3</z>
+                                <z>-0.30000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -209,11 +209,11 @@
                         <data>
                             <color>
                                 <r>0.2</r>
-                                <g>0.4</g>
+                                <g>0.40000001</g>
                                 <b>1</b>
                                 <a>1</a>
                             </color>
-                            <intensity>0.05</intensity>
+                            <intensity>0.050000001</intensity>
                             <size>
                                 <x>16</x>
                                 <y>4</y>
@@ -319,15 +319,15 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>4.7</x>
+                                <x>4.6999998</x>
                                 <y>13.3</y>
-                                <z>0.45</z>
+                                <z>0.44999999</z>
                             </position>
                             <rotation>
-                                <x>-0.3806939</x>
-                                <y>0.61668411</y>
-                                <z>-0.44969379</z>
-                                <w>-0.52206164</w>
+                                <x>-0.38069391</x>
+                                <y>0.61668414</y>
+                                <z>-0.4496938</z>
+                                <w>-0.52206165</w>
                             </rotation>
                             <scale>
                                 <x>1</x>
@@ -340,15 +340,15 @@
                         <type>Spot Light</type>
                         <data>
                             <color>
-                                <r>0.55</r>
-                                <g>0.7</g>
+                                <r>0.55000001</r>
+                                <g>0.69999999</g>
                                 <b>1</b>
                                 <a>1</a>
                             </color>
                             <intensity>3</intensity>
                             <constant>1</constant>
                             <linear>0</linear>
-                            <quadratic>0.005</quadratic>
+                            <quadratic>0.0049999999</quadratic>
                             <cutoff>5</cutoff>
                             <outercutoff>3.5</outercutoff>
                         </data>
@@ -368,19 +368,19 @@
                         <data>
                             <position>
                                 <x>-4.6952</x>
-                                <y>5.7144</y>
-                                <z>-0.1994</z>
+                                <y>5.7143998</y>
+                                <z>-0.19939999</z>
                             </position>
                             <rotation>
                                 <x>0.11775097</x>
-                                <y>0.63838812</y>
-                                <z>-0.099683551</z>
-                                <w>0.7540945</w>
+                                <y>0.6383881</y>
+                                <z>-0.099683553</z>
+                                <w>0.75409448</w>
                             </rotation>
                             <scale>
-                                <x>0.45</x>
+                                <x>0.44999999</x>
                                 <y>6</y>
-                                <z>0.45</z>
+                                <z>0.44999999</z>
                             </scale>
                         </data>
                     </component>
@@ -420,20 +420,20 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-1.5952</x>
-                                <y>5.7144</y>
-                                <z>0.4006</z>
+                                <x>-1.5951999</x>
+                                <y>5.7143998</y>
+                                <z>0.40059999</z>
                             </position>
                             <rotation>
                                 <x>0.11775097</x>
-                                <y>0.63838812</y>
-                                <z>-0.099683551</z>
-                                <w>0.7540945</w>
+                                <y>0.6383881</y>
+                                <z>-0.099683553</z>
+                                <w>0.75409448</w>
                             </rotation>
                             <scale>
-                                <x>0.3</x>
+                                <x>0.30000001</x>
                                 <y>6</y>
-                                <z>0.3</z>
+                                <z>0.30000001</z>
                             </scale>
                         </data>
                     </component>
@@ -473,20 +473,20 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>1.4048</x>
-                                <y>5.7144</y>
-                                <z>0.0006</z>
+                                <x>1.4048001</x>
+                                <y>5.7143998</y>
+                                <z>0.00060000003</z>
                             </position>
                             <rotation>
                                 <x>0.11775097</x>
-                                <y>0.63838812</y>
-                                <z>-0.099683551</z>
-                                <w>0.7540945</w>
+                                <y>0.6383881</y>
+                                <z>-0.099683553</z>
+                                <w>0.75409448</w>
                             </rotation>
                             <scale>
-                                <x>0.6</x>
+                                <x>0.60000002</x>
                                 <y>6</y>
-                                <z>0.6</z>
+                                <z>0.60000002</z>
                             </scale>
                         </data>
                     </component>
@@ -526,20 +526,20 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>4.6048</x>
-                                <y>5.7144</y>
+                                <x>4.6048002</x>
+                                <y>5.7143998</y>
                                 <z>-0.3994</z>
                             </position>
                             <rotation>
                                 <x>0.11775097</x>
-                                <y>0.63838812</y>
-                                <z>-0.099683551</z>
-                                <w>0.7540945</w>
+                                <y>0.6383881</y>
+                                <z>-0.099683553</z>
+                                <w>0.75409448</w>
                             </rotation>
                             <scale>
-                                <x>0.35</x>
+                                <x>0.34999999</x>
                                 <y>6</y>
-                                <z>0.35</z>
+                                <z>0.34999999</z>
                             </scale>
                         </data>
                     </component>
@@ -579,15 +579,15 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>7.4048</x>
-                                <y>5.7144</y>
-                                <z>0.3006</z>
+                                <x>7.4047999</x>
+                                <y>5.7143998</y>
+                                <z>0.30059999</z>
                             </position>
                             <rotation>
                                 <x>0.11775097</x>
-                                <y>0.63838812</y>
-                                <z>-0.099683551</z>
-                                <w>0.7540945</w>
+                                <y>0.6383881</y>
+                                <z>-0.099683553</z>
+                                <w>0.75409448</w>
                             </rotation>
                             <scale>
                                 <x>0.5</x>
@@ -663,8 +663,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-4.95</x>
-                                <y>0.99</y>
+                                <x>-4.9499998</x>
+                                <y>0.99000001</y>
                                 <z>-1.76</z>
                             </position>
                             <rotation>
@@ -716,7 +716,7 @@
                         <data>
                             <color>
                                 <r>1</r>
-                                <g>0.48</g>
+                                <g>0.47999999</g>
                                 <b>0.12</b>
                                 <a>1</a>
                             </color>
@@ -757,7 +757,7 @@
                             </rotation>
                             <scale>
                                 <x>0.16</x>
-                                <y>0.05</y>
+                                <y>0.050000001</y>
                                 <z>0.16</z>
                             </scale>
                         </data>
@@ -799,7 +799,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.04</y>
+                                <y>0.039999999</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -905,7 +905,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.4</y>
+                                <y>0.40000001</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -957,8 +957,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-4.95</x>
-                                <y>0.99</y>
+                                <x>-4.9499998</x>
+                                <y>0.99000001</y>
                                 <z>1.15</z>
                             </position>
                             <rotation>
@@ -1010,7 +1010,7 @@
                         <data>
                             <color>
                                 <r>1</r>
-                                <g>0.48</g>
+                                <g>0.47999999</g>
                                 <b>0.12</b>
                                 <a>1</a>
                             </color>
@@ -1051,7 +1051,7 @@
                             </rotation>
                             <scale>
                                 <x>0.16</x>
-                                <y>0.05</y>
+                                <y>0.050000001</y>
                                 <z>0.16</z>
                             </scale>
                         </data>
@@ -1093,7 +1093,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.04</y>
+                                <y>0.039999999</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -1199,7 +1199,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.4</y>
+                                <y>0.40000001</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -1251,8 +1251,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>3.9</x>
-                                <y>0.99</y>
+                                <x>3.9000001</x>
+                                <y>0.99000001</y>
                                 <z>-1.76</z>
                             </position>
                             <rotation>
@@ -1304,7 +1304,7 @@
                         <data>
                             <color>
                                 <r>1</r>
-                                <g>0.48</g>
+                                <g>0.47999999</g>
                                 <b>0.12</b>
                                 <a>1</a>
                             </color>
@@ -1345,7 +1345,7 @@
                             </rotation>
                             <scale>
                                 <x>0.16</x>
-                                <y>0.05</y>
+                                <y>0.050000001</y>
                                 <z>0.16</z>
                             </scale>
                         </data>
@@ -1387,7 +1387,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.04</y>
+                                <y>0.039999999</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -1493,7 +1493,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.4</y>
+                                <y>0.40000001</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -1545,8 +1545,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>3.9</x>
-                                <y>0.99</y>
+                                <x>3.9000001</x>
+                                <y>0.99000001</y>
                                 <z>1.15</z>
                             </position>
                             <rotation>
@@ -1598,7 +1598,7 @@
                         <data>
                             <color>
                                 <r>1</r>
-                                <g>0.48</g>
+                                <g>0.47999999</g>
                                 <b>0.12</b>
                                 <a>1</a>
                             </color>
@@ -1639,7 +1639,7 @@
                             </rotation>
                             <scale>
                                 <x>0.16</x>
-                                <y>0.05</y>
+                                <y>0.050000001</y>
                                 <z>0.16</z>
                             </scale>
                         </data>
@@ -1681,7 +1681,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.04</y>
+                                <y>0.039999999</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -1787,7 +1787,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.4</y>
+                                <y>0.40000001</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -1870,9 +1870,9 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-9.622</x>
+                                <x>-9.6219997</x>
                                 <y>1.015</y>
-                                <z>-3.588</z>
+                                <z>-3.5880001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -1882,7 +1882,7 @@
                             </rotation>
                             <scale>
                                 <x>0.47</x>
-                                <y>0.005</y>
+                                <y>0.0049999999</y>
                                 <z>0.47</z>
                             </scale>
                         </data>
@@ -1923,7 +1923,7 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-9.622</x>
+                                <x>-9.6219997</x>
                                 <y>1.015</y>
                                 <z>3.234</z>
                             </position>
@@ -1935,7 +1935,7 @@
                             </rotation>
                             <scale>
                                 <x>0.47</x>
-                                <y>0.005</y>
+                                <y>0.0049999999</y>
                                 <z>0.47</z>
                             </scale>
                         </data>
@@ -1976,9 +1976,9 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>8.954</x>
+                                <x>8.9540005</x>
                                 <y>1.015</y>
-                                <z>-3.588</z>
+                                <z>-3.5880001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -1988,7 +1988,7 @@
                             </rotation>
                             <scale>
                                 <x>0.47</x>
-                                <y>0.005</y>
+                                <y>0.0049999999</y>
                                 <z>0.47</z>
                             </scale>
                         </data>
@@ -2029,7 +2029,7 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>8.954</x>
+                                <x>8.9540005</x>
                                 <y>1.015</y>
                                 <z>3.234</z>
                             </position>
@@ -2041,7 +2041,7 @@
                             </rotation>
                             <scale>
                                 <x>0.47</x>
-                                <y>0.005</y>
+                                <y>0.0049999999</y>
                                 <z>0.47</z>
                             </scale>
                         </data>
@@ -2167,7 +2167,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.4</y>
+                                <y>0.40000001</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -2178,8 +2178,8 @@
                             </rotation>
                             <scale>
                                 <x>3.5</x>
-                                <y>0.8</y>
-                                <z>0.8</z>
+                                <y>0.80000001</y>
+                                <z>0.80000001</z>
                             </scale>
                         </data>
                     </component>
@@ -2220,7 +2220,7 @@
                         <data>
                             <position>
                                 <x>-1.38</x>
-                                <y>0.97</y>
+                                <y>0.97000003</y>
                                 <z>-0.2</z>
                             </position>
                             <rotation>
@@ -2273,7 +2273,7 @@
                         <data>
                             <position>
                                 <x>-1.38</x>
-                                <y>0.97</y>
+                                <y>0.97000003</y>
                                 <z>0.2</z>
                             </position>
                             <rotation>
@@ -2325,8 +2325,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-0.92</x>
-                                <y>0.97</y>
+                                <x>-0.92000002</x>
+                                <y>0.97000003</y>
                                 <z>-0.2</z>
                             </position>
                             <rotation>
@@ -2378,8 +2378,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-0.92</x>
-                                <y>0.97</y>
+                                <x>-0.92000002</x>
+                                <y>0.97000003</y>
                                 <z>0.2</z>
                             </position>
                             <rotation>
@@ -2431,8 +2431,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-0.46</x>
-                                <y>0.97</y>
+                                <x>-0.46000001</x>
+                                <y>0.97000003</y>
                                 <z>-0.2</z>
                             </position>
                             <rotation>
@@ -2484,8 +2484,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-0.46</x>
-                                <y>0.97</y>
+                                <x>-0.46000001</x>
+                                <y>0.97000003</y>
                                 <z>0.2</z>
                             </position>
                             <rotation>
@@ -2538,7 +2538,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.97</y>
+                                <y>0.97000003</y>
                                 <z>-0.2</z>
                             </position>
                             <rotation>
@@ -2591,7 +2591,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.97</y>
+                                <y>0.97000003</y>
                                 <z>0.2</z>
                             </position>
                             <rotation>
@@ -2643,8 +2643,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>0.46</x>
-                                <y>0.97</y>
+                                <x>0.46000001</x>
+                                <y>0.97000003</y>
                                 <z>-0.2</z>
                             </position>
                             <rotation>
@@ -2696,8 +2696,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>0.46</x>
-                                <y>0.97</y>
+                                <x>0.46000001</x>
+                                <y>0.97000003</y>
                                 <z>0.2</z>
                             </position>
                             <rotation>
@@ -2749,8 +2749,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>0.92</x>
-                                <y>0.97</y>
+                                <x>0.92000002</x>
+                                <y>0.97000003</y>
                                 <z>-0.2</z>
                             </position>
                             <rotation>
@@ -2802,8 +2802,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>0.92</x>
-                                <y>0.97</y>
+                                <x>0.92000002</x>
+                                <y>0.97000003</y>
                                 <z>0.2</z>
                             </position>
                             <rotation>
@@ -2856,7 +2856,7 @@
                         <data>
                             <position>
                                 <x>1.38</x>
-                                <y>0.97</y>
+                                <y>0.97000003</y>
                                 <z>-0.2</z>
                             </position>
                             <rotation>
@@ -2909,7 +2909,7 @@
                         <data>
                             <position>
                                 <x>1.38</x>
-                                <y>0.97</y>
+                                <y>0.97000003</y>
                                 <z>0.2</z>
                             </position>
                             <rotation>
@@ -2994,7 +2994,7 @@
                             <position>
                                 <x>9.75</x>
                                 <y>0</y>
-                                <z>-0.29</z>
+                                <z>-0.28999999</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -3024,7 +3024,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.45</y>
+                                <y>0.44999999</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -3046,7 +3046,7 @@
                             <color>
                                 <r>1</r>
                                 <g>0.62</g>
-                                <b>0.3</b>
+                                <b>0.30000001</b>
                                 <a>1</a>
                             </color>
                             <intensity>1.5</intensity>
@@ -3076,7 +3076,7 @@
                             <position>
                                 <x>0</x>
                                 <y>0.07</y>
-                                <z>-0.55</z>
+                                <z>-0.55000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -3129,7 +3129,7 @@
                             <position>
                                 <x>0</x>
                                 <y>0.152</y>
-                                <z>-0.55</z>
+                                <z>-0.55000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -3180,7 +3180,7 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>0.06</x>
+                                <x>0.059999999</x>
                                 <y>0.12</y>
                                 <z>-0.38</z>
                             </position>
@@ -3233,7 +3233,7 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>0.06</x>
+                                <x>0.059999999</x>
                                 <y>0.252</y>
                                 <z>-0.38</z>
                             </position>
@@ -3286,8 +3286,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-0.05</x>
-                                <y>0.05</y>
+                                <x>-0.050000001</x>
+                                <y>0.050000001</y>
                                 <z>-0.2</z>
                             </position>
                             <rotation>
@@ -3298,7 +3298,7 @@
                             </rotation>
                             <scale>
                                 <x>0.022</x>
-                                <y>0.05</y>
+                                <y>0.050000001</y>
                                 <z>0.022</z>
                             </scale>
                         </data>
@@ -3339,7 +3339,7 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-0.05</x>
+                                <x>-0.050000001</x>
                                 <y>0.112</y>
                                 <z>-0.2</z>
                             </position>
@@ -3498,8 +3498,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-0.06</x>
-                                <y>0.08</y>
+                                <x>-0.059999999</x>
+                                <y>0.079999998</y>
                                 <z>0.17</z>
                             </position>
                             <rotation>
@@ -3510,7 +3510,7 @@
                             </rotation>
                             <scale>
                                 <x>0.022</x>
-                                <y>0.08</y>
+                                <y>0.079999998</y>
                                 <z>0.022</z>
                             </scale>
                         </data>
@@ -3551,8 +3551,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-0.06</x>
-                                <y>0.172</y>
+                                <x>-0.059999999</x>
+                                <y>0.17200001</y>
                                 <z>0.17</z>
                             </position>
                             <rotation>
@@ -3604,9 +3604,9 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>0.05</x>
+                                <x>0.050000001</x>
                                 <y>0.11</y>
-                                <z>0.36</z>
+                                <z>0.36000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -3657,9 +3657,9 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>0.05</x>
-                                <y>0.232</y>
-                                <z>0.36</z>
+                                <x>0.050000001</x>
+                                <y>0.23199999</y>
+                                <z>0.36000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -3711,8 +3711,8 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.06</y>
-                                <z>0.55</z>
+                                <y>0.059999999</y>
+                                <z>0.55000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -3722,7 +3722,7 @@
                             </rotation>
                             <scale>
                                 <x>0.022</x>
-                                <y>0.06</y>
+                                <y>0.059999999</y>
                                 <z>0.022</z>
                             </scale>
                         </data>
@@ -3765,7 +3765,7 @@
                             <position>
                                 <x>0</x>
                                 <y>0.132</y>
-                                <z>0.55</z>
+                                <z>0.55000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -3818,7 +3818,7 @@
                             <position>
                                 <x>-10.75</x>
                                 <y>0</y>
-                                <z>-0.29</z>
+                                <z>-0.28999999</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -3848,7 +3848,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.45</y>
+                                <y>0.44999999</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -3870,7 +3870,7 @@
                             <color>
                                 <r>1</r>
                                 <g>0.62</g>
-                                <b>0.3</b>
+                                <b>0.30000001</b>
                                 <a>1</a>
                             </color>
                             <intensity>1.5</intensity>
@@ -3899,8 +3899,8 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.06</y>
-                                <z>-0.55</z>
+                                <y>0.059999999</y>
+                                <z>-0.55000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -3910,7 +3910,7 @@
                             </rotation>
                             <scale>
                                 <x>0.022</x>
-                                <y>0.06</y>
+                                <y>0.059999999</y>
                                 <z>0.022</z>
                             </scale>
                         </data>
@@ -3953,7 +3953,7 @@
                             <position>
                                 <x>0</x>
                                 <y>0.132</y>
-                                <z>-0.55</z>
+                                <z>-0.55000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -4004,7 +4004,7 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-0.06</x>
+                                <x>-0.059999999</x>
                                 <y>0.11</y>
                                 <z>-0.38</z>
                             </position>
@@ -4057,8 +4057,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-0.06</x>
-                                <y>0.232</y>
+                                <x>-0.059999999</x>
+                                <y>0.23199999</y>
                                 <z>-0.38</z>
                             </position>
                             <rotation>
@@ -4110,8 +4110,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>0.05</x>
-                                <y>0.08</y>
+                                <x>0.050000001</x>
+                                <y>0.079999998</y>
                                 <z>-0.2</z>
                             </position>
                             <rotation>
@@ -4122,7 +4122,7 @@
                             </rotation>
                             <scale>
                                 <x>0.022</x>
-                                <y>0.08</y>
+                                <y>0.079999998</y>
                                 <z>0.022</z>
                             </scale>
                         </data>
@@ -4163,8 +4163,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>0.05</x>
-                                <y>0.172</y>
+                                <x>0.050000001</x>
+                                <y>0.17200001</y>
                                 <z>-0.2</z>
                             </position>
                             <rotation>
@@ -4322,8 +4322,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>0.06</x>
-                                <y>0.05</y>
+                                <x>0.059999999</x>
+                                <y>0.050000001</y>
                                 <z>0.17</z>
                             </position>
                             <rotation>
@@ -4334,7 +4334,7 @@
                             </rotation>
                             <scale>
                                 <x>0.022</x>
-                                <y>0.05</y>
+                                <y>0.050000001</y>
                                 <z>0.022</z>
                             </scale>
                         </data>
@@ -4375,7 +4375,7 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>0.06</x>
+                                <x>0.059999999</x>
                                 <y>0.112</y>
                                 <z>0.17</z>
                             </position>
@@ -4428,9 +4428,9 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-0.05</x>
+                                <x>-0.050000001</x>
                                 <y>0.12</y>
-                                <z>0.36</z>
+                                <z>0.36000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -4481,9 +4481,9 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-0.05</x>
+                                <x>-0.050000001</x>
                                 <y>0.252</y>
-                                <z>0.36</z>
+                                <z>0.36000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -4536,7 +4536,7 @@
                             <position>
                                 <x>0</x>
                                 <y>0.07</y>
-                                <z>0.55</z>
+                                <z>0.55000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -4589,7 +4589,7 @@
                             <position>
                                 <x>0</x>
                                 <y>0.152</y>
-                                <z>0.55</z>
+                                <z>0.55000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -4642,7 +4642,7 @@
                             <position>
                                 <x>-0.5</x>
                                 <y>0</y>
-                                <z>-4.95</z>
+                                <z>-4.9499998</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -4672,7 +4672,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.45</y>
+                                <y>0.44999999</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -4694,7 +4694,7 @@
                             <color>
                                 <r>1</r>
                                 <g>0.62</g>
-                                <b>0.3</b>
+                                <b>0.30000001</b>
                                 <a>1</a>
                             </color>
                             <intensity>2.5</intensity>
@@ -4722,8 +4722,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-0.3</x>
-                                <y>0.08</y>
+                                <x>-0.30000001</x>
+                                <y>0.079999998</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -4734,7 +4734,7 @@
                             </rotation>
                             <scale>
                                 <x>0.022</x>
-                                <y>0.08</y>
+                                <y>0.079999998</y>
                                 <z>0.022</z>
                             </scale>
                         </data>
@@ -4775,8 +4775,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-0.3</x>
-                                <y>0.172</y>
+                                <x>-0.30000001</x>
+                                <y>0.17200001</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -4830,7 +4830,7 @@
                             <position>
                                 <x>-0.14</x>
                                 <y>0.13</y>
-                                <z>0.06</z>
+                                <z>0.059999999</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -4882,8 +4882,8 @@
                         <data>
                             <position>
                                 <x>-0.14</x>
-                                <y>0.272</y>
-                                <z>0.06</z>
+                                <y>0.27200001</y>
+                                <z>0.059999999</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -4935,7 +4935,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.06</y>
+                                <y>0.059999999</y>
                                 <z>-0.02</z>
                             </position>
                             <rotation>
@@ -4946,7 +4946,7 @@
                             </rotation>
                             <scale>
                                 <x>0.022</x>
-                                <y>0.06</y>
+                                <y>0.059999999</y>
                                 <z>0.022</z>
                             </scale>
                         </data>
@@ -5040,9 +5040,9 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>0.15</x>
+                                <x>0.15000001</x>
                                 <y>0.11</y>
-                                <z>0.05</z>
+                                <z>0.050000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -5093,9 +5093,9 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>0.15</x>
-                                <y>0.232</y>
-                                <z>0.05</z>
+                                <x>0.15000001</x>
+                                <y>0.23199999</y>
+                                <z>0.050000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -5147,7 +5147,7 @@
                         <data>
                             <position>
                                 <x>0.31</x>
-                                <y>0.09</y>
+                                <y>0.090000004</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -5158,7 +5158,7 @@
                             </rotation>
                             <scale>
                                 <x>0.022</x>
-                                <y>0.09</y>
+                                <y>0.090000004</y>
                                 <z>0.022</z>
                             </scale>
                         </data>
@@ -5254,7 +5254,7 @@
                             <position>
                                 <x>-0.5</x>
                                 <y>0</y>
-                                <z>4.4</z>
+                                <z>4.4000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -5284,7 +5284,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.45</y>
+                                <y>0.44999999</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -5306,7 +5306,7 @@
                             <color>
                                 <r>1</r>
                                 <g>0.62</g>
-                                <b>0.3</b>
+                                <b>0.30000001</b>
                                 <a>1</a>
                             </color>
                             <intensity>2.5</intensity>
@@ -5334,8 +5334,8 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-0.3</x>
-                                <y>0.09</y>
+                                <x>-0.30000001</x>
+                                <y>0.090000004</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -5346,7 +5346,7 @@
                             </rotation>
                             <scale>
                                 <x>0.022</x>
-                                <y>0.09</y>
+                                <y>0.090000004</y>
                                 <z>0.022</z>
                             </scale>
                         </data>
@@ -5387,7 +5387,7 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-0.3</x>
+                                <x>-0.30000001</x>
                                 <y>0.192</y>
                                 <z>0</z>
                             </position>
@@ -5442,7 +5442,7 @@
                             <position>
                                 <x>-0.14</x>
                                 <y>0.11</y>
-                                <z>-0.06</z>
+                                <z>-0.059999999</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -5494,8 +5494,8 @@
                         <data>
                             <position>
                                 <x>-0.14</x>
-                                <y>0.232</y>
-                                <z>-0.06</z>
+                                <y>0.23199999</y>
+                                <z>-0.059999999</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -5547,7 +5547,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.06</y>
+                                <y>0.059999999</y>
                                 <z>0.02</z>
                             </position>
                             <rotation>
@@ -5558,7 +5558,7 @@
                             </rotation>
                             <scale>
                                 <x>0.022</x>
-                                <y>0.06</y>
+                                <y>0.059999999</y>
                                 <z>0.022</z>
                             </scale>
                         </data>
@@ -5652,9 +5652,9 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>0.15</x>
+                                <x>0.15000001</x>
                                 <y>0.13</y>
-                                <z>-0.05</z>
+                                <z>-0.050000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -5705,9 +5705,9 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>0.15</x>
-                                <y>0.272</y>
-                                <z>-0.05</z>
+                                <x>0.15000001</x>
+                                <y>0.27200001</y>
+                                <z>-0.050000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -5759,7 +5759,7 @@
                         <data>
                             <position>
                                 <x>0.31</x>
-                                <y>0.08</y>
+                                <y>0.079999998</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -5770,7 +5770,7 @@
                             </rotation>
                             <scale>
                                 <x>0.022</x>
-                                <y>0.08</y>
+                                <y>0.079999998</y>
                                 <z>0.022</z>
                             </scale>
                         </data>
@@ -5812,7 +5812,7 @@
                         <data>
                             <position>
                                 <x>0.31</x>
-                                <y>0.172</y>
+                                <y>0.17200001</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -5864,9 +5864,9 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-6.4</x>
+                                <x>-6.4000001</x>
                                 <y>0</y>
-                                <z>-4.95</z>
+                                <z>-4.9499998</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -5896,7 +5896,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.45</y>
+                                <y>0.44999999</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -5918,7 +5918,7 @@
                             <color>
                                 <r>1</r>
                                 <g>0.62</g>
-                                <b>0.3</b>
+                                <b>0.30000001</b>
                                 <a>1</a>
                             </color>
                             <intensity>1.2</intensity>
@@ -6054,7 +6054,7 @@
                             <position>
                                 <x>0</x>
                                 <y>0.12</y>
-                                <z>0.05</z>
+                                <z>0.050000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -6107,7 +6107,7 @@
                             <position>
                                 <x>0</x>
                                 <y>0.252</y>
-                                <z>0.05</z>
+                                <z>0.050000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -6159,7 +6159,7 @@
                         <data>
                             <position>
                                 <x>0.13</x>
-                                <y>0.09</y>
+                                <y>0.090000004</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -6170,7 +6170,7 @@
                             </rotation>
                             <scale>
                                 <x>0.022</x>
-                                <y>0.09</y>
+                                <y>0.090000004</y>
                                 <z>0.022</z>
                             </scale>
                         </data>
@@ -6264,9 +6264,9 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>5.4</x>
+                                <x>5.4000001</x>
                                 <y>0</y>
-                                <z>-4.95</z>
+                                <z>-4.9499998</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -6296,7 +6296,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.45</y>
+                                <y>0.44999999</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -6318,7 +6318,7 @@
                             <color>
                                 <r>1</r>
                                 <g>0.62</g>
-                                <b>0.3</b>
+                                <b>0.30000001</b>
                                 <a>1</a>
                             </color>
                             <intensity>1.2</intensity>
@@ -6454,7 +6454,7 @@
                             <position>
                                 <x>0</x>
                                 <y>0.12</y>
-                                <z>0.05</z>
+                                <z>0.050000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -6507,7 +6507,7 @@
                             <position>
                                 <x>0</x>
                                 <y>0.252</y>
-                                <z>0.05</z>
+                                <z>0.050000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -6559,7 +6559,7 @@
                         <data>
                             <position>
                                 <x>0.13</x>
-                                <y>0.09</y>
+                                <y>0.090000004</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -6570,7 +6570,7 @@
                             </rotation>
                             <scale>
                                 <x>0.022</x>
-                                <y>0.09</y>
+                                <y>0.090000004</y>
                                 <z>0.022</z>
                             </scale>
                         </data>
@@ -6664,9 +6664,9 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>-6.4</x>
+                                <x>-6.4000001</x>
                                 <y>0</y>
-                                <z>4.4</z>
+                                <z>4.4000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -6696,7 +6696,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.45</y>
+                                <y>0.44999999</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -6718,7 +6718,7 @@
                             <color>
                                 <r>1</r>
                                 <g>0.62</g>
-                                <b>0.3</b>
+                                <b>0.30000001</b>
                                 <a>1</a>
                             </color>
                             <intensity>1.2</intensity>
@@ -6854,7 +6854,7 @@
                             <position>
                                 <x>0</x>
                                 <y>0.12</y>
-                                <z>-0.05</z>
+                                <z>-0.050000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -6907,7 +6907,7 @@
                             <position>
                                 <x>0</x>
                                 <y>0.252</y>
-                                <z>-0.05</z>
+                                <z>-0.050000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -6959,7 +6959,7 @@
                         <data>
                             <position>
                                 <x>0.13</x>
-                                <y>0.09</y>
+                                <y>0.090000004</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -6970,7 +6970,7 @@
                             </rotation>
                             <scale>
                                 <x>0.022</x>
-                                <y>0.09</y>
+                                <y>0.090000004</y>
                                 <z>0.022</z>
                             </scale>
                         </data>
@@ -7064,9 +7064,9 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>5.4</x>
+                                <x>5.4000001</x>
                                 <y>0</y>
-                                <z>4.4</z>
+                                <z>4.4000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -7096,7 +7096,7 @@
                         <data>
                             <position>
                                 <x>0</x>
-                                <y>0.45</y>
+                                <y>0.44999999</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -7118,7 +7118,7 @@
                             <color>
                                 <r>1</r>
                                 <g>0.62</g>
-                                <b>0.3</b>
+                                <b>0.30000001</b>
                                 <a>1</a>
                             </color>
                             <intensity>1.2</intensity>
@@ -7254,7 +7254,7 @@
                             <position>
                                 <x>0</x>
                                 <y>0.12</y>
-                                <z>-0.05</z>
+                                <z>-0.050000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -7307,7 +7307,7 @@
                             <position>
                                 <x>0</x>
                                 <y>0.252</y>
-                                <z>-0.05</z>
+                                <z>-0.050000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -7359,7 +7359,7 @@
                         <data>
                             <position>
                                 <x>0.13</x>
-                                <y>0.09</y>
+                                <y>0.090000004</y>
                                 <z>0</z>
                             </position>
                             <rotation>
@@ -7370,7 +7370,7 @@
                             </rotation>
                             <scale>
                                 <x>0.022</x>
-                                <y>0.09</y>
+                                <y>0.090000004</y>
                                 <z>0.022</z>
                             </scale>
                         </data>
@@ -7495,9 +7495,9 @@
                         <type>Transform</type>
                         <data>
                             <position>
-                                <x>9.3</x>
+                                <x>9.3000002</x>
                                 <y>2.3</y>
-                                <z>-0.29</z>
+                                <z>-0.28999999</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -7517,8 +7517,8 @@
                         <data>
                             <color>
                                 <r>1</r>
-                                <g>0.85</g>
-                                <b>0.65</b>
+                                <g>0.85000002</g>
+                                <b>0.64999998</b>
                                 <a>1</a>
                             </color>
                             <intensity>2.5</intensity>
@@ -7543,7 +7543,7 @@
                             <position>
                                 <x>-10.3</x>
                                 <y>2.3</y>
-                                <z>-0.29</z>
+                                <z>-0.28999999</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -7563,8 +7563,8 @@
                         <data>
                             <color>
                                 <r>1</r>
-                                <g>0.85</g>
-                                <b>0.65</b>
+                                <g>0.85000002</g>
+                                <b>0.64999998</b>
                                 <a>1</a>
                             </color>
                             <intensity>2.5</intensity>
@@ -7639,7 +7639,7 @@
                         <type>Point Light</type>
                         <data>
                             <color>
-                                <r>0.15</r>
+                                <r>0.15000001</r>
                                 <g>0.75</g>
                                 <b>1</b>
                                 <a>1</a>
@@ -7666,7 +7666,7 @@
                             <position>
                                 <x>-10.5</x>
                                 <y>1.75</y>
-                                <z>3.9</z>
+                                <z>3.9000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -7685,7 +7685,7 @@
                         <type>Point Light</type>
                         <data>
                             <color>
-                                <r>0.15</r>
+                                <r>0.15000001</r>
                                 <g>0.75</g>
                                 <b>1</b>
                                 <a>1</a>
@@ -7731,7 +7731,7 @@
                         <type>Point Light</type>
                         <data>
                             <color>
-                                <r>0.15</r>
+                                <r>0.15000001</r>
                                 <g>0.75</g>
                                 <b>1</b>
                                 <a>1</a>
@@ -7758,7 +7758,7 @@
                             <position>
                                 <x>9.5</x>
                                 <y>1.75</y>
-                                <z>3.9</z>
+                                <z>3.9000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -7777,7 +7777,7 @@
                         <type>Point Light</type>
                         <data>
                             <color>
-                                <r>0.15</r>
+                                <r>0.15000001</r>
                                 <g>0.75</g>
                                 <b>1</b>
                                 <a>1</a>
@@ -7834,7 +7834,7 @@
                         <data>
                             <position>
                                 <x>-5</x>
-                                <y>4.6</y>
+                                <y>4.5999999</y>
                                 <z>-4.5</z>
                             </position>
                             <rotation>
@@ -7854,7 +7854,7 @@
                         <type>Point Light</type>
                         <data>
                             <color>
-                                <r>0.15</r>
+                                <r>0.15000001</r>
                                 <g>0.75</g>
                                 <b>1</b>
                                 <a>1</a>
@@ -7880,8 +7880,8 @@
                         <data>
                             <position>
                                 <x>-5</x>
-                                <y>4.6</y>
-                                <z>3.9</z>
+                                <y>4.5999999</y>
+                                <z>3.9000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -7900,7 +7900,7 @@
                         <type>Point Light</type>
                         <data>
                             <color>
-                                <r>0.15</r>
+                                <r>0.15000001</r>
                                 <g>0.75</g>
                                 <b>1</b>
                                 <a>1</a>
@@ -7926,7 +7926,7 @@
                         <data>
                             <position>
                                 <x>4</x>
-                                <y>4.6</y>
+                                <y>4.5999999</y>
                                 <z>-4.5</z>
                             </position>
                             <rotation>
@@ -7946,7 +7946,7 @@
                         <type>Point Light</type>
                         <data>
                             <color>
-                                <r>0.15</r>
+                                <r>0.15000001</r>
                                 <g>0.75</g>
                                 <b>1</b>
                                 <a>1</a>
@@ -7972,8 +7972,8 @@
                         <data>
                             <position>
                                 <x>4</x>
-                                <y>4.6</y>
-                                <z>3.9</z>
+                                <y>4.5999999</y>
+                                <z>3.9000001</z>
                             </position>
                             <rotation>
                                 <x>0</x>
@@ -7992,7 +7992,7 @@
                         <type>Point Light</type>
                         <data>
                             <color>
-                                <r>0.15</r>
+                                <r>0.15000001</r>
                                 <g>0.75</g>
                                 <b>1</b>
                                 <a>1</a>

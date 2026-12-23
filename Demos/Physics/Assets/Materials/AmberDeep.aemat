@@ -11,10 +11,14 @@
     </settings>
     <uniforms>
         <uniform>
+            <name>u_AlphaClippingThreshold</name>
+            <value>0</value>
+        </uniform>
+        <uniform>
             <name>u_Diffuse</name>
             <value>
-                <x>0.79</x>
-                <y>0.42</y>
+                <x>0.79000002</x>
+                <y>0.41999999</y>
                 <z>0</z>
                 <w>1</w>
             </value>
