@@ -188,7 +188,7 @@ void AmberCore::ECS::Components::CTransform::OnDeserialize(tinyxml2::XMLDocument
 	Helpers::Serializer::DeserializeQuat(p_doc, p_node, "rotation", rotation);
 	Helpers::Serializer::DeserializeVec3(p_doc, p_node, "scale", scale);
 
-	m_transform.GenerateMatricesLocal(position, AmberMaths::Transform::GetClosestRotationEuler(rotation, m_transform.GetLocalRotationEuler()), scale);
+	m_transform.GenerateMatricesLocal(position, rotation, scale);
 }
 
 void AmberCore::ECS::Components::CTransform::OnInspector(AmberUI::WidgetContainer& p_root)

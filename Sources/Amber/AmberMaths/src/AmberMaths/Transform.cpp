@@ -93,6 +93,21 @@ void AmberMaths::Transform::GenerateMatricesLocal(const glm::vec3& p_position, c
 	UpdateWorldMatrix();
 }
 
+void AmberMaths::Transform::GenerateMatricesLocal(const glm::vec3& p_position, const glm::quat& p_rotation, const glm::vec3& p_scale)
+{
+	const glm::mat4 positionMatrix = glm::translate(glm::mat4(1.0f), p_position);
+	const glm::mat4 rotationMatrix = glm::mat4_cast(glm::normalize(p_rotation));
+	const glm::mat4 scaleMatrix = glm::scale(glm::mat4(1.0f), p_scale);
+
+	m_localMatrix = positionMatrix * rotationMatrix * scaleMatrix;
+	m_localPosition = p_position;
+	m_localRotationEuler = GetClosestRotationEuler(p_rotation, m_localRotationEuler);
+	m_localScale = p_scale;
+	m_localRotation = p_rotation;
+
+	UpdateWorldMatrix();
+}
+
 void AmberMaths::Transform::UpdateWorldMatrix()
 {
 	m_worldMatrix = HasParent() ? m_parent->m_worldMatrix * m_localMatrix : m_localMatrix;

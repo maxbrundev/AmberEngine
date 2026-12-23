@@ -18,6 +18,7 @@ namespace AmberMaths
 
 		void GenerateMatricesWorld(const glm::vec3& p_position, const glm::vec3& p_rotation, const glm::vec3& p_scale);
 		void GenerateMatricesLocal(const glm::vec3& p_position, const glm::vec3& p_rotation, const glm::vec3& p_scale);
+		void GenerateMatricesLocal(const glm::vec3& p_position, const glm::quat& p_rotation, const glm::vec3& p_scale);
 		void UpdateWorldMatrix();
 		void UpdateLocalMatrix();
 
@@ -62,11 +63,11 @@ namespace AmberMaths
 		const glm::mat4& GetLocalMatrix() const;
 		const glm::mat4& GetWorldMatrix() const;
 
-		static glm::vec3 GetClosestRotationEuler(const glm::quat& p_rotation, const glm::vec3& p_previousRotationEuler);
-
 	private:
 		void PreDecomposeWorldMatrix();
 		void PreDecomposeLocalMatrix();
+
+		static glm::vec3 GetClosestRotationEuler(const glm::quat& p_rotation, const glm::vec3& p_previousRotationEuler);
 
 	public:
 		TransformNotifier Notifier;
