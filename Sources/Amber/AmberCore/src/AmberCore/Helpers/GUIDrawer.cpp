@@ -71,14 +71,19 @@ void AmberCore::Helpers::GUIDrawer::DrawVec2(AmberUI::WidgetContainer& p_root, c
 {
 	CreateTitle(p_root, p_name);
 
+	auto gatherer([&p_data]()
+	{
+		return reinterpret_cast<const std::array<float, 2>&>(p_data);
+	});
+
+	auto provider([&p_data](std::array<float, 2> p_value)
+	{
+		p_data = reinterpret_cast<glm::vec2&>(p_value);
+	});
+
 	auto& dragMultipleScalars = p_root.CreateWidget<AmberUI::Widgets::DragMultipleScalars<float, 2>>(GetDataType<float>(), p_min, p_max, 0.0f, p_step, "", GetFormat<float>());
 
-	dragMultipleScalars.ValueChangedEvent += [&p_data](std::array<float, 2>& p_array)
-	{
-		auto& arrayData = reinterpret_cast<std::array<float, 2>&>(p_data);
-
-		arrayData = p_array;
-	};
+	dragMultipleScalars.SetGathererAndProvider(gatherer, provider);
 }
 
 void AmberCore::Helpers::GUIDrawer::DrawColor(AmberUI::WidgetContainer& p_root, const std::string& p_title, AmberRendering::Data::Color& p_color, bool p_hasAlpha)
