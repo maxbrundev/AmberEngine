@@ -217,6 +217,21 @@ void AmberCore::Resources::Material::FillUniform()
 	}
 }
 
+void AmberCore::Resources::Material::UpdateUniforms()
+{
+	const std::map<std::string, std::any> previousData = m_uniformsData;
+
+	FillUniform();
+
+	for (auto& [name, value] : m_uniformsData)
+	{
+		if (const auto previous = previousData.find(name); previous != previousData.end() && previous->second.type() == value.type())
+		{
+			value = previous->second;
+		}
+	}
+}
+
 const std::string& AmberCore::Resources::Material::GetName()
 {
 	return m_name;

@@ -7,6 +7,8 @@
 #include "AmberDebug/Logger.h"
 #include "AmberTools/Utils/String.h"
 
+AmberTools::Eventing::Event<AmberRendering::Resources::Shader&> AmberRendering::Resources::Loaders::ShaderLoader::RECOMPILED_EVENT;
+
 std::string AmberRendering::Resources::Loaders::ShaderLoader::FILE_TRACE;
 
 AmberRendering::Resources::Shader* AmberRendering::Resources::Loaders::ShaderLoader::Create(std::string p_filePath)
@@ -65,6 +67,8 @@ void AmberRendering::Resources::Loaders::ShaderLoader::Recompile(Shader& p_shade
 		p_shader.QueryUniforms();
 
 		AE_LOG_INFO("[COMPILE] \"" + FILE_TRACE + "\": Success!");
+
+		RECOMPILED_EVENT.Invoke(p_shader);
 	}
 	else
 	{

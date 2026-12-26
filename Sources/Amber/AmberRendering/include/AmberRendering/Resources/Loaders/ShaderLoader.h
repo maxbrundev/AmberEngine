@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AmberRendering/Resources/Shader.h"
+#include "AmberTools/Eventing/Event.h"
 
 namespace AmberRendering::Resources::Loaders
 {
@@ -22,6 +23,10 @@ namespace AmberRendering::Resources::Loaders
 		static uint32_t CreateDefaultShader();
 		static uint32_t CompileShader(uint32_t p_type, const std::string& p_source, uint32_t p_program);
 
+	public:
+		static AmberTools::Eventing::Event<Shader&> RECOMPILED_EVENT;
+
+	private:
 		static std::string FILE_TRACE;
 	};
 }

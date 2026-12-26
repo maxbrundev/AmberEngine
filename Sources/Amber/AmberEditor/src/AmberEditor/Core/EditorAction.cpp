@@ -57,6 +57,19 @@ m_panelsManager(p_panelsManager)
 		}
 	};
 
+	AmberRendering::Resources::Loaders::ShaderLoader::RECOMPILED_EVENT += [this](AmberRendering::Resources::Shader& p_shader)
+	{
+		for (auto& [id, material] : m_context.MaterialManager.GetResources())
+		{
+			if (material->GetShader() == &p_shader)
+			{
+				material->UpdateUniforms();
+			}
+		}
+
+		EDITOR_PANEL(AmberEditor::Panels::MaterialEditor, "Material Editor").Refresh();
+	};
+
 	m_context.SceneManager.SceneUnloadEvent += [this]
 	{
 		if (!m_selectedActors.empty())

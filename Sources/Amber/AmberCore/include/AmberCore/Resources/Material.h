@@ -17,6 +17,7 @@ namespace AmberCore::Resources
 
 		bool HasShader() const;
 		void FillUniform();
+		void UpdateUniforms();
 
 		template<typename T>
 		void SetUniform(const std::string p_key, const T& p_value)
