@@ -84,6 +84,45 @@ void AmberEditor::Panels::SceneView::Update(float p_deltaTime)
 
 	HandleRectangleSelectInputs();
 	UpdateSelectedActorsTransform();
+
+	m_isVertexSnapping = EDITOR_CONTEXT(InputManager)->GetKey(AmberWindowing::Inputs::EKey::KEY_V) == AmberWindowing::Inputs::EKeyState::KEY_DOWN && EDITOR_EXEC(IsAnyActorSelected()) && IsFocused() && !m_cameraController.IsRightMousePressed();
+
+	if (m_isVertexSnapping)
+	{
+		const std::vector<AmberCore::ECS::Actor*>& selectedActors = EDITOR_EXEC(GetSelectedActors());
+
+		if (selectedActors.size() == 1)
+		{
+			AmberCore::ECS::Actor* selectedActor = selectedActors[0];
+
+			if (EDITOR_CONTEXT(InputManager)->GetMouseButton(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_LEFT) != AmberWindowing::Inputs::EMouseButtonState::MOUSE_DOWN)
+			{
+				m_isVertexSnappingFound = FindNearestSnappingVertex(*selectedActor, m_vertexSnappingWorldPosition);
+			}
+
+			if (m_isVertexSnappingFound && EDITOR_CONTEXT(InputManager)->GetMouseButton(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_LEFT) == AmberWindowing::Inputs::EMouseButtonState::MOUSE_DOWN)
+			{
+				if (m_highlightedActor.has_value())
+				{
+					glm::vec3 vertexSnappingTargetWorldPosition;
+
+					const bool isVertexSnappingTargetFound = FindNearestSnappingVertex(m_highlightedActor->get(), vertexSnappingTargetWorldPosition, m_vertexSnapMaxDistance);
+
+					if (isVertexSnappingTargetFound)
+					{
+						const glm::vec3 targetPosition = selectedActor->Transform.GetWorldPosition() + (vertexSnappingTargetWorldPosition - m_vertexSnappingWorldPosition);
+
+						selectedActor->Transform.SetWorldPosition(targetPosition);
+						m_vertexSnappingWorldPosition = vertexSnappingTargetWorldPosition;
+					}
+				}
+			}
+		}
+	}
+	else
+	{
+		m_isVertexSnappingFound = false;
+	}
 }
 
 void AmberEditor::Panels::SceneView::RenderSceneForActorPicking()
@@ -98,19 +137,22 @@ void AmberEditor::Panels::SceneView::RenderSceneForActorPicking()
 	baseRenderer.SetClearColor(1.0f, 1.0f, 1.0f);
 	baseRenderer.Clear();
 
-	m_editorRenderer.RenderSceneForActorPicking();
+	const std::vector<AmberCore::ECS::Actor*>& selectedActors = EDITOR_EXEC(GetSelectedActors());
+
+	m_editorRenderer.RenderSceneForActorPicking(m_isVertexSnapping && m_isVertexSnappingFound ? selectedActors[0] : nullptr);
 
 	if (EDITOR_EXEC(IsAnyActorSelected()))
 	{
-		const std::vector<AmberCore::ECS::Actor*>& selectedActors = EDITOR_EXEC(GetSelectedActors());
-
 		const size_t selectedActorsCount = selectedActors.size();
 
 		baseRenderer.Clear(false, true, false);
 
 		if (selectedActorsCount == 1)
 		{
-			m_editorRenderer.RenderGizmo(selectedActors.front()->Transform.GetWorldPosition(), selectedActors.front()->Transform.GetWorldRotation(), m_currentOperation, true);
+			if (!m_isVertexSnapping || !m_isVertexSnappingFound)
+			{
+				m_editorRenderer.RenderGizmo(selectedActors.front()->Transform.GetWorldPosition(), selectedActors.front()->Transform.GetWorldRotation(), m_currentOperation, true);
+			}
 		}
 		else if (selectedActorsCount > 1)
 		{
@@ -191,7 +233,7 @@ void AmberEditor::Panels::SceneView::HandleActorPicking()
 					m_gizmoOperations.StartPicking(m_selectionTransform, m_cameraPosition, m_currentOperation, direction.value());
 				}
 			}
-			else
+			else if (!m_isVertexSnapping)
 			{
 				if (actorUnderMouse)
 				{
@@ -288,7 +330,14 @@ void AmberEditor::Panels::SceneView::RenderScene(uint8_t p_defaultRenderState)
 
 		if (selectedActorsCount == 1)
 		{
-			m_editorRenderer.RenderGizmo(selectedActors.front()->Transform.GetWorldPosition(), selectedActors.front()->Transform.GetWorldRotation(), m_currentOperation, false, highlightedAxis);
+			if (m_isVertexSnapping && m_isVertexSnappingFound)
+			{
+				m_editorRenderer.RenderGizmo(m_vertexSnappingWorldPosition, glm::quat(), Core::EGizmoOperation::TRANSLATE, false, -1);
+			}
+			else
+			{
+				m_editorRenderer.RenderGizmo(selectedActors.front()->Transform.GetWorldPosition(), selectedActors.front()->Transform.GetWorldRotation(), m_currentOperation, false, highlightedAxis);
+			}
 		}
 		else if (selectedActorsCount > 1)
 		{
@@ -458,6 +507,78 @@ void AmberEditor::Panels::SceneView::RebuildSelectedActorsData()
 			m_selectedActorsData.push_back(selectedActorData);
 		}
 	}
+}
+
+bool AmberEditor::Panels::SceneView::FindNearestSnappingVertex(AmberCore::ECS::Actor& p_actor, glm::vec3& p_nearestFoundVertex, const float p_maxSnapDistance)
+{
+	bool isVertexSnappingFound = false;
+
+	AmberCore::ECS::Components::CModelRenderer* modelRenderer = p_actor.GetComponent<AmberCore::ECS::Components::CModelRenderer>();
+
+	if (modelRenderer != nullptr)
+	{
+		AmberRendering::Resources::Model* model = modelRenderer->GetModel();
+
+		if (model != nullptr)
+		{
+			glm::vec2 windowSize = glm::vec2(GetSafeSize().first, GetSafeSize().second);
+
+			auto [mouseX, mouseY] = EDITOR_CONTEXT(InputManager)->GetMousePosition();
+			mouseX -= m_position.x;
+			mouseY -= m_position.y;
+			mouseY -= 25;
+
+			glm::vec2 mousePosition = glm::vec2(mouseX, mouseY);
+
+			auto& meshes = model->GetMeshes();
+
+			float nearestVertexDistance = std::numeric_limits<float>::max();
+			float nearestCameraDistance = std::numeric_limits<float>::max();
+
+			glm::vec4 nearestWorldPosition(0.0f);
+
+			for (auto mesh : meshes)
+			{
+				auto& vertexPositions = mesh->GetVertexPositions();
+
+				for (auto vertexPosition : vertexPositions)
+				{
+					glm::vec4 worldPosition = p_actor.Transform.GetWorldMatrix() * glm::vec4(vertexPosition, 1.0f);
+					glm::vec4 clipSpacePosition = m_camera.GetProjectionMatrix() * m_camera.GetViewMatrix() * worldPosition;
+
+					if (clipSpacePosition.w <= 0.0f)
+					{
+						continue;
+					}
+
+					glm::vec3 ndcSpacePosition = glm::vec3(clipSpacePosition) / clipSpacePosition.w;
+
+					glm::vec2 screenPosition;
+					screenPosition.x = ((ndcSpacePosition.x + 1.0f) / 2.0f) * windowSize.x;
+					screenPosition.y = ((1.0f - ndcSpacePosition.y) / 2.0f) * windowSize.y;
+
+					float distance = glm::distance(mousePosition, screenPosition);
+					float distanceFromCamera = glm::distance(glm::vec3(worldPosition), m_cameraPosition);
+
+					if (distance <= p_maxSnapDistance && (distance < nearestVertexDistance - m_vertexSnapThreshold || (abs(distance - nearestVertexDistance) <= m_vertexSnapThreshold && distanceFromCamera < nearestCameraDistance)))
+					{
+						nearestVertexDistance = distance;
+						nearestCameraDistance = distanceFromCamera;
+						nearestWorldPosition = worldPosition;
+
+						isVertexSnappingFound = true;
+					}
+				}
+			}
+
+			if (isVertexSnappingFound)
+			{
+				p_nearestFoundVertex = nearestWorldPosition;
+			}
+		}
+	}
+
+	return isVertexSnappingFound;
 }
 
 AmberEditor::Core::CameraController& AmberEditor::Panels::SceneView::GetCameraController()

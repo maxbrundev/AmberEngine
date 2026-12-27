@@ -26,6 +26,8 @@ namespace AmberRendering::Resources
 
 		uint32_t GetMaterialIndex() const;
 
+		const std::vector<glm::vec3>& GetVertexPositions() const;
+
 		const AmberRendering::Geometry::BoundingBox& GetBoundingBox() const;
 		const AmberRendering::Geometry::BoundingSphere& GetBoundingSphere() const;
 
@@ -38,6 +40,8 @@ namespace AmberRendering::Resources
 		const uint32_t m_vertexCount;
 		const uint32_t m_indicesCount;
 		const uint32_t m_materialIndex;
+
+		std::vector<glm::vec3> m_vertexPositions;
 
 		AmberRendering::Buffers::VertexArray m_vertexArray;
 		std::unique_ptr<AmberRendering::Buffers::VertexBuffer> m_vertexBuffer;

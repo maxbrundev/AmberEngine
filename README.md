@@ -42,6 +42,7 @@ AmberEngine is a personal 3D game engine written in C++ with Lua as its scriptin
 - Multiple actor selection with ctrl + click additive selection
 - Lasso selection with group gizmo transforms
 - Multiple selection Inspector
+- Vertex snapping with the V key
 - Hierarchy drag and drop in-between reordering
 - AABB and OBB frustum culling
 - Ambient box light OBB shading

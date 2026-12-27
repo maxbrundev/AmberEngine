@@ -15,7 +15,7 @@ namespace AmberEditor::Core
 		EditorRenderer(Context& p_context);
 		void InitMaterials();
 		void PreparePickingMaterial(AmberCore::ECS::Actor& p_actor, AmberCore::Resources::Material& p_material);
-		void RenderSceneForActorPicking();
+		void RenderSceneForActorPicking(const AmberCore::ECS::Actor* p_actorToIgnore = nullptr);
 		void RenderScene(const glm::vec3& p_cameraPosition, const AmberRendering::Entities::Camera& p_camera, const AmberRendering::Data::Frustum* p_customFrustum = nullptr);
 		void RenderUI() const;
 		void RenderCameras();

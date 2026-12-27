@@ -10,6 +10,13 @@ m_materialIndex(p_materialIndex)
 	InitBuffers(p_vertices, p_indices);
 	ComputeBoundingBox(p_vertices);
 	ComputeBoundingSphere(p_vertices);
+
+	m_vertexPositions.reserve(p_vertices.size());
+
+	for (const Geometry::Vertex& vertex : p_vertices)
+	{
+		m_vertexPositions.emplace_back(vertex.Position[0], vertex.Position[1], vertex.Position[2]);
+	}
 }
 
 AmberRendering::Resources::Mesh::~Mesh()
@@ -40,6 +47,11 @@ uint32_t AmberRendering::Resources::Mesh::GetIndexCount()
 uint32_t AmberRendering::Resources::Mesh::GetMaterialIndex() const
 {
 	return m_materialIndex;
+}
+
+const std::vector<glm::vec3>& AmberRendering::Resources::Mesh::GetVertexPositions() const
+{
+	return m_vertexPositions;
 }
 
 const AmberRendering::Geometry::BoundingBox& AmberRendering::Resources::Mesh::GetBoundingBox() const

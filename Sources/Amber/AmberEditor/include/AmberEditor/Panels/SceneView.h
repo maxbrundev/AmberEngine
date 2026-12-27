@@ -28,6 +28,8 @@ namespace AmberEditor::Panels
 
 		void RebuildSelectedActorsData();
 
+		bool FindNearestSnappingVertex(AmberCore::ECS::Actor& p_actor, glm::vec3& p_nearestFoundVertex, const float p_maxSnapDistance = std::numeric_limits<float>::max());
+
 	private:
 		AmberCore::SceneSystem::SceneManager& m_sceneManager;
 		AmberEditor::Core::CameraController m_cameraController;
@@ -41,6 +43,13 @@ namespace AmberEditor::Panels
 		glm::vec2 m_selectionEndPosition;
 
 		bool m_isSelecting = false;
+		bool m_isVertexSnapping = false;
+		bool m_isVertexSnappingFound = false;
+
+		float m_vertexSnapThreshold = 2.0f;
+		float m_vertexSnapMaxDistance = 50.0f;
+
+		glm::vec3 m_vertexSnappingWorldPosition;
 
 		AmberMaths::Transform m_selectionTransform;
 

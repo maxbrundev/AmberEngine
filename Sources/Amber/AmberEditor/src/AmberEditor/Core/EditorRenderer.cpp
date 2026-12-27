@@ -128,7 +128,7 @@ void AmberEditor::Core::EditorRenderer::PreparePickingMaterial(AmberCore::ECS::A
 	p_material.SetUniform("u_Diffuse", color);
 }
 
-void AmberEditor::Core::EditorRenderer::RenderSceneForActorPicking()
+void AmberEditor::Core::EditorRenderer::RenderSceneForActorPicking(const AmberCore::ECS::Actor* p_actorToIgnore)
 {
 	AmberCore::SceneSystem::Scene& scene = *m_context.SceneManager.GetCurrentScene();
 
@@ -139,6 +139,14 @@ void AmberEditor::Core::EditorRenderer::RenderSceneForActorPicking()
 
 		if (actor.IsActive())
 		{
+			if (p_actorToIgnore != nullptr)
+			{
+				if (actor.GetID() == p_actorToIgnore->GetID() || actor.IsDescendantOf(p_actorToIgnore))
+				{
+					continue;
+				}
+			}
+
 			if (AmberRendering::Resources::Model* model = modelRenderer->GetModel())
 			{
 				if (auto materialRenderer = modelRenderer->Owner.GetComponent<AmberCore::ECS::Components::CMaterialRenderer>())
