@@ -312,6 +312,8 @@ void AmberEditor::Core::CameraController::HandleMouse()
 {
 	if (m_rightMousePressed || m_middleMousePressed)
 	{
+		const bool isAnyActorSelected = EDITOR_EXEC(IsAnyActorSelected());
+
 		const auto [xPos, yPos] = m_inputManager.GetMousePosition();
 
 		if (m_isFirstMouse)
@@ -322,6 +324,11 @@ void AmberEditor::Core::CameraController::HandleMouse()
 			m_eulerRotation = glm::degrees(glm::eulerAngles(m_rotation));
 
 			m_eulerRotation = RemoveRoll(m_eulerRotation);
+
+			if (isAnyActorSelected)
+			{
+				ComputeActorTargetInfo();
+			}
 
 			m_isFirstMouse = false;
 		}
@@ -352,6 +359,12 @@ void AmberEditor::Core::CameraController::HandleMouse()
 			m_eulerRotation.x = std::max(std::min(m_eulerRotation.x, 90.0f), -90.0f);
 
 			m_rotation = glm::qua(glm::radians(m_eulerRotation));
+
+			if (isAnyActorSelected && m_inputManager.GetKey(AmberWindowing::Inputs::EKey::KEY_LEFT_ALT) == AmberWindowing::Inputs::EKeyState::KEY_DOWN)
+			{
+				float distance = glm::distance(m_position, m_actorTargetInfo.Position);
+				m_position = m_actorTargetInfo.Position - m_rotation * glm::vec3(0.0f, 0.0f, 1.0f) * distance;
+			}
 		}
 
 		if (m_middleMousePressed)
@@ -393,6 +406,7 @@ void AmberEditor::Core::CameraController::HandleMouseButtons(bool p_isHovered)
 	{
 		m_isFirstMiddleMouse = true;
 		m_middleMousePressed = false;
+		m_isFirstMouse = true;
 		m_window.SetCursorMode(AmberWindowing::Context::ECursorMode::NORMAL);
 	}
 }
