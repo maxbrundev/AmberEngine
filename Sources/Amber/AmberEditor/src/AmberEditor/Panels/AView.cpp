@@ -56,8 +56,8 @@ void AmberEditor::Panels::AView::Update(float p_deltaTime)
 
 	const AmberWindowing::Inputs::InputManager& inputManager = *EDITOR_CONTEXT(InputManager);
 
-	// ImGui only gives the focus to a window on a left click.
-	if (IsHovered() && (inputManager.IsMouseButtonPressed(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_RIGHT) || inputManager.IsMouseButtonPressed(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_MIDDLE)))
+	// ImGui only focuses a window on a left click, and only if the click does not remove the active field.
+	if (IsHovered() && (inputManager.IsMouseButtonPressed(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_RIGHT) || inputManager.IsMouseButtonPressed(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_LEFT) || inputManager.IsMouseButtonPressed(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_MIDDLE)))
 	{
 		Focus();
 	}
