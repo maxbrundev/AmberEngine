@@ -23,17 +23,17 @@ The Sponza atrium of the Khronos glTF sample assets at night, drawn with the `St
 
 ## Shaders
 
-Amber Engine has no particle system. The particles of the demo are one plane drawn many times by its material (the GPU Instances setting), and the vertex shader places every instance from its number and the time. The shaders of the demo are in `Assets/Shaders`:
+Amber Engine has no particle system. The particles of the demo are one plane drawn many times by its material (the GPU Instances setting), and the vertex shader places every instance from its number and the time. The shaders of the demo are in `Assets/Shaders`. Each shader is explained [step by step](https://www.maxbrundev.com/amber-engine/shaders/), with live pictures:
 
 | Shader | Use |
 |---|---|
-| `Particles.glsl` | Particles that are born on a disc and rise. The flames, the sparks, the smoke and the candle flames are four materials of this shader. |
-| `Fireflies.glsl` | Particles that wander in a box, the fireflies of the nave. |
-| `Embers.glsl` | Glowing coals made with cellular noise. |
-| `Water.glsl` | The water of the basins: waves made of four sines, the reflection of the lights and a Fresnel term. |
-| `Sky.glsl` | The night sky: stars and a moon, drawn on a large sphere. |
-| `LightShaft.glsl` | The moon rays, cylinders drawn with additive blending. |
-| `Cloth.glsl` | The `StandardPBR` shader of the engine with wind in the vertex shader, for the curtains and the drapes. |
+| [`Particles.glsl`](https://www.maxbrundev.com/amber-engine/shaders/particles.html) | Particles that are born on a disc and rise. The flames, the sparks, the smoke and the candle flames are four materials of this shader. |
+| [`Fireflies.glsl`](https://www.maxbrundev.com/amber-engine/shaders/fireflies.html) | Particles that wander in a box, the fireflies of the nave. |
+| [`Embers.glsl`](https://www.maxbrundev.com/amber-engine/shaders/embers.html) | Glowing coals made with cellular noise. |
+| [`Water.glsl`](https://www.maxbrundev.com/amber-engine/shaders/water.html) | The water of the basins: waves made of four sines, the reflection of the lights and a Fresnel term. |
+| [`Sky.glsl`](https://www.maxbrundev.com/amber-engine/shaders/sky.html) | The night sky: stars and a moon, drawn on a large sphere. |
+| [`LightShaft.glsl`](https://www.maxbrundev.com/amber-engine/shaders/lightshaft.html) | The moon rays, cylinders drawn with additive blending. |
+| [`Cloth.glsl`](https://www.maxbrundev.com/amber-engine/shaders/cloth.html) | The `StandardPBR` shader of the engine with wind in the vertex shader, for the curtains and the drapes. |
 
 The number of fireflies (600) and of particles is the GPU Instances setting of each material: raise it to load the renderer.
 

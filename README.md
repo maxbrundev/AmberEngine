@@ -54,6 +54,8 @@ Two projects to open with the editor, in the [Demos](Demos) folder:
 - [Physics](Demos/Physics): a pool that fills with cubes. Space drops a burst of cubes, R removes them all.
 - [Rendering](Demos/Rendering): the Sponza atrium at night with the PBR shader, fire, water and custom shaders.
 
+The shaders of the rendering demo are explained [step by step](https://www.maxbrundev.com/amber-engine/shaders/).
+
 ## Gallery
 Screenshots of the [rendering demo](Demos/Rendering).
 
