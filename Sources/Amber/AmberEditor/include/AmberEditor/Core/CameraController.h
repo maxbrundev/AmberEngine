@@ -34,7 +34,7 @@ namespace AmberEditor::Core
 	private:
 		void HandleCameraDestinations(float p_deltaTime);
 		void HandleInputs(float p_deltaTime);
-		void HandleMouse();
+		void HandleMouse(float p_deltaTime);
 		void HandleMouseButtons(bool p_isHovered);
 		void HandleCameraZoom() const;
 
@@ -65,11 +65,13 @@ namespace AmberEditor::Core
 		float m_focusLerpCoefficient = 6.0f;
 
 		bool m_isFirstMouse = true;
+		bool m_isFirstOrbit = true;
 		bool m_isFirstMiddleMouse = true;
 		bool m_rightMousePressed = false;
 		bool m_middleMousePressed = false;
 
 		glm::vec3 m_targetPosition;
+		glm::vec3 m_orbitPoint;
 		glm::vec3 m_currentMovement;
 
 		ActorTargetInfo m_actorTargetInfo;

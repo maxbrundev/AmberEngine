@@ -104,8 +104,8 @@ void AmberEditor::Core::CameraController::Update(float p_deltaTime, bool p_isHov
 	else if (p_isHovered)
 	{
 		HandleInputs(p_deltaTime);
-		HandleMouse();
 		HandleCameraZoom();
+		HandleMouse(p_deltaTime);
 	}
 
 	HandleMouseButtons(p_isHovered);
@@ -308,7 +308,7 @@ glm::vec3 RemoveRoll(const glm::vec3& p_eulerRotation)
 	return result;
 }
 
-void AmberEditor::Core::CameraController::HandleMouse()
+void AmberEditor::Core::CameraController::HandleMouse(float p_deltaTime)
 {
 	if (m_rightMousePressed || m_middleMousePressed)
 	{
@@ -362,8 +362,22 @@ void AmberEditor::Core::CameraController::HandleMouse()
 
 			if (isAnyActorSelected && m_inputManager.GetKey(AmberWindowing::Inputs::EKey::KEY_LEFT_ALT) == AmberWindowing::Inputs::EKeyState::KEY_DOWN)
 			{
-				float distance = glm::distance(m_position, m_actorTargetInfo.Position);
-				m_position = m_actorTargetInfo.Position - m_rotation * glm::vec3(0.0f, 0.0f, 1.0f) * distance;
+				if (m_isFirstOrbit)
+				{
+					m_orbitPoint = m_position + m_rotation * glm::vec3(0.0f, 0.0f, 1.0f) * glm::distance(m_position, m_actorTargetInfo.Position);
+					m_isFirstOrbit = false;
+				}
+
+				float distance = glm::distance(m_position, m_orbitPoint);
+
+				distance = std::max(distance, m_actorTargetInfo.Distance * 0.5f);
+
+				m_orbitPoint = glm::lerp(m_orbitPoint, m_actorTargetInfo.Position, 10.0f * p_deltaTime);
+				m_position = m_orbitPoint - m_rotation * glm::vec3(0.0f, 0.0f, 1.0f) * distance;
+			}
+			else
+			{
+				m_isFirstOrbit = true;
 			}
 		}
 
@@ -392,6 +406,7 @@ void AmberEditor::Core::CameraController::HandleMouseButtons(bool p_isHovered)
 	if (m_rightMousePressed && m_inputManager.IsMouseButtonReleased(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_RIGHT))
 	{
 		m_isFirstMouse = true;
+		m_isFirstOrbit = true;
 		m_rightMousePressed = false;
 		m_window.SetCursorMode(AmberWindowing::Context::ECursorMode::NORMAL);
 	}
