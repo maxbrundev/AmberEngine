@@ -13,7 +13,7 @@ m_frameBuffer(256, 144),
 m_editorRenderer(AmberTools::Global::ServiceLocator::Get<AmberEditor::Core::Editor>().GetRenderer())
 {
 	m_cameraPosition = { -10.0f, 3.0f, 10.0f };
-	m_cameraRotation = glm::quat({ 0.0f, 135.0f, 0.0f });
+	m_cameraRotation = glm::quat(glm::radians(glm::vec3(0.0f, 135.0f, 0.0f)));
 
 	m_image = &CreateWidget<AmberUI::Widgets::Image>(m_frameBuffer.GetTextureID(), glm::vec2{ 0.f, 0.f });
 	Settings.Scrollable = false;

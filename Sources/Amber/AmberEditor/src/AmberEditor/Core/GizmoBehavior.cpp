@@ -194,7 +194,7 @@ void AmberEditor::Core::GizmoBehavior::ApplyRotation(const glm::mat4& p_viewMatr
 		rotationCoefficient = SnapValue(rotationCoefficient, Settings::EditorSettings::ROTATION_SNAP_UNIT);
 	}
 
-	glm::quat rotationToApply = glm::quat(glm::vec3(GetFakeDirection() * rotationCoefficient));
+	glm::quat rotationToApply = glm::quat(glm::radians(GetFakeDirection() * rotationCoefficient));
 
 	if (m_target)
 	{
