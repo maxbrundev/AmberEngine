@@ -31,7 +31,42 @@ m_cameraController(m_camera, m_cameraPosition, m_cameraRotation)
 			EDITOR_EXEC(LoadSceneFromDisk(path));
 			break;
 		case AmberTools::Utils::PathParser::EFileType::MODEL:
-			EDITOR_EXEC(CreateActorWithModel(path, true));
+			{
+				auto& actor = EDITOR_EXEC(CreateActorWithModel(path, true));
+
+				// TODO: Encapsulate the computation, it's a duplication of Gizmo GetMouseRay.
+				auto [winWidth, winHeight] = GetSafeSize();
+
+				auto [mouseX, mouseY] = EDITOR_CONTEXT(InputManager)->GetMousePosition();
+				mouseX -= m_position.x;
+				mouseY -= m_position.y;
+				mouseY -= 25;
+
+				float x = 2.0f * (mouseX / winWidth) - 1.0f;
+				float y = 1.0f - 2.0f * (mouseY / winHeight);
+
+				glm::mat4 inverseView = glm::inverse(m_camera.GetViewMatrix());
+				glm::mat4 inverseProjection = glm::inverse(m_camera.GetProjectionMatrix());
+
+				glm::mat4 inverseViewProjection = inverseView * inverseProjection;
+
+				glm::vec4 nearestPoint = inverseViewProjection * glm::vec4(x, y, -1.0f, 1.0f);
+				glm::vec4 farthestPoint = inverseViewProjection * glm::vec4(x, y, 1.0f, 1.0f);
+
+				glm::vec3 mouseRay = glm::normalize(glm::vec3(farthestPoint.x, farthestPoint.y, farthestPoint.z) * nearestPoint.w - glm::vec3(nearestPoint.x, nearestPoint.y, nearestPoint.z) * farthestPoint.w);
+
+				float distance = -m_cameraController.GetPosition().y / mouseRay.y;
+
+				// TODO: Clean the raw values.
+				if (distance < 0.0f || distance > 100.0f)
+				{
+					distance = 10.0f;
+				}
+
+				glm::vec3 destination = m_cameraController.GetPosition() + mouseRay * distance;
+
+				actor.Transform.SetWorldPosition(destination);
+			}
 			break;
 		}
 	};
