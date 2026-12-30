@@ -7,7 +7,7 @@
 
 float SnapValue(float p_value, float p_step)
 {
-	return p_value - std::fmod(p_value, p_step);
+	return std::round(p_value / p_step) * p_step;
 }
 
 glm::vec3 SnapValue(const glm::vec3& p_value, float p_step)
