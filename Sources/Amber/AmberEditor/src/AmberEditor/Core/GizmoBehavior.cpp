@@ -161,12 +161,14 @@ void AmberEditor::Core::GizmoBehavior::ApplyTranslation(const glm::mat4& p_viewM
 
 	glm::vec3 translationVector = point - planePoint + m_initialOffset;
 
+	float translationCoefficient = glm::dot(translationVector, direction);
+
 	if (IsSnappedBehaviorEnabled())
 	{
-		translationVector = SnapValue(translationVector, Settings::EditorSettings::TRANSLATION_SNAP_UNIT);
+		translationCoefficient = SnapValue(translationCoefficient, Settings::EditorSettings::TRANSLATION_SNAP_UNIT);
 	}
 
-	glm::vec3 projectedPoint = planePoint + direction * glm::dot(translationVector, direction);
+	glm::vec3 projectedPoint = planePoint + direction * translationCoefficient;
 
 	if (m_target)
 	{
