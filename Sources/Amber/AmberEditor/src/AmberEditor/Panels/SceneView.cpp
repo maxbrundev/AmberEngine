@@ -99,7 +99,8 @@ void AmberEditor::Panels::SceneView::Update(float p_deltaTime)
 
 	m_cameraController.Update(p_deltaTime, IsHovered());
 
-	if (IsFocused() && !m_cameraController.IsRightMousePressed())
+	// TODO: Allow changing the gizmo operation while picking, by restarting from the current transform and mouse position to avoid a jump.
+	if (IsFocused() && !m_cameraController.IsRightMousePressed() && !m_gizmoOperations.IsPicking())
 	{
 		if (EDITOR_CONTEXT(InputManager)->IsKeyPressed(AmberWindowing::Inputs::EKey::KEY_W))
 		{
