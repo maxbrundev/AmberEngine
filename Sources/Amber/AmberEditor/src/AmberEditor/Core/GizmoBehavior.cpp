@@ -128,7 +128,7 @@ glm::vec2 AmberEditor::Core::GizmoBehavior::GetScreenDirection(const glm::mat4& 
 
 void AmberEditor::Core::GizmoBehavior::ApplyTranslation(const glm::mat4& p_viewMatrix, const glm::mat4& p_projectionMatrix, const glm::vec3& p_cameraPosition, const glm::vec2& p_viewSize)
 {
-	glm::vec3 ray = GetMouseRay(m_currentMouse, p_viewMatrix, p_projectionMatrix, p_viewSize);
+	glm::vec3 mouseRay = glm::normalize(GetMouseRay(m_currentMouse, p_viewMatrix, p_projectionMatrix, p_viewSize));
 
 	const glm::vec3 planeTangent = glm::cross(GetRealDirection(true), (m_target ? m_target->Transform.GetWorldPosition() : m_targetTransform->GetWorldPosition()) - p_cameraPosition);
 	const glm::vec3 planeNormal = glm::cross(GetRealDirection(true), planeTangent);
@@ -137,21 +137,21 @@ void AmberEditor::Core::GizmoBehavior::ApplyTranslation(const glm::mat4& p_viewM
 
 	glm::vec3 planePoint = m_originalTransform.GetWorldPosition();
 
-	const float denom = glm::dot(ray, planeNormal);
+	const float rayDotNormal = glm::dot(mouseRay, planeNormal);
 
-	if (std::abs(denom) <= 0.001f)
+	if (std::abs(rayDotNormal) <= 0.001f)
 	{
 		return;
 	}
 
-	const float t = glm::dot(planePoint - p_cameraPosition, planeNormal) / denom;
+	const float distance = glm::dot(planePoint - p_cameraPosition, planeNormal) / rayDotNormal;
 
-	if (t <= 0.001f)
+	if (distance < 0.0f)
 	{
 		return;
 	}
 
-	glm::vec3 point = p_cameraPosition + ray * t;
+	glm::vec3 point = p_cameraPosition + mouseRay * distance;
 
 	if (m_firstPick)
 	{
