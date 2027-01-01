@@ -37,13 +37,10 @@ m_cameraController(m_camera, m_cameraPosition, m_cameraRotation)
 				// TODO: Encapsulate the computation, it's a duplication of Gizmo GetMouseRay.
 				auto [winWidth, winHeight] = GetSafeSize();
 
-				auto [mouseX, mouseY] = EDITOR_CONTEXT(InputManager)->GetMousePosition();
-				mouseX -= m_position.x;
-				mouseY -= m_position.y;
-				mouseY -= 25;
+				const glm::vec2 mousePosition = GetMousePosition();
 
-				float x = 2.0f * (mouseX / winWidth) - 1.0f;
-				float y = 1.0f - 2.0f * (mouseY / winHeight);
+				float x = 2.0f * (mousePosition.x / winWidth) - 1.0f;
+				float y = 1.0f - 2.0f * (mousePosition.y / winHeight);
 
 				glm::mat4 inverseView = glm::inverse(m_camera.GetViewMatrix());
 				glm::mat4 inverseProjection = glm::inverse(m_camera.GetProjectionMatrix());
@@ -80,8 +77,9 @@ m_cameraController(m_camera, m_cameraPosition, m_cameraRotation)
 	{
 		if (m_isSelecting)
 		{
-			const glm::vec2 start = m_position + m_selectionStartPosition;
-			const glm::vec2 end = m_position + m_selectionEndPosition;
+			const glm::vec2 imagePosition = m_position + glm::vec2(0.0f, ImGui::GetFrameHeight());
+			const glm::vec2 start = imagePosition + m_selectionStartPosition;
+			const glm::vec2 end = imagePosition + m_selectionEndPosition;
 
 			ImGui::GetWindowDrawList()->AddRect(ImVec2(std::min(start.x, end.x), std::min(start.y, end.y)), ImVec2(std::max(start.x, end.x), std::max(start.y, end.y)), ImGui::GetColorU32(ImVec4(0.0f, 0.47f, 0.84f, 1.0f)));
 		}
@@ -223,15 +221,12 @@ void AmberEditor::Panels::SceneView::HandleActorPicking()
 	{
 		RenderSceneForActorPicking();
 
-		auto [mouseX, mouseY] = inputManager.GetMousePosition();
-		mouseX -= m_position.x;
-		mouseY -= m_position.y;
-		mouseY = GetSafeSize().second - mouseY + 25;
+		const glm::vec2 mousePosition = GetMousePosition();
 
 		m_actorPickingFramebuffer.Bind();
 
 		uint8_t pixel[3];
-		EDITOR_CONTEXT(Renderer)->GetDriver().ReadPixels(static_cast<int>(mouseX), static_cast<int>(mouseY), 1, 1, AmberRendering::Settings::EPixelDataFormat::RGB, AmberRendering::Settings::EPixelDataType::UNSIGNED_BYTE, pixel);
+		EDITOR_CONTEXT(Renderer)->GetDriver().ReadPixels(static_cast<int>(mousePosition.x), static_cast<int>(GetSafeSize().second - mousePosition.y), 1, 1, AmberRendering::Settings::EPixelDataFormat::RGB, AmberRendering::Settings::EPixelDataType::UNSIGNED_BYTE, pixel);
 
 		m_actorPickingFramebuffer.Unbind();
 
@@ -299,11 +294,9 @@ void AmberEditor::Panels::SceneView::HandleActorPicking()
 
 	if (m_gizmoOperations.IsPicking())
 	{
-		std::pair<double, double> mousePosition = EDITOR_CONTEXT(InputManager)->GetMousePosition();
-
 		auto [winWidth, winHeight] = GetSafeSize();
 
-		m_gizmoOperations.SetCurrentMouse({ static_cast<float>(mousePosition.first - m_position.x), static_cast<float>(mousePosition.second - m_position.y) });
+		m_gizmoOperations.SetCurrentMouse(GetMousePosition());
 		m_gizmoOperations.ApplyOperation(m_camera.GetViewMatrix(), m_camera.GetProjectionMatrix(), m_cameraPosition, { static_cast<float>(winWidth), static_cast<float>(winHeight) });
 	}
 }
@@ -417,11 +410,7 @@ void AmberEditor::Panels::SceneView::HandleRectangleSelectInputs()
 
 	if (EDITOR_CONTEXT(InputManager)->GetKey(AmberWindowing::Inputs::EKey::KEY_LEFT_CONTROL) == AmberWindowing::Inputs::EKeyState::KEY_DOWN && EDITOR_CONTEXT(InputManager)->IsMouseButtonPressed(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_LEFT) && !m_cameraController.IsRightMousePressed() && !m_highlightedGizmoDirection.has_value() && IsHovered())
 	{
-		auto [mouseX, mouseY] = EDITOR_CONTEXT(InputManager)->GetMousePosition();
-		mouseX -= m_position.x;
-		mouseY -= m_position.y;
-
-		m_selectionStartPosition = glm::vec2(mouseX, mouseY);
+		m_selectionStartPosition = GetMousePosition();
 		m_selectionEndPosition = m_selectionStartPosition;
 
 		m_isSelecting = true;
@@ -429,11 +418,7 @@ void AmberEditor::Panels::SceneView::HandleRectangleSelectInputs()
 
 	if (EDITOR_CONTEXT(InputManager)->GetKey(AmberWindowing::Inputs::EKey::KEY_LEFT_CONTROL) == AmberWindowing::Inputs::EKeyState::KEY_DOWN && EDITOR_CONTEXT(InputManager)->GetMouseButton(AmberWindowing::Inputs::EMouseButton::MOUSE_BUTTON_LEFT) == AmberWindowing::Inputs::EMouseButtonState::MOUSE_DOWN && m_isSelecting)
 	{
-		auto [mouseX, mouseY] = EDITOR_CONTEXT(InputManager)->GetMousePosition();
-		mouseX -= m_position.x;
-		mouseY -= m_position.y;
-
-		m_selectionEndPosition = glm::vec2(mouseX, mouseY);
+		m_selectionEndPosition = GetMousePosition();
 
 		if (m_selectionEndPosition != m_selectionStartPosition)
 		{
@@ -559,12 +544,7 @@ bool AmberEditor::Panels::SceneView::FindNearestSnappingVertex(AmberCore::ECS::A
 		{
 			glm::vec2 windowSize = glm::vec2(GetSafeSize().first, GetSafeSize().second);
 
-			auto [mouseX, mouseY] = EDITOR_CONTEXT(InputManager)->GetMousePosition();
-			mouseX -= m_position.x;
-			mouseY -= m_position.y;
-			mouseY -= 25;
-
-			glm::vec2 mousePosition = glm::vec2(mouseX, mouseY);
+			glm::vec2 mousePosition = GetMousePosition();
 
 			auto& meshes = model->GetMeshes();
 

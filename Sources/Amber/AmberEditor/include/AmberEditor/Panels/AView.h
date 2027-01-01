@@ -29,6 +29,8 @@ namespace AmberEditor::Panels
 		AmberRendering::Entities::Camera& GetCamera();
 
 	protected:
+		glm::vec2 GetMousePosition() const;
+
 		virtual void DrawImplementation() override;
 		virtual void RenderImplementation() = 0;
 

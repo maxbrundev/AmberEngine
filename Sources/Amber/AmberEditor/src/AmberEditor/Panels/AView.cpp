@@ -114,3 +114,11 @@ AmberRendering::Entities::Camera& AmberEditor::Panels::AView::GetCamera()
 {
 	return m_camera;
 }
+
+glm::vec2 AmberEditor::Panels::AView::GetMousePosition() const
+{
+	std::pair<double, double> mousePosition = EDITOR_CONTEXT(InputManager)->GetMousePosition();
+
+	// The image starts below the title bar.
+	return glm::vec2(mousePosition.first, mousePosition.second) - m_position - glm::vec2(0.0f, ImGui::GetFrameHeight());
+}
