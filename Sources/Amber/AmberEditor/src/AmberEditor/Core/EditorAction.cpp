@@ -272,7 +272,7 @@ AmberCore::ECS::Actor& AmberEditor::Core::EditorAction::CreateEmptyActor(bool p_
 
 	if (m_actorSpawnMode == EActorSpawnMode::FRONT)
 	{
-		instance.Transform.SetLocalPosition(ComputeActorSpawnPoint(10.0f));
+		instance.Transform.SetWorldPosition(ComputeActorSpawnPoint(10.0f));
 	}
 
 	if (p_focusOnCreation)
