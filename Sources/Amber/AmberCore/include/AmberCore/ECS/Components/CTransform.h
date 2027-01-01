@@ -17,8 +17,8 @@ namespace AmberCore::ECS::Components
 		CTransform(Actor& p_owner, glm::vec3 p_localPosition = glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3 p_localRotation = glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3 p_localScale = glm::vec3(1.0f, 1.0f, 1.0f));
 		virtual ~CTransform() override = default;
 
-		void SetParent(CTransform& p_parent);
-		bool RemoveParent();
+		void SetParent(CTransform& p_parent, bool p_keepWorldTransform = true);
+		bool RemoveParent(bool p_keepWorldTransform = true);
 		bool HasParent() const;
 		void SetLocalPosition(glm::vec3 p_newPosition);
 		void SetLocalRotationEuler(glm::vec3 p_newRotation);

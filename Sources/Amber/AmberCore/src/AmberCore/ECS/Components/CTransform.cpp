@@ -11,14 +11,14 @@ AComponent(p_owner)
 	m_transform.GenerateMatricesLocal(p_localPosition, p_localRotation, p_localScale);
 }
 
-void AmberCore::ECS::Components::CTransform::SetParent(CTransform& p_parent)
+void AmberCore::ECS::Components::CTransform::SetParent(CTransform& p_parent, bool p_keepWorldTransform)
 {
-	m_transform.SetParent(p_parent.GetTransform());
+	m_transform.SetParent(p_parent.GetTransform(), p_keepWorldTransform);
 }
 
-bool AmberCore::ECS::Components::CTransform::RemoveParent()
+bool AmberCore::ECS::Components::CTransform::RemoveParent(bool p_keepWorldTransform)
 {
-	return m_transform.RemoveParent();
+	return m_transform.RemoveParent(p_keepWorldTransform);
 }
 
 bool AmberCore::ECS::Components::CTransform::HasParent() const

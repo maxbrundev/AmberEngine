@@ -266,7 +266,8 @@ AmberCore::ECS::Actor& AmberEditor::Core::EditorAction::CreateEmptyActor(bool p_
 
 	if (p_parent)
 	{
-		instance.SetParent(*p_parent);
+		// A new actor starts with the transform of its parent.
+		instance.SetParent(*p_parent, false);
 	}
 
 	if (m_actorSpawnMode == EActorSpawnMode::FRONT)
@@ -338,9 +339,10 @@ AmberCore::ECS::Actor& AmberEditor::Core::EditorAction::DuplicateActor(AmberCore
 
 	newActor.SetID(idToUse);
 
+	// The duplicated data stores the local transform, the world transform is computed from it.
 	if (p_forcedParent)
 	{
-		newActor.SetParent(*p_forcedParent);
+		newActor.SetParent(*p_forcedParent, false);
 	}
 	else
 	{
@@ -350,7 +352,7 @@ AmberCore::ECS::Actor& AmberEditor::Core::EditorAction::DuplicateActor(AmberCore
 		{
 			if (AmberCore::ECS::Actor* found = currentScene->FindActorByID(newActor.GetParentID()); found)
 			{
-				newActor.SetParent(*found);
+				newActor.SetParent(*found, false);
 			}
 		}
 

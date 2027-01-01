@@ -182,7 +182,7 @@ void AmberCore::ECS::Actor::SetID(int64_t p_id)
 	m_actorID = p_id;
 }
 
-void AmberCore::ECS::Actor::SetParent(Actor& p_parent)
+void AmberCore::ECS::Actor::SetParent(Actor& p_parent, bool p_keepWorldTransform)
 {
 	if (&p_parent == this || p_parent.IsDescendantOf(this))
 	{
@@ -191,17 +191,17 @@ void AmberCore::ECS::Actor::SetParent(Actor& p_parent)
 		return;
 	}
 
-	RemoveParent();
+	RemoveParent(p_keepWorldTransform);
 
 	m_parent = &p_parent;
 	m_parentID = p_parent.m_actorID;
-	Transform.SetParent(p_parent.Transform);
+	Transform.SetParent(p_parent.Transform, p_keepWorldTransform);
 	p_parent.m_children.push_back(this);
 
 	ATTACH_EVENT.Invoke(*this, p_parent);
 }
 
-void AmberCore::ECS::Actor::RemoveParent()
+void AmberCore::ECS::Actor::RemoveParent(bool p_keepWorldTransform)
 {
 	DETACH_EVENT.Invoke(*this, m_parent);
 
@@ -216,7 +216,7 @@ void AmberCore::ECS::Actor::RemoveParent()
 	m_parent = nullptr;
 	m_parentID = 0;
 
-	Transform.RemoveParent();
+	Transform.RemoveParent(p_keepWorldTransform);
 }
 
 bool AmberCore::ECS::Actor::HasParent() const

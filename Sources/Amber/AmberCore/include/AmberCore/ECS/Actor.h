@@ -112,8 +112,8 @@ namespace AmberCore::ECS
 		void SetTag(const std::string& p_tag);
 		void SetID(int64_t p_id);
 
-		void SetParent(Actor& p_parent);
-		void RemoveParent();
+		void SetParent(Actor& p_parent, bool p_keepWorldTransform = true);
+		void RemoveParent(bool p_keepWorldTransform = true);
 		bool HasParent() const;
 		bool HasChildren() const;
 		bool IsDescendantOf(const Actor* p_actor) const;

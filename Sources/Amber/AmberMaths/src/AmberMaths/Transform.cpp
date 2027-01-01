@@ -144,7 +144,7 @@ void AmberMaths::Transform::ScaleLocal(const glm::vec3& p_scale)
 	SetLocalScale(m_localScale * p_scale);
 }
 
-void AmberMaths::Transform::SetParent(Transform& p_parent)
+void AmberMaths::Transform::SetParent(Transform& p_parent, bool p_keepWorldTransform)
 {
 	if (m_parent != nullptr)
 	{
@@ -155,17 +155,32 @@ void AmberMaths::Transform::SetParent(Transform& p_parent)
 
 	m_notificationHandlerID = m_parent->Notifier.AddNotificationHandler(std::bind(&Transform::NotificationHandler, this, std::placeholders::_1));
 
-	UpdateWorldMatrix();
+	// A parent with a null scale has no inverse, the local transform is kept.
+	if (p_keepWorldTransform && glm::determinant(m_parent->m_worldMatrix) != 0.0f)
+	{
+		UpdateLocalMatrix();
+	}
+	else
+	{
+		UpdateWorldMatrix();
+	}
 }
 
-bool AmberMaths::Transform::RemoveParent()
+bool AmberMaths::Transform::RemoveParent(bool p_keepWorldTransform)
 {
 	if (m_parent != nullptr)
 	{
 		m_parent->Notifier.RemoveNotificationHandler(m_notificationHandlerID);
 		m_parent = nullptr;
 
-		UpdateWorldMatrix();
+		if (p_keepWorldTransform)
+		{
+			UpdateLocalMatrix();
+		}
+		else
+		{
+			UpdateWorldMatrix();
+		}
 
 		return true;
 	}

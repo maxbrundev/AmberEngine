@@ -179,7 +179,8 @@ void AmberCore::SceneSystem::Scene::OnDeserialize(tinyxml2::XMLDocument& p_doc, 
 			{
 				if (ECS::Actor* found = FindActorByID(actor->GetParentID()); found)
 				{
-					actor->SetParent(*found);
+					// The scene file stores the local transform, the world transform is computed from it.
+					actor->SetParent(*found, false);
 				}
 			}
 		}

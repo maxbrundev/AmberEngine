@@ -29,8 +29,22 @@ void AmberCore::Scripting::LuaActorBinder::BindActor(sol::state& p_luaState)
 		"GetChildren", &ECS::Actor::GetChildren,
 		"GetID", &ECS::Actor::GetID,
 		"GetParent", &ECS::Actor::GetParent,
-		"SetParent", &ECS::Actor::SetParent,
-		"RemoveParent", &ECS::Actor::RemoveParent,
+		"SetParent", sol::overload
+		(
+			[](ECS::Actor& p_this, ECS::Actor& p_parent)
+			{
+				p_this.SetParent(p_parent);
+			},
+			&ECS::Actor::SetParent
+		),
+		"RemoveParent", sol::overload
+		(
+			[](ECS::Actor& p_this)
+			{
+				p_this.RemoveParent();
+			},
+			&ECS::Actor::RemoveParent
+		),
 		"Destroy", &ECS::Actor::MarkAsDestroy,
 		"IsSelfActive", &ECS::Actor::IsSelfActive,
 		"IsActive", &ECS::Actor::IsActive,

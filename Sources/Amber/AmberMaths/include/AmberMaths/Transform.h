@@ -28,8 +28,8 @@ namespace AmberMaths
 		void RotateLocal(const glm::vec3& p_rotation);
 		void ScaleLocal(const glm::vec3& p_scale);
 
-		void SetParent(Transform& p_parent);
-		bool RemoveParent();
+		void SetParent(Transform& p_parent, bool p_keepWorldTransform = true);
+		bool RemoveParent(bool p_keepWorldTransform = true);
 		void NotificationHandler(TransformNotifier::ENotification p_notification);
 
 		void SetLocalPosition(const glm::vec3& p_newPosition);
