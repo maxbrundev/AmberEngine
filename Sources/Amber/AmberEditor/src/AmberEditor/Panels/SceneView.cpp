@@ -2,11 +2,13 @@
 
 #include "AmberEditor/Panels/SceneView.h"
 
+#include "AmberCore/ECS/Components/CMaterialRenderer.h"
 #include "AmberCore/SceneSystem/Scene.h"
 #include "AmberCore/SceneSystem/SceneManager.h"
 #include "AmberEditor/Core/Editor.h"
 #include "AmberEditor/Core/EditorAction.h"
 #include "AmberEditor/Panels/GameView.h"
+#include "AmberEditor/Panels/Inspector.h"
 #include "AmberEditor/Settings/EditorSettings.h"
 #include "AmberTools/Analytics/Profiling/Profiler.h"
 #include "AmberTools/Analytics/Profiling/ProfilerSpy.h"
@@ -28,42 +30,13 @@ m_cameraController(m_camera, m_cameraPosition, m_cameraRotation)
 		switch (AmberTools::Utils::PathParser::GetFileType(path))
 		{
 		case AmberTools::Utils::PathParser::EFileType::SCENE:
-			EDITOR_EXEC(LoadSceneFromDisk(path));
+			OnSceneDropped(path);
 			break;
 		case AmberTools::Utils::PathParser::EFileType::MODEL:
-			{
-				auto& actor = EDITOR_EXEC(CreateActorWithModel(path, true));
-
-				// TODO: Encapsulate the computation, it's a duplication of Gizmo GetMouseRay.
-				auto [winWidth, winHeight] = GetSafeSize();
-
-				const glm::vec2 mousePosition = GetMousePosition();
-
-				float x = 2.0f * (mousePosition.x / winWidth) - 1.0f;
-				float y = 1.0f - 2.0f * (mousePosition.y / winHeight);
-
-				glm::mat4 inverseView = glm::inverse(m_camera.GetViewMatrix());
-				glm::mat4 inverseProjection = glm::inverse(m_camera.GetProjectionMatrix());
-
-				glm::mat4 inverseViewProjection = inverseView * inverseProjection;
-
-				glm::vec4 nearestPoint = inverseViewProjection * glm::vec4(x, y, -1.0f, 1.0f);
-				glm::vec4 farthestPoint = inverseViewProjection * glm::vec4(x, y, 1.0f, 1.0f);
-
-				glm::vec3 mouseRay = glm::normalize(glm::vec3(farthestPoint.x, farthestPoint.y, farthestPoint.z) * nearestPoint.w - glm::vec3(nearestPoint.x, nearestPoint.y, nearestPoint.z) * farthestPoint.w);
-
-				float distance = -m_cameraController.GetPosition().y / mouseRay.y;
-
-				// TODO: Clean the raw values.
-				if (distance < 0.0f || distance > 100.0f)
-				{
-					distance = 10.0f;
-				}
-
-				glm::vec3 destination = m_cameraController.GetPosition() + mouseRay * distance;
-
-				actor.Transform.SetWorldPosition(destination);
-			}
+			OnModelDropped(path);
+			break;
+		case AmberTools::Utils::PathParser::EFileType::MATERIAL:
+			OnMaterialDropped(path);
 			break;
 		}
 	};
@@ -159,7 +132,7 @@ void AmberEditor::Panels::SceneView::Update(float p_deltaTime)
 	}
 }
 
-void AmberEditor::Panels::SceneView::RenderSceneForActorPicking()
+void AmberEditor::Panels::SceneView::RenderSceneForActorPicking(bool p_renderGizmo)
 {
 	AmberCore::Rendering::ECSRenderer& baseRenderer = *EDITOR_CONTEXT(Renderer).get();
 
@@ -175,7 +148,7 @@ void AmberEditor::Panels::SceneView::RenderSceneForActorPicking()
 
 	m_editorRenderer.RenderSceneForActorPicking(m_isVertexSnapping && m_isVertexSnappingFound ? selectedActors[0] : nullptr);
 
-	if (EDITOR_EXEC(IsAnyActorSelected()))
+	if (p_renderGizmo && EDITOR_EXEC(IsAnyActorSelected()))
 	{
 		const size_t selectedActorsCount = selectedActors.size();
 
@@ -195,6 +168,86 @@ void AmberEditor::Panels::SceneView::RenderSceneForActorPicking()
 	}
 
 	m_actorPickingFramebuffer.Unbind();
+}
+
+AmberEditor::Panels::SceneView::PickingResult AmberEditor::Panels::SceneView::GetPickingResult()
+{
+	const glm::vec2 mousePosition = GetMousePosition();
+
+	m_actorPickingFramebuffer.Bind();
+
+	uint8_t pixel[3];
+	EDITOR_CONTEXT(Renderer)->GetDriver().ReadPixels(static_cast<int>(mousePosition.x), static_cast<int>(GetSafeSize().second - mousePosition.y), 1, 1, AmberRendering::Settings::EPixelDataFormat::RGB, AmberRendering::Settings::EPixelDataType::UNSIGNED_BYTE, pixel);
+
+	m_actorPickingFramebuffer.Unbind();
+
+	PickingResult result;
+
+	// The gizmo arrows are drawn with the colors (255, 255, 252) to (255, 255, 254).
+	if (EDITOR_EXEC(IsAnyActorSelected()) && pixel[0] == 255 && pixel[1] == 255 && pixel[2] >= 252 && pixel[2] <= 254)
+	{
+		result.GizmoDirection = static_cast<AmberEditor::Core::GizmoBehavior::EDirection>(pixel[2] - 252);
+	}
+	else
+	{
+		uint32_t actorID = (0 << 24) | (pixel[2] << 16) | (pixel[1] << 8) | (pixel[0] << 0);
+
+		result.Actor = EDITOR_CONTEXT(SceneManager).GetCurrentScene()->FindActorByID(actorID);
+	}
+
+	return result;
+}
+
+void AmberEditor::Panels::SceneView::OnSceneDropped(const std::string& p_path)
+{
+	EDITOR_EXEC(LoadSceneFromDisk(p_path));
+}
+
+void AmberEditor::Panels::SceneView::OnModelDropped(const std::string& p_path)
+{
+	AmberCore::ECS::Actor& actor = EDITOR_EXEC(CreateActorWithModel(p_path, true));
+
+	auto [winWidth, winHeight] = GetSafeSize();
+
+	glm::vec3 mouseRay = glm::normalize(m_gizmoOperations.GetMouseRay(GetMousePosition(), m_camera.GetViewMatrix(), m_camera.GetProjectionMatrix(), { static_cast<float>(winWidth), static_cast<float>(winHeight) }));
+
+	float distance = -m_cameraController.GetPosition().y / mouseRay.y;
+
+	// TODO: Clean the raw values.
+	if (distance < 0.0f || distance > 100.0f)
+	{
+		distance = 10.0f;
+	}
+
+	glm::vec3 destination = m_cameraController.GetPosition() + mouseRay * distance;
+
+	actor.Transform.SetWorldPosition(destination);
+}
+
+void AmberEditor::Panels::SceneView::OnMaterialDropped(const std::string& p_path)
+{
+	AmberCore::Rendering::ECSRenderer& baseRenderer = *EDITOR_CONTEXT(Renderer).get();
+
+	uint8_t glState = baseRenderer.FetchGLState();
+	RenderSceneForActorPicking(false);
+	baseRenderer.ApplyStateMask(glState);
+
+	AmberCore::ECS::Actor* actorUnderMouse = GetPickingResult().Actor;
+
+	if (actorUnderMouse == nullptr)
+	{
+		return;
+	}
+
+	AmberCore::ECS::Components::CMaterialRenderer* materialRenderer = actorUnderMouse->GetComponent<AmberCore::ECS::Components::CMaterialRenderer>();
+	AmberCore::Resources::Material* material = EDITOR_CONTEXT(MaterialManager)[p_path];
+
+	if (materialRenderer != nullptr && material != nullptr)
+	{
+		materialRenderer->FillWithMaterial(*material);
+
+		EDITOR_PANEL(AmberEditor::Panels::Inspector, "Inspector").Refresh();
+	}
 }
 
 bool IsResizing()
@@ -221,20 +274,11 @@ void AmberEditor::Panels::SceneView::HandleActorPicking()
 	{
 		RenderSceneForActorPicking();
 
-		const glm::vec2 mousePosition = GetMousePosition();
+		const PickingResult pickingResult = GetPickingResult();
 
-		m_actorPickingFramebuffer.Bind();
+		AmberCore::ECS::Actor* actorUnderMouse = pickingResult.Actor;
 
-		uint8_t pixel[3];
-		EDITOR_CONTEXT(Renderer)->GetDriver().ReadPixels(static_cast<int>(mousePosition.x), static_cast<int>(GetSafeSize().second - mousePosition.y), 1, 1, AmberRendering::Settings::EPixelDataFormat::RGB, AmberRendering::Settings::EPixelDataType::UNSIGNED_BYTE, pixel);
-
-		m_actorPickingFramebuffer.Unbind();
-
-		uint32_t actorID = (0 << 24) | (pixel[2] << 16) | (pixel[1] << 8) | (pixel[0] << 0);
-
-		AmberCore::ECS::Actor* actorUnderMouse = EDITOR_CONTEXT(SceneManager).GetCurrentScene()->FindActorByID(actorID);
-
-		std::optional<AmberEditor::Core::GizmoBehavior::EDirection> direction = m_gizmoOperations.IsPicking() ? m_gizmoOperations.GetDirection() : EDITOR_EXEC(IsAnyActorSelected()) && pixel[0] == 255 && pixel[1] == 255 && pixel[2] >= 252 && pixel[2] <= 254 ? static_cast<AmberEditor::Core::GizmoBehavior::EDirection>(pixel[2] - 252) : std::optional<AmberEditor::Core::GizmoBehavior::EDirection>{};
+		std::optional<AmberEditor::Core::GizmoBehavior::EDirection> direction = m_gizmoOperations.IsPicking() ? m_gizmoOperations.GetDirection() : pickingResult.GizmoDirection;
 
 		m_highlightedActor = {};
 		m_highlightedGizmoDirection = {};

@@ -12,7 +12,7 @@ namespace AmberEditor::Panels
 		SceneView(const std::string& p_title, bool p_opened, AmberUI::Panels::PanelSettings p_panelSettings);
 
 		void Update(float p_deltaTime) override;
-		void RenderSceneForActorPicking();
+		void RenderSceneForActorPicking(bool p_renderGizmo = true);
 		void HandleActorPicking();
 		void RenderScene(uint8_t p_defaultRenderState);
 
@@ -22,6 +22,18 @@ namespace AmberEditor::Panels
 		void RenderImplementation() override;
 
 	private:
+		struct PickingResult
+		{
+			AmberCore::ECS::Actor* Actor = nullptr;
+			std::optional<AmberEditor::Core::GizmoBehavior::EDirection> GizmoDirection;
+		};
+
+		PickingResult GetPickingResult();
+
+		void OnSceneDropped(const std::string& p_path);
+		void OnModelDropped(const std::string& p_path);
+		void OnMaterialDropped(const std::string& p_path);
+
 		void HandleRectangleSelectInputs();
 		void HandleRectangleSelect();
 		void UpdateSelectedActorsTransform();
